@@ -4,6 +4,15 @@ extends CharacterBody3D
 const SPEED = 6.0
 const JUMP_VELOCITY = 4.5
 
+var weapon
+@onready var camera = $Camera3D
+
+func _ready():
+    weapon = Node3D.new()
+    weapon.name = "Weapon"
+    weapon.set_script(load("res://scripts/weapon.gd"))
+    add_child(weapon)
+
 func _physics_process(delta):
     if not is_on_floor():
         velocity.y -= 9.8 * delta
@@ -26,3 +35,11 @@ func _physics_process(delta):
         velocity.y = JUMP_VELOCITY
 
     move_and_slide()
+
+func _input(event):
+    if event is InputEventMouseButton:
+        if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+            weapon.shoot(camera)
+
+    if event is InputEventScreenTouch and event.pressed:
+        weapon.shoot(camera)
