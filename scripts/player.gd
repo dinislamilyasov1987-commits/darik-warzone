@@ -3,10 +3,13 @@ extends CharacterBody3D
 
 const SPEED = 6.0
 const JUMP_VELOCITY = 4.5
+const LOOK_SENSITIVITY = 0.005
 
 var weapon
 var mobile_direction = Vector2.ZERO
 var mobile_jump = false
+var camera_yaw = 0.0
+var camera_pitch = -0.25
 
 @onready var camera = $Camera3D
 
@@ -15,6 +18,7 @@ func _ready():
     weapon.name = "Weapon"
     weapon.set_script(load("res://scripts/weapon.gd"))
     add_child(weapon)
+    update_camera()
 
 func _physics_process(delta):
     if not is_on_floor():
@@ -29,6 +33,7 @@ func _physics_process(delta):
         input_dir = mobile_direction
 
     var direction = Vector3(input_dir.x, 0, input_dir.y).normalized()
+    direction = direction.rotated(Vector3.UP, camera_yaw)
 
     if direction:
         velocity.x = direction.x * SPEED
@@ -42,6 +47,22 @@ func _physics_process(delta):
 
     mobile_jump = false
     move_and_slide()
+
+func _input(event):
+    if event is InputEventScreenDrag:
+        if event.position.x > get_viewport().size.x * 0.5:
+            camera_yaw -= event.relative.x * LOOK_SENSITIVITY
+            camera_pitch -= event.relative.y * LOOK_SENSITIVITY
+            camera_pitch = clamp(camera_pitch, -0.8, 0.4)
+            update_camera()
+
+func update_camera():
+    camera.position = Vector3(
+        sin(camera_yaw) * 6,
+        3 + camera_pitch * 3,
+        cos(camera_yaw) * 6
+    )
+    camera.look_at(global_position + Vector3(0, 1, 0))
 
 func set_mobile_direction(direction):
     mobile_direction = direction
