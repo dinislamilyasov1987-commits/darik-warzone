@@ -3,12 +3,19 @@ extends Node3D
 
 var player
 
+var player
+
 func _ready():
     randomize()
     create_environment()
     create_ground()
     create_player()
     create_bots()
+
+    var hud = CanvasLayer.new()
+    hud.name = "HUD"
+    hud.set_script(load("res://scripts/hud.gd"))
+    add_child(hud)
 
 func create_environment():
     var env = WorldEnvironment.new()
