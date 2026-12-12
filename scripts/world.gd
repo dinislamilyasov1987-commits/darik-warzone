@@ -4,10 +4,11 @@ extends Node3D
 var player
 
 func _ready():
+    randomize()
     create_environment()
     create_ground()
-    create_walls()
     create_player()
+    create_bots()
 
 func create_environment():
     var env = WorldEnvironment.new()
@@ -25,54 +26,67 @@ func create_environment():
     add_child(light)
 
 func create_ground():
-    var ground = MeshInstance3D.new()
-    var mesh = BoxMesh.new()
-    mesh.size = Vector3(50, 1, 50)
-    ground.mesh = mesh
+    var ground = StaticBody3D.new()
     ground.position.y = -0.5
-
-    var material = StandardMaterial3D.new()
-    material.albedo_color = Color(0.25, 0.32, 0.25)
-    ground.material_override = material
     add_child(ground)
 
-func create_walls():
-    for i in range(8):
-        var wall = MeshInstance3D.new()
-        var mesh = BoxMesh.new()
-        mesh.size = Vector3(4, 3, 1)
-        wall.mesh = mesh
-        wall.position = Vector3(
-            randf_range(-18, 18),
-            1.5,
-            randf_range(-18, 18)
-        )
+    var mesh = BoxMesh.new()
+    mesh.size = Vector3(50, 1, 50)
 
-        var material = StandardMaterial3D.new()
-        material.albedo_color = Color(0.35, 0.38, 0.4)
-        wall.material_override = material
-        add_child(wall)
+    var visual = MeshInstance3D.new()
+    visual.mesh = mesh
+    var material = StandardMaterial3D.new()
+    material.albedo_color = Color(0.25, 0.32, 0.25)
+    visual.material_override = material
+    ground.add_child(visual)
+
+    var collision = CollisionShape3D.new()
+    var shape = BoxShape3D.new()
+    shape.size = Vector3(50, 1, 50)
+    collision.shape = shape
+    ground.add_child(collision)
 
 func create_player():
-    var body = CharacterBody3D.new()
-    body.name = "Player"
-    body.position = Vector3(0, 1, 0)
-    add_child(body)
-    player = body
+    player = CharacterBody3D.new()
+    player.name = "Player"
+    player.set_script(load("res://scripts/player.gd"))
+    player.position = Vector3(0, 1, 0)
+    add_child(player)
 
-    var mesh = MeshInstance3D.new()
-    var capsule = CapsuleMesh.new()
-    capsule.radius = 0.45
-    capsule.height = 1.8
-    mesh.mesh = capsule
-
-    var material = StandardMaterial3D.new()
-    material.albedo_color = Color(0.05, 0.25, 0.9)
-    mesh.material_override = material
-    body.add_child(mesh)
+    add_character_body(player, Color(0.05, 0.25, 0.9))
 
     var camera = Camera3D.new()
     camera.position = Vector3(0, 3, 6)
     camera.look_at(Vector3(0, 1, 0))
-    body.add_child(camera)
+    player.add_child(camera)
     camera.current = true
+
+func create_bots():
+    for i in range(5):
+        var bot = CharacterBody3D.new()
+        bot.name = "Enemy_" + str(i + 1)
+        bot.set_script(load("res://scripts/bot.gd"))
+        bot.position = Vector3(-8 + i * 4, 1, -10)
+        bot.target = player
+        add_child(bot)
+
+        add_character_body(bot, Color(0.85, 0.08, 0.08))
+
+func add_character_body(body, team_color):
+    var visual = MeshInstance3D.new()
+    var capsule = CapsuleMesh.new()
+    capsule.radius = 0.45
+    capsule.height = 1.8
+    visual.mesh = capsule
+
+    var material = StandardMaterial3D.new()
+    material.albedo_color = team_color
+    visual.material_override = material
+    body.add_child(visual)
+
+    var collision = CollisionShape3D.new()
+    var shape = CapsuleShape3D.new()
+    shape.radius = 0.45
+    shape.height = 1.8
+    collision.shape = shape
+    body.add_child(collision)
