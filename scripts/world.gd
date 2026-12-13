@@ -1,25 +1,251 @@
 
+extends Node3D
+
+var player: CharacterBody3D
+
+
+func _ready():
+	randomize()
+	create_environment()
+	create_ground()
+	create_cover()
+	create_player()
+	create_bots()
+	create_allies()
+
+	var hud = CanvasLayer.new()
+	hud.name = "HUD"
+	hud.set_script(load("res://scripts/hud.gd"))
+	add_child(hud)
+
+
+func create_environment():
+	var env = WorldEnvironment.new()
+	var environment = Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.65, 0.7, 0.8)
+	environment.ambient_light_energy = 0.8
+	env.environment = environment
+	add_child(env)
+
+	var light = DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-50, -30, 0)
+	light.light_energy = 1.2
+	add_child(light)
+
+
+func create_ground():
+	var ground = StaticBody3D.new()
+	ground.position.y = -0.5
+	add_child(ground)
+
+	var mesh = BoxMesh.new()
+	mesh.size = Vector3(50, 1, 50)
+
+	var visual = MeshInstance3D.new()
+	visual.mesh = mesh
+	var material = StandardMaterial3D.new()
+	material.albedo_color = Color(0.25, 0.32, 0.25)
+	visual.material_override = material
+	ground.add_child(visual)
+
+	var collision = CollisionShape3D.new()
+	var shape = BoxShape3D.new()
+	shape.size = Vector3(50, 1, 50)
+	collision.shape = shape
+	ground.add_child(collision)
+
+
+func create_cover():
+	create_cover_piece(Vector3(-10, 1, 0), Vector3(3, 2, 1), Color(0.35, 0.38, 0.36))
+	create_cover_piece(Vector3(10, 1, 0), Vector3(3, 2, 1), Color(0.35, 0.38, 0.36))
+	create_cover_piece(Vector3(-7, 0.8, 7), Vector3(1.6, 1.6, 1.6), Color(0.35, 0.23, 0.1))
+	create_cover_piece(Vector3(7, 0.8, 7), Vector3(1.6, 1.6, 1.6), Color(0.35, 0.23, 0.1))
+	create_cover_piece(Vector3(-14, 0.8, -8), Vector3(2, 1.6, 2), Color(0.35, 0.23, 0.1))
+	create_cover_piece(Vector3(14, 0.8, -8), Vector3(2, 1.6, 2), Color(0.35, 0.23, 0.1))
+	create_cover_piece(Vector3(-15, 0.6, 5), Vector3(1, 1.2, 4), Color(0.4, 0.42, 0.4))
+	create_cover_piece(Vector3(15, 0.6, 5), Vector3(1, 1.2, 4), Color(0.4, 0.42, 0.4))
+
+
+func create_cover_piece(pos: Vector3, size: Vector3, color: Color):
+	var body = StaticBody3D.new()
+	body.position = pos
+	add_child(body)
+
+	var mesh = BoxMesh.new()
+	mesh.size = size
+
+	var visual = MeshInstance3D.new()
+	visual.mesh = mesh
+
+	var material = StandardMaterial3D.new()
+	material.albedo_color = color
+	visual.material_override = material
+	body.add_child(visual)
+
+	var collision = CollisionShape3D.new()
+	var shape = BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+
+
 func create_player():
-    player = CharacterBody3D.new()
-    player.name = "Player"
-    player.set_script(load("res://scripts/player.gd"))
-    player.position = Vector3(0, 1, 0)
-    add_child(player)
+	player = CharacterBody3D.new()
+	player.name = "Player"
+	player.set_script(load("res://scripts/player.gd"))
+	player.position = Vector3(0, 1, 0)
 
-    add_character_body(player, Color(0.05, 0.25, 0.9))
+	var camera = Camera3D.new()
+	camera.name = "Camera3D"
+	camera.position = Vector3(0, 3, 6)
+	camera.look_at(Vector3(0, 1, 0))
+	player.add_child(camera)
 
-    var camera = Camera3D.new()
-    camera.name = "Camera3D"
-    camera.position = Vector3(0, 3, 6)
-    camera.look_at(Vector3(0, 1, 0))
-    player.add_child(camera)
-    camera.current = true
+	add_child(player)
+	camera.current = true
 
-    var controls = CanvasLayer.new()
-    controls.name = "MobileControls"
-    controls.set_script(load("res://scripts/mobile_controls.gd"))
-    add_child(controls)
+	add_character_body(player, Color(0.05, 0.25, 0.9))
 
-    controls.move_input.connect(player.set_mobile_direction)
-    controls.fire_pressed.connect(player.mobile_shoot)
-    controls.jump_pressed.connect(player.mobile_jump_pressed)
+	var controls = CanvasLayer.new()
+	controls.name = "MobileControls"
+	controls.set_script(load("res://scripts/mobile_controls.gd"))
+	add_child(controls)
+
+	controls.move_input.connect(player.set_mobile_direction)
+	controls.fire_pressed.connect(player.mobile_shoot)
+	controls.jump_pressed.connect(player.mobile_jump_pressed)
+
+
+func create_bots():
+	for i in range(5):
+		var bot = CharacterBody3D.new()
+		bot.name = "Enemy_" + str(i + 1)
+		bot.set_script(load("res://scripts/bot.gd"))
+		bot.position = Vector3(-8 + i * 4, 1, -10)
+		bot.target = player
+		bot.add_to_group("enemies")
+
+		add_child(bot)
+		add_character_body(bot, Color(0.85, 0.08, 0.08))
+
+
+func create_allies():
+	for i in range(2):
+		var ally = CharacterBody3D.new()
+		ally.name = "Ally_" + str(i + 1)
+		ally.set_script(load("res://scripts/ally.gd"))
+
+		if i == 0:
+			ally.position = Vector3(-3, 1, 2)
+		else:
+			ally.position = Vector3(3, 1, 2)
+
+		add_child(ally)
+
+
+func add_character_body(body: CharacterBody3D, team_color: Color):
+	var collision = CollisionShape3D.new()
+	var shape = CapsuleShape3D.new()
+	shape.radius = 0.45
+	shape.height = 1.8
+	collision.shape = shape
+	body.add_child(collision)
+
+	if body.name == "Player":
+		create_soldier(body, team_color)
+	else:
+		var visual = MeshInstance3D.new()
+		var capsule = CapsuleMesh.new()
+		capsule.radius = 0.45
+		capsule.height = 1.8
+		visual.mesh = capsule
+
+		var material = StandardMaterial3D.new()
+		material.albedo_color = team_color
+		visual.material_override = material
+		body.add_child(visual)
+
+
+func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color):
+	var part = MeshInstance3D.new()
+	part.name = part_name
+
+	var mesh = BoxMesh.new()
+	mesh.size = size
+	part.mesh = mesh
+	part.position = pos
+
+	var material = StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.9
+	part.material_override = material
+
+	parent.add_child(part)
+
+
+func add_sphere_part(parent: Node3D, part_name: String, pos: Vector3, radius: float, color: Color):
+	var part = MeshInstance3D.new()
+	part.name = part_name
+
+	var mesh = SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	part.mesh = mesh
+	part.position = pos
+
+	var material = StandardMaterial3D.new()
+	material.albedo_color = color
+	part.material_override = material
+
+	parent.add_child(part)
+
+
+func create_arm(soldier: Node3D, arm_name: String, side: float, uniform: Color, dark: Color):
+	var pivot = Node3D.new()
+	pivot.name = arm_name
+	pivot.position = Vector3(side * 0.38, 0.48, -0.04)
+	soldier.add_child(pivot)
+
+	add_box_part(
+		pivot,
+		"ArmMesh",
+		Vector3(-side * 0.08, -0.20, -0.12),
+		Vector3(0.23, 0.62, 0.24),
+		uniform
+	)
+
+	add_sphere_part(
+		pivot,
+		"HandMesh",
+		Vector3(-side * 0.08, -0.48, -0.30),
+		0.12,
+		dark
+	)
+
+
+func create_soldier(body: CharacterBody3D, team_color: Color):
+	var soldier = Node3D.new()
+	soldier.name = "PlayerVisual"
+	body.add_child(soldier)
+
+	var uniform = Color(0.16, 0.23, 0.15)
+	var dark = Color(0.08, 0.12, 0.08)
+	var skin = Color(0.72, 0.52, 0.38)
+	var helmet = Color(0.12, 0.19, 0.12)
+
+	add_box_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.85, 0.9, 0.42), uniform)
+	add_box_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.65, 0.65, 0.12), dark)
+
+	add_sphere_part(soldier, "Head", Vector3(0, 0.85, 0), 0.23, skin)
+	add_sphere_part(soldier, "Helmet", Vector3(0, 1.04, 0), 0.27, helmet)
+
+	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
+	create_arm(soldier, "RightArm", 1.0, uniform, dark)
+
+	add_box_part(soldier, "LeftLeg", Vector3(-0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
+	add_box_part(soldier, "RightLeg", Vector3(0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
+
+	add_box_part(soldier, "LeftBoot", Vector3(-0.23, -1.05, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
+	add_box_part(soldier, "RightBoot", Vector3(0.23, -1.05, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
