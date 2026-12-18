@@ -160,7 +160,7 @@ func create_first_person_melee():
 
 func _process(delta):
     fire_cooldown = maxf(fire_cooldown - delta, 0.0)
-    if fire_held and weapon_index == 0 and fire_cooldown <= 0.0:
+    if fire_held and weapon_index != 2 and fire_cooldown <= 0.0:
         fire_once()
     var view_speed = Vector2(velocity.x, velocity.z).length()
     var view_moving = view_speed > 0.25 and is_on_floor() and is_alive and not sliding
@@ -388,7 +388,7 @@ func mobile_shoot():
     if weapon_index == 2:
         melee_attack()
         return
-    if weapon_index == 0:
+    if weapon_index == 0 or weapon_index == 1:
         fire_held = true
     fire_once()
 
