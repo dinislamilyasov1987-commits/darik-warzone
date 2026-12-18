@@ -18,6 +18,39 @@ var needs_cover = false
 var patrol_point = Vector3.ZERO
 var patrol_pause = 0.0
 var patrol_waiting = false
+var personality = "balanced"
+var patrol_radius = 10.0
+var patrol_speed_scale = 0.65
+var patrol_pause_min = 1.0
+var patrol_pause_max = 2.8
+var attack_interval = 1.2
+
+func _ready():
+    var roll = randf()
+    if roll < 0.34:
+        personality = "active"
+        speed = 3.5
+        patrol_radius = 12.0
+        patrol_speed_scale = 0.82
+        patrol_pause_min = 0.6
+        patrol_pause_max = 1.5
+        attack_interval = 1.0
+    elif roll < 0.67:
+        personality = "cautious"
+        speed = 2.6
+        patrol_radius = 7.0
+        patrol_speed_scale = 0.55
+        patrol_pause_min = 2.0
+        patrol_pause_max = 3.8
+        attack_interval = 1.5
+    else:
+        personality = "scout"
+        speed = 3.0
+        patrol_radius = 14.0
+        patrol_speed_scale = 0.72
+        patrol_pause_min = 1.0
+        patrol_pause_max = 2.2
+        attack_interval = 1.2
 
 func _process(delta):
     var visual = get_node_or_null("EnemyVisual")
@@ -127,7 +160,7 @@ func _physics_process(delta):
         velocity.z = 0
         if attack_timer <= 0.0 and target.has_method("take_damage"):
             target.take_damage(8, team)
-            attack_timer = 1.2
+            attack_timer = attack_interval
     if not is_on_floor():
         velocity.y -= 9.8 * delta
     move_and_slide()
@@ -147,16 +180,16 @@ func patrol(delta: float):
         velocity.x = 0.0
         velocity.z = 0.0
         var angle = randf() * TAU
-        var radius = randf_range(3.0, 10.0)
+        var radius = randf_range(3.0, patrol_radius)
         patrol_point = spawn_position + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
         patrol_point.y = global_position.y
         patrol_waiting = true
-        patrol_pause = randf_range(1.0, 2.8)
+        patrol_pause = randf_range(patrol_pause_min, patrol_pause_max)
         return
 
     var walk_direction = to_point.normalized()
-    velocity.x = walk_direction.x * speed * 0.65
-    velocity.z = walk_direction.z * speed * 0.65
+    velocity.x = walk_direction.x * speed * patrol_speed_scale
+    velocity.z = walk_direction.z * speed * patrol_speed_scale
     look_at(Vector3(patrol_point.x, global_position.y, patrol_point.z))
 
 
