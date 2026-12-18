@@ -23,9 +23,18 @@ func shoot(camera):
     if result:
         var target = result.collider
         if target and target.has_method("take_damage"):
-            var is_headshot = result.position.y >= target.global_position.y + 0.62
+            var head = target.get_node_or_null("EnemyVisual/Head")
+            if not head:
+                head = target.get_node_or_null("PlayerVisual/Head")
+            var is_headshot = false
+            if head:
+                is_headshot = absf(result.position.y - head.global_position.y) <= 0.30
+            else:
+                is_headshot = result.position.y >= target.global_position.y + 0.68
             target.take_damage(damage * 2 if is_headshot else damage, get_parent().team)
             show_hit_marker(is_headshot)
+            if is_headshot:
+                show_headshot_popup()
     await get_tree().create_timer(fire_rate).timeout
     can_shoot = true
 
@@ -101,6 +110,30 @@ func show_hit_marker(is_headshot: bool = false):
     await get_tree().create_timer(0.18 if is_headshot else 0.12).timeout
     if is_instance_valid(layer):
         layer.queue_free()
+
+func show_headshot_popup():
+    var layer = CanvasLayer.new()
+    layer.name = "HeadshotPopup"
+    get_tree().current_scene.add_child(layer)
+    var label = Label.new()
+    label.text = "HEADSHOT!"
+    label.add_theme_font_size_override("font_size", 25)
+    label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.18, 1.0))
+    label.add_theme_color_override("font_shadow_color", Color(0.02, 0.02, 0.02, 1.0))
+    label.add_theme_constant_override("shadow_offset_x", 2)
+    label.add_theme_constant_override("shadow_offset_y", 2)
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 90.0, get_viewport().get_visible_rect().size.y * 0.5 + 38.0)
+    label.size = Vector2(180.0, 38.0)
+    label.modulate.a = 0.0
+    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(label)
+    var tween = create_tween()
+    tween.tween_property(label, "modulate:a", 1.0, 0.08)
+    tween.tween_interval(0.32)
+    tween.tween_property(label, "modulate:a", 0.0, 0.22)
+    tween.tween_callback(layer.queue_free)
+
 
 func create_tracer(start: Vector3, finish: Vector3):
     var length = start.distance_to(finish)
