@@ -547,7 +547,7 @@ func report_shot_result(is_headshot: bool) -> void:
     var scene = get_tree().current_scene
     var hud = scene.get_node_or_null("HUD") if scene else null
     if hud and hud.has_method("show_combat_notice"):
-        hud.show_combat_notice(player_name, notice_text)
+        hud.show_combat_notice(player_name, notice_text, headshot_streak)
 
 func take_damage(amount, attacker_team = "red", attacker_name = "Противник"):
     if not is_alive or attacker_team == team:
