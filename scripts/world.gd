@@ -499,6 +499,7 @@ func create_industrial_details():
 	# Abandoned vehicles decorate the outer lanes without blocking team spawns.
 	create_abandoned_vehicle(Vector3(-20.5, 0.0, 7.5), Color(0.25, 0.30, 0.25), false)
 	create_abandoned_vehicle(Vector3(20.5, 0.0, -7.5), Color(0.30, 0.25, 0.20), true)
+	create_map_defenses()
 
 	# Faded lane markings make the central route read more clearly.
 	var road_material = Color(0.43, 0.43, 0.35)
@@ -648,6 +649,36 @@ func create_container(pos: Vector3, container_color: Color, accent_color: Color,
 	add_box_part(container, "ContainerIDPlate", Vector3(0.0, 0.58, -0.995), Vector3(0.72, 0.28, 0.035), accent_color)
 	add_box_part(container, "ContainerBottomRail", Vector3(0.0, -1.12, -0.99), Vector3(4.35, 0.10, 0.07), rib_color)
 	add_box_part(container, "ContainerTopRail", Vector3(0.0, 1.12, -0.99), Vector3(4.35, 0.10, 0.07), rib_color)
+
+
+func create_map_defenses() -> void:
+	var concrete := Color(0.34, 0.36, 0.34)
+	var chipped := Color(0.22, 0.25, 0.24)
+	var warning := Color(0.72, 0.48, 0.14)
+
+	# Broken wall sections: gaps remain wide enough to move through.
+	create_cover_piece(Vector3(-10.5, 0.78, -8.0), Vector3(2.8, 1.55, 0.48), concrete)
+	create_cover_piece(Vector3(-7.0, 0.48, -8.0), Vector3(1.45, 0.95, 0.48), chipped)
+	create_cover_piece(Vector3(10.5, 0.78, 8.0), Vector3(2.8, 1.55, 0.48), concrete)
+	create_cover_piece(Vector3(7.0, 0.48, 8.0), Vector3(1.45, 0.95, 0.48), chipped)
+
+	# Uneven broken tops and exposed concrete blocks.
+	add_box_part(self, "BrokenWallCapA", Vector3(-11.1, 1.62, -8.0), Vector3(1.1, 0.16, 0.54), chipped)
+	add_box_part(self, "BrokenWallCapB", Vector3(10.0, 1.60, 8.0), Vector3(1.0, 0.14, 0.54), chipped)
+	add_box_part(self, "WallDebrisA", Vector3(-8.1, 0.18, -7.2), Vector3(0.9, 0.32, 0.72), concrete)
+	add_box_part(self, "WallDebrisB", Vector3(8.0, 0.16, 8.8), Vector3(0.75, 0.28, 0.62), concrete)
+
+	# Low concrete checkpoint barriers on the side routes.
+	create_cover_piece(Vector3(-14.0, 0.48, 2.8), Vector3(3.0, 0.95, 0.72), concrete)
+	create_cover_piece(Vector3(14.0, 0.48, -2.8), Vector3(3.0, 0.95, 0.72), concrete)
+	add_box_part(self, "CheckpointStripeBlue", Vector3(-14.0, 0.98, 2.8), Vector3(2.7, 0.06, 0.74), warning)
+	add_box_part(self, "CheckpointStripeRed", Vector3(14.0, 0.98, -2.8), Vector3(2.7, 0.06, 0.74), warning)
+
+	# Short side barricades add cover without sealing the routes.
+	create_cover_piece(Vector3(-5.0, 0.42, 15.5), Vector3(2.2, 0.82, 0.62), chipped)
+	create_cover_piece(Vector3(5.0, 0.42, -15.5), Vector3(2.2, 0.82, 0.62), chipped)
+	add_box_part(self, "BarricadeReflectorA", Vector3(-5.0, 0.86, 15.5), Vector3(1.7, 0.07, 0.65), warning)
+	add_box_part(self, "BarricadeReflectorB", Vector3(5.0, 0.86, -15.5), Vector3(1.7, 0.07, 0.65), warning)
 
 
 func create_abandoned_vehicle(pos: Vector3, paint: Color, truck: bool) -> void:
