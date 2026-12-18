@@ -1010,6 +1010,8 @@ func create_player():
 	controls.crouch_pressed.connect(player.mobile_crouch_pressed)
 	controls.reload_pressed.connect(player.reload_weapon)
 	controls.look_input.connect(player.apply_look)
+	controls.aim_assist_changed.connect(player.set_aim_assist_enabled)
+	player.set_aim_assist_enabled(controls.aim_assist_enabled)
 
 
 func create_bots():
