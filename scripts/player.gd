@@ -570,12 +570,18 @@ func reload_weapon():
     reloading = true
     if first_person and first_person_weapon:
         var tween = create_tween()
-        tween.tween_property(first_person_weapon, "rotation:z", -0.45, 0.22)
+        tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+        tween.tween_property(first_person_weapon, "rotation:z", -0.52, 0.22)
+        tween.parallel().tween_property(first_person_weapon, "rotation:x", 0.16, 0.22)
         tween.parallel().tween_property(first_person_weapon, "position:y", -0.48, 0.22)
         if reload_magazine:
-            tween.tween_property(reload_magazine, "position:y", -0.42, 0.18)
-            tween.tween_property(reload_magazine, "position:y", -0.15, 0.22)
+            tween.tween_property(reload_magazine, "position", Vector3(-0.09, -0.42, 0.10), 0.18)
+            tween.parallel().tween_property(reload_magazine, "rotation:z", -0.35, 0.18)
+            tween.tween_interval(0.10)
+            tween.tween_property(reload_magazine, "position", Vector3(0.0, -0.15, 0.08), 0.22)
+            tween.parallel().tween_property(reload_magazine, "rotation:z", 0.0, 0.22)
         tween.tween_property(first_person_weapon, "rotation:z", 0.0, 0.20)
+        tween.parallel().tween_property(first_person_weapon, "rotation:x", 0.0, 0.20)
         tween.parallel().tween_property(first_person_weapon, "position:y", -0.28, 0.20)
     elif not first_person:
         var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
@@ -586,8 +592,11 @@ func reload_weapon():
             reload_tween.parallel().tween_property(world_rifle, "rotation:z", -0.18, 0.24)
             reload_tween.parallel().tween_property(world_rifle, "position:y", 0.58, 0.24)
             if world_magazine:
-                reload_tween.tween_property(world_magazine, "position:y", -0.42, 0.20)
-                reload_tween.tween_property(world_magazine, "position:y", -0.17, 0.24)
+                reload_tween.tween_property(world_magazine, "position", Vector3(0.0, -0.42, 0.12), 0.20)
+                reload_tween.parallel().tween_property(world_magazine, "rotation:z", -0.28, 0.20)
+                reload_tween.tween_interval(0.10)
+                reload_tween.tween_property(world_magazine, "position", Vector3(0.0, -0.17, 0.12), 0.24)
+                reload_tween.parallel().tween_property(world_magazine, "rotation:z", 0.0, 0.24)
             reload_tween.tween_interval(0.10)
             reload_tween.tween_property(world_rifle, "rotation:x", 0.0, 0.24)
             reload_tween.parallel().tween_property(world_rifle, "rotation:z", 0.0, 0.24)
