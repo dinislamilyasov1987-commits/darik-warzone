@@ -17,6 +17,8 @@ var match_label
 var match_manager
 var ammo_label
 var countdown_label: Label
+var end_screen_shown := false
+var end_overlay: ColorRect
 
 func _ready():
     score_label = Label.new()
@@ -123,6 +125,86 @@ func set_match_state(blue: int, red: int, time_left: float, finished: bool):
         match_label.text = "[center][b][color=#55aaff]%d[/color]  :  [color=#ff6262]%d[/color][/b]\\n[color=#ffffff][b]%s[/b][/color][/center]" % [blue, red, winner]
     else:
         match_label.text = "[center][b][color=#55aaff]СИНИЕ  %d[/color]  [color=#dce5ed]—[/color]  [color=#ff6262]%d  КРАСНЫЕ[/color][/b]   [color=#ffffff]|[/color]   [color=#ffd36a]%s[/color][/center]" % [blue, red, time_text]
+    if finished and not end_screen_shown:
+        end_screen_shown = true
+        create_end_screen(blue, red)
+
+func create_end_screen(blue: int, red: int) -> void:
+    end_overlay = ColorRect.new()
+    end_overlay.name = "MatchResultsOverlay"
+    end_overlay.color = Color(0.015, 0.025, 0.04, 0.88)
+    end_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    end_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    add_child(end_overlay)
+
+    var panel = PanelContainer.new()
+    panel.anchor_left = 0.5
+    panel.anchor_top = 0.5
+    panel.anchor_right = 0.5
+    panel.anchor_bottom = 0.5
+    panel.offset_left = -230
+    panel.offset_top = -175
+    panel.offset_right = 230
+    panel.offset_bottom = 175
+    var style = StyleBoxFlat.new()
+    style.bg_color = Color(0.055, 0.075, 0.095, 0.98)
+    style.border_color = Color(0.35, 0.48, 0.58, 1.0)
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(16)
+    style.content_margin_left = 24
+    style.content_margin_right = 24
+    style.content_margin_top = 22
+    style.content_margin_bottom = 22
+    panel.add_theme_stylebox_override("panel", style)
+    end_overlay.add_child(panel)
+
+    var layout = VBoxContainer.new()
+    layout.add_theme_constant_override("separation", 18)
+    panel.add_child(layout)
+
+    var title = Label.new()
+    title.text = "МАТЧ ОКОНЧЕН"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 30)
+    title.add_theme_color_override("font_color", Color(1.0, 0.83, 0.38))
+    layout.add_child(title)
+
+    var result = Label.new()
+    result.text = "НИЧЬЯ" if blue == red else ("СИНЯЯ КОМАНДА ПОБЕДИЛА" if blue > red else "КРАСНАЯ КОМАНДА ПОБЕДИЛА")
+    result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    result.add_theme_font_size_override("font_size", 21)
+    result.add_theme_color_override("font_color", Color.WHITE)
+    result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    layout.add_child(result)
+
+    var score = Label.new()
+    score.text = "СИНИЕ  %d  :  %d  КРАСНЫЕ" % [blue, red]
+    score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    score.add_theme_font_size_override("font_size", 25)
+    score.add_theme_color_override("font_color", Color(0.75, 0.86, 1.0))
+    layout.add_child(score)
+
+    var menu_button = Button.new()
+    menu_button.text = "В ГЛАВНОЕ МЕНЮ"
+    menu_button.custom_minimum_size = Vector2(0, 54)
+    menu_button.add_theme_font_size_override("font_size", 20)
+    menu_button.pressed.connect(_return_to_menu)
+    layout.add_child(menu_button)
+
+    var replay_button = Button.new()
+    replay_button.text = "ИГРАТЬ СНОВА"
+    replay_button.custom_minimum_size = Vector2(0, 54)
+    replay_button.add_theme_font_size_override("font_size", 20)
+    replay_button.pressed.connect(_restart_match)
+    layout.add_child(replay_button)
+
+func _return_to_menu() -> void:
+    if has_node("/root/NetworkManager"):
+        NetworkManager.disconnect_from_game()
+    get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+func _restart_match() -> void:
+    get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 func create_health_bar():
     health_bar_bg = ColorRect.new()
