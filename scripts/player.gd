@@ -18,6 +18,8 @@ var weapon_damage = [25, 55]
 var weapon_rates = [0.3, 0.8]
 var grenade_count = 3
 var first_person_weapon
+var weapon_body_mesh
+var weapon_barrel_mesh
 
 @onready var camera = $Camera3D
 
@@ -39,6 +41,7 @@ func create_first_person_weapon():
     var body = BoxMesh.new()
     body.size = Vector3(0.12, 0.13, 0.48)
     body_mesh.mesh = body
+    weapon_body_mesh = body_mesh
     var mat = StandardMaterial3D.new()
     mat.albedo_color = Color(0.07, 0.09, 0.07)
     body_mesh.material_override = mat
@@ -49,6 +52,7 @@ func create_first_person_weapon():
     barrel.bottom_radius = 0.018
     barrel.height = 0.34
     barrel_mesh.mesh = barrel
+    weapon_barrel_mesh = barrel_mesh
     barrel_mesh.rotation.x = PI / 2.0
     barrel_mesh.position.z = -0.38
     barrel_mesh.material_override = mat
@@ -72,6 +76,10 @@ func _physics_process(delta):
     if direction.length() > 0.01:
         velocity.x = direction.x * SPEED
         velocity.z = direction.z * SPEED
+        if first_person or aiming:
+            rotation.y = camera_yaw
+        else:
+            rotation.y = atan2(-direction.x, -direction.z)
     else:
         velocity.x = move_toward(velocity.x, 0, SPEED)
         velocity.z = move_toward(velocity.z, 0, SPEED)
@@ -122,6 +130,12 @@ func update_weapon():
     if weapon:
         weapon.damage = weapon_damage[weapon_index]
         weapon.fire_rate = weapon_rates[weapon_index]
+    if weapon_body_mesh and weapon_barrel_mesh:
+        var shotgun = weapon_index == 1
+        weapon_body_mesh.mesh.size = Vector3(0.16, 0.16, 0.55) if shotgun else Vector3(0.12, 0.13, 0.48)
+        weapon_barrel_mesh.mesh.top_radius = 0.032 if shotgun else 0.018
+        weapon_barrel_mesh.mesh.bottom_radius = 0.032 if shotgun else 0.018
+        weapon_barrel_mesh.mesh.height = 0.42 if shotgun else 0.34
 
 func set_mobile_direction(direction):
     mobile_direction = direction
@@ -155,12 +169,15 @@ func throw_grenade():
     grenade.add_child(collision)
     get_tree().current_scene.add_child(grenade)
     grenade.apply_central_impulse((-camera.global_transform.basis.z + Vector3.UP * 0.35).normalized() * GRENADE_FORCE)
+    play_effect_sound(170.0, 0.20)
     explode_grenade(grenade)
 
 func explode_grenade(grenade):
     await get_tree().create_timer(2.0).timeout
     if not is_instance_valid(grenade):
         return
+    create_smoke(grenade.global_position)
+    play_effect_sound(52.0, 0.55)
     var query = PhysicsShapeQueryParameters3D.new()
     var sphere = SphereShape3D.new()
     sphere.radius = 4.0
@@ -173,3 +190,51 @@ func explode_grenade(grenade):
         if target and target.has_method("take_damage"):
             target.take_damage(100)
     grenade.queue_free()
+
+func play_effect_sound(frequency: float, duration: float):
+    var rate = 22050
+    var count = int(rate * duration)
+    var bytes = PackedByteArray()
+    bytes.resize(count * 2)
+    for i in range(count):
+        var t = float(i) / rate
+        var fade = 1.0 - float(i) / count
+        var wave = sin(TAU * frequency * t) * fade
+        bytes.encode_s16(i * 2, int(clamp(wave * 0.6, -1.0, 1.0) * 32767.0))
+    var stream = AudioStreamWAV.new()
+    stream.format = AudioStreamWAV.FORMAT_16_BITS
+    stream.mix_rate = rate
+    stream.stereo = false
+    stream.data = bytes
+    var sound = AudioStreamPlayer.new()
+    sound.stream = stream
+    get_tree().current_scene.add_child(sound)
+    sound.play()
+    sound.finished.connect(sound.queue_free)
+
+func create_smoke(pos: Vector3):
+    var smoke = GPUParticles3D.new()
+    smoke.position = pos
+    smoke.amount = 40
+    smoke.lifetime = 1.6
+    smoke.one_shot = true
+    smoke.explosiveness = 1.0
+    var particle = SphereMesh.new()
+    particle.radius = 0.16
+    particle.height = 0.32
+    var material = ParticleProcessMaterial.new()
+    material.direction = Vector3.UP
+    material.spread = 180.0
+    material.initial_velocity_min = 1.0
+    material.initial_velocity_max = 3.5
+    material.gravity = Vector3(0.0, 1.0, 0.0)
+    material.scale_min = 1.0
+    material.scale_max = 2.5
+    material.color = Color(0.22, 0.22, 0.22, 0.75)
+    smoke.process_material = material
+    smoke.draw_pass_1 = particle
+    get_tree().current_scene.add_child(smoke)
+    smoke.emitting = true
+    await get_tree().create_timer(2.0).timeout
+    if is_instance_valid(smoke):
+        smoke.queue_free()
