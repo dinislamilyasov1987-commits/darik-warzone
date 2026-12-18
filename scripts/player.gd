@@ -289,7 +289,23 @@ func take_damage(amount, attacker_team = "red"):
         var manager = get_parent()
         if manager and manager.has_method("register_kill"):
             manager.register_kill(attacker_team)
+        play_death_fall()
         respawn_player()
+
+func play_death_fall():
+    var visual = get_node_or_null("PlayerVisual")
+    var collision = get_node_or_null("CollisionShape3D")
+    if collision:
+        collision.set_deferred("disabled", true)
+    if visual:
+        var tween = create_tween()
+        tween.set_parallel(true)
+        tween.tween_property(visual, "rotation:z", -PI / 2.0, 0.35)
+        tween.tween_property(visual, "position:y", -0.55, 0.35)
+    if first_person_weapon:
+        first_person_weapon.visible = false
+    if first_person_melee:
+        first_person_melee.visible = false
 
 func respawn_player():
     await get_tree().create_timer(3.0).timeout
@@ -300,6 +316,17 @@ func respawn_player():
         return
     global_position = spawn_position
     velocity = Vector3.ZERO
+    var visual = get_node_or_null("PlayerVisual")
+    if visual:
+        visual.rotation = Vector3.ZERO
+        visual.position = Vector3.ZERO
+    var collision = get_node_or_null("CollisionShape3D")
+    if collision:
+        collision.set_deferred("disabled", false)
+    if first_person_weapon:
+        first_person_weapon.visible = first_person and weapon_index != 2
+    if first_person_melee:
+        first_person_melee.visible = first_person and weapon_index == 2
     health = 100
     is_alive = true
 
