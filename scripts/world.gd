@@ -14,6 +14,9 @@ var network_sync_timer := 0.0
 var remote_players: Dictionary = {}
 var player_stats: Dictionary = {}
 var bot_name_counters := {"blue": 0, "red": 0}
+var map_environment: Environment
+var map_sky_material: ProceduralSkyMaterial
+var map_sun_light: DirectionalLight3D
 
 
 func play_intro_christmas_music():
@@ -197,6 +200,7 @@ func play_countdown_beep(number: int):
 func _process(delta):
 	_animate_scenery(delta)
 	_process_network_sync(delta)
+	_update_day_cycle()
 	if not match_started or match_over:
 		return
 	match_time_left = maxf(match_time_left - delta, 0.0)
@@ -272,12 +276,12 @@ func create_bases():
 
 func create_environment():
 	var env = WorldEnvironment.new()
-	var environment = Environment.new()
+	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 
 	# Soft overcast blue sky with a warm horizon for a more atmospheric map.
 	var sky = Sky.new()
-	var sky_material = ProceduralSkyMaterial.new()
+	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color(0.12, 0.22, 0.34)
 	sky_material.sky_horizon_color = Color(0.52, 0.59, 0.62)
 	sky_material.ground_bottom_color = Color(0.12, 0.15, 0.14)
@@ -286,6 +290,7 @@ func create_environment():
 	sky_material.sun_curve = 0.12
 	sky.sky_material = sky_material
 	environment.sky = sky
+	map_sky_material = sky_material
 
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.65, 0.7, 0.8)
@@ -306,6 +311,7 @@ func create_environment():
 	environment.fog_density = 0.006
 	environment.fog_sky_affect = 0.35
 	env.environment = environment
+	map_environment = environment
 	add_child(env)
 
 	var light = DirectionalLight3D.new()
@@ -315,7 +321,43 @@ func create_environment():
 	light.shadow_enabled = true
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	light.shadow_bias = 0.04
+	map_sun_light = light
 	add_child(light)
+
+
+func _update_day_cycle() -> void:
+	if map_environment == null or map_sky_material == null or map_sun_light == null:
+		return
+
+	var progress: float = 0.0
+	if match_started:
+		progress = clampf(1.0 - match_time_left / 300.0, 0.0, 1.0)
+
+	var day_amount: float = 1.0 - smoothstep(0.0, 0.36, progress)
+	var night_amount: float = smoothstep(0.62, 1.0, progress)
+	var evening_amount: float = 1.0 - day_amount - night_amount
+
+	var day_sky := Color(0.12, 0.22, 0.34)
+	var evening_sky := Color(0.30, 0.16, 0.19)
+	var night_sky := Color(0.018, 0.028, 0.065)
+	var day_horizon := Color(0.52, 0.59, 0.62)
+	var evening_horizon := Color(0.82, 0.36, 0.20)
+	var night_horizon := Color(0.075, 0.095, 0.15)
+
+	var sky_top := day_sky * day_amount + evening_sky * evening_amount + night_sky * night_amount
+	var sky_horizon := day_horizon * day_amount + evening_horizon * evening_amount + night_horizon * night_amount
+	map_sky_material.sky_top_color = sky_top
+	map_sky_material.sky_horizon_color = sky_horizon
+	map_sky_material.ground_bottom_color = Color(0.035, 0.045, 0.055).lerp(Color(0.12, 0.15, 0.14), day_amount)
+	map_sky_material.ground_horizon_color = sky_horizon.darkened(0.22)
+
+	map_environment.ambient_light_color = Color(0.12, 0.15, 0.24).lerp(Color(0.65, 0.7, 0.8), day_amount)
+	map_environment.ambient_light_energy = 0.22 + day_amount * 0.58 + evening_amount * 0.12
+	map_environment.fog_light_color = sky_horizon
+	map_environment.fog_density = 0.009 - day_amount * 0.003
+
+	map_sun_light.light_color = Color(0.30, 0.38, 0.62).lerp(Color(1.0, 0.91, 0.78), day_amount)
+	map_sun_light.light_energy = 0.12 + day_amount * 1.08 + evening_amount * 0.18
 
 
 func create_ground():
