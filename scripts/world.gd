@@ -98,6 +98,33 @@ func start_match_countdown():
 	if is_instance_valid(hud):
 		hud.set_countdown("")
 
+func play_character_event_sound(frequency: float, duration: float, bright: bool = false):
+	var rate = 22050
+	var count = int(rate * duration)
+	var bytes = PackedByteArray()
+	bytes.resize(count * 2)
+	for i in range(count):
+		var t = float(i) / rate
+		var fade = pow(1.0 - float(i) / count, 1.7)
+		var wave = sin(TAU * frequency * t) * 0.72
+		if bright:
+			wave += sin(TAU * frequency * 2.0 * t) * 0.20
+		else:
+			wave += sin(TAU * frequency * 0.5 * t) * 0.25
+		bytes.encode_s16(i * 2, int(clamp(wave * fade * 0.35, -1.0, 1.0) * 32767.0))
+	var stream = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	var sound = AudioStreamPlayer.new()
+	sound.stream = stream
+	sound.volume_db = -7.0
+	add_child(sound)
+	sound.play()
+	sound.finished.connect(sound.queue_free)
+
+
 func play_countdown_beep(number: int):
 	var frequency = 660.0 if number == 0 else 440.0 + float(3 - number) * 90.0
 	var rate = 22050
@@ -143,6 +170,7 @@ func respawn_bot(team_name: String, spawn: Vector3):
 	if match_over or not is_inside_tree():
 		return
 	spawn_bot(team_name, spawn)
+	play_character_event_sound(620.0, 0.22, true)
 
 func create_bases():
 	create_cover_piece(Vector3(-19, 0.15, 0), Vector3(5, 0.3, 8), Color(0.05, 0.22, 0.75))
