@@ -496,6 +496,10 @@ func create_industrial_details():
 	create_barrel(Vector3(21.0, 0.0, 10.0), Color(0.36, 0.25, 0.12))
 	create_barrel(Vector3(15.0, 0.0, -17.0), Color(0.30, 0.32, 0.29))
 
+	# Abandoned vehicles decorate the outer lanes without blocking team spawns.
+	create_abandoned_vehicle(Vector3(-20.5, 0.0, 7.5), Color(0.25, 0.30, 0.25), false)
+	create_abandoned_vehicle(Vector3(20.5, 0.0, -7.5), Color(0.30, 0.25, 0.20), true)
+
 	# Faded lane markings make the central route read more clearly.
 	var road_material = Color(0.43, 0.43, 0.35)
 	for mark_index in range(7):
@@ -644,6 +648,56 @@ func create_container(pos: Vector3, container_color: Color, accent_color: Color,
 	add_box_part(container, "ContainerIDPlate", Vector3(0.0, 0.58, -0.995), Vector3(0.72, 0.28, 0.035), accent_color)
 	add_box_part(container, "ContainerBottomRail", Vector3(0.0, -1.12, -0.99), Vector3(4.35, 0.10, 0.07), rib_color)
 	add_box_part(container, "ContainerTopRail", Vector3(0.0, 1.12, -0.99), Vector3(4.35, 0.10, 0.07), rib_color)
+
+
+func create_abandoned_vehicle(pos: Vector3, paint: Color, truck: bool) -> void:
+	var vehicle := Node3D.new()
+	vehicle.name = "AbandonedMilitaryTruck" if truck else "AbandonedArmoredVehicle"
+	vehicle.position = pos
+	vehicle.rotation.y = -0.32 if truck else 0.24
+	add_child(vehicle)
+
+	var dark_metal := Color(0.12, 0.15, 0.14)
+	var worn_paint := paint.darkened(0.22)
+	var body_length: float = 4.4 if truck else 3.5
+	var body_width: float = 1.9 if truck else 2.15
+	var body_height: float = 1.05 if truck else 1.28
+
+	add_box_part(vehicle, "LowerChassis", Vector3(0.0, 0.72, 0.0), Vector3(body_width, 0.42, body_length), dark_metal)
+	add_box_part(vehicle, "MainBody", Vector3(0.0, 1.18, 0.0), Vector3(body_width, body_height, body_length * 0.78), paint)
+	add_box_part(vehicle, "FrontArmor", Vector3(0.0, 1.20, -body_length * 0.40), Vector3(body_width * 0.92, 0.72, 0.22), worn_paint)
+
+	if truck:
+		add_box_part(vehicle, "CargoBed", Vector3(0.0, 1.52, body_length * 0.20), Vector3(body_width * 0.88, 0.75, body_length * 0.42), worn_paint)
+		add_box_part(vehicle, "CabinRoof", Vector3(0.0, 2.35, -body_length * 0.25), Vector3(body_width * 0.92, 0.16, 1.45), dark_metal)
+	else:
+		add_box_part(vehicle, "TurretBase", Vector3(0.0, 1.98, 0.15), Vector3(1.35, 0.28, 1.45), dark_metal)
+		add_box_part(vehicle, "Turret", Vector3(0.0, 2.22, 0.15), Vector3(1.12, 0.48, 1.0), worn_paint)
+		add_box_part(vehicle, "Hatch", Vector3(0.0, 2.49, 0.15), Vector3(0.55, 0.08, 0.55), dark_metal)
+
+	# Large dark wheels, slightly sunk into the ground for a weathered look.
+	for side in [-1.0, 1.0]:
+		for axle in range(3 if truck else 2):
+			var z_pos: float = -body_length * 0.32 + float(axle) * body_length * 0.30
+			var wheel := MeshInstance3D.new()
+			wheel.name = "DamagedWheel"
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.43
+			wheel_mesh.bottom_radius = 0.43
+			wheel_mesh.height = 0.24
+			wheel_mesh.radial_segments = 12
+			wheel.mesh = wheel_mesh
+			wheel.position = Vector3(side * (body_width * 0.52), 0.48, z_pos)
+			wheel.rotation.z = PI / 2.0
+			var wheel_material := StandardMaterial3D.new()
+			wheel_material.albedo_color = dark_metal
+			wheel_material.roughness = 1.0
+			wheel.material_override = wheel_material
+			vehicle.add_child(wheel)
+
+	# Broken windows and faded warning markings.
+	add_box_part(vehicle, "CrackedWindshield", Vector3(0.0, 1.72, -body_length * 0.34), Vector3(1.35, 0.38, 0.035), Color(0.08, 0.13, 0.14))
+	add_box_part(vehicle, "WarningMark", Vector3(0.0, 0.88, -body_length * 0.405), Vector3(0.68, 0.10, 0.035), Color(0.72, 0.48, 0.16))
 
 
 func create_barrel(pos: Vector3, barrel_color: Color) -> void:
