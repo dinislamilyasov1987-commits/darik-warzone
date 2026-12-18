@@ -31,7 +31,7 @@ func shoot(camera):
                 var head_distance: float = result.position.distance_to(head.global_position)
                 is_headshot = head_distance <= 0.43
             else:
-                var local_hit_y := target.to_local(result.position).y
+                var local_hit_y: float = target.to_local(result.position).y
                 is_headshot = local_hit_y >= 0.68
             target.take_damage(damage * 2 if is_headshot else damage, get_parent().team, str(get_parent().get("player_name")))
             var shooter = get_parent()
