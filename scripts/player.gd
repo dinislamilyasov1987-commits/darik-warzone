@@ -142,6 +142,9 @@ func update_weapon():
         weapon_barrel_mesh.mesh.top_radius = 0.032 if shotgun else 0.018
         weapon_barrel_mesh.mesh.bottom_radius = 0.032 if shotgun else 0.018
         weapon_barrel_mesh.mesh.height = 0.42 if shotgun else 0.34
+    var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
+    if world_rifle:
+        world_rifle.scale = Vector3(1.35, 1.15, 1.2) if weapon_index == 1 else Vector3.ONE
 
 func set_mobile_direction(direction):
     mobile_direction = direction
