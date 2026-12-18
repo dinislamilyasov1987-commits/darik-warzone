@@ -1,6 +1,8 @@
 extends CharacterBody3D
 
 var health = 100
+var helmet_armor := 40.0
+var vest_armor := 70.0
 var speed = 3.0
 var team = "red"
 var bot_name := "Боец"
@@ -241,10 +243,19 @@ func find_target():
             nearest = candidate
     return nearest
 
-func take_damage(amount, attacker_team = "blue", attacker_name = "Игрок"):
+func take_damage(amount, attacker_team = "blue", attacker_name = "Игрок", hit_zone = "body", attacker = null) -> bool:
     if attacker_team == team or respawn_queued:
-        return
-    health -= amount
+        return false
+    var incoming: float = maxf(float(amount), 0.0)
+    if hit_zone == "head" and helmet_armor > 0.0:
+        var absorbed: float = minf(helmet_armor, incoming * 0.65)
+        helmet_armor -= absorbed
+        incoming -= absorbed
+    elif hit_zone == "chest" and vest_armor > 0.0:
+        var absorbed: float = minf(vest_armor, incoming * 0.55)
+        vest_armor -= absorbed
+        incoming -= absorbed
+    health -= int(ceil(incoming))
     needs_cover = true
     var visual = get_node_or_null("EnemyVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
@@ -262,9 +273,13 @@ func take_damage(amount, attacker_team = "blue", attacker_name = "Игрок"):
         var manager = get_parent()
         if manager and manager.has_method("register_kill"):
             manager.register_kill(attacker_team, attacker_name)
+        if attacker and is_instance_valid(attacker) and attacker.has_method("confirm_kill"):
+            attacker.confirm_kill()
         if manager and manager.has_method("respawn_bot"):
             manager.respawn_bot(team, spawn_position)
         play_death_fall()
+        return true
+    return false
 
 func play_death_fall():
     set_physics_process(false)
