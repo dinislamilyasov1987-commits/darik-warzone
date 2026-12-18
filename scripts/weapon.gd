@@ -35,6 +35,8 @@ func get_muzzle_position(camera: Camera3D) -> Vector3:
         if barrel and barrel.visible:
             return barrel.global_position + (-owner.global_transform.basis.z * 0.18)
         return owner.global_position + Vector3.UP * 1.0 + (-owner.global_transform.basis.z * 0.75)
+    if owner and owner.get("first_person"):
+        return camera.global_transform * Vector3(0.30, -0.28, -1.17)
     return camera.global_position + (-camera.global_transform.basis.z * 0.85)
 
 
