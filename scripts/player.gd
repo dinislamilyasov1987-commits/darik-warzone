@@ -206,6 +206,15 @@ func _physics_process(delta):
     if not is_alive:
         velocity = Vector3.ZERO
         return
+    if global_position.y < -8.0:
+        is_alive = false
+        velocity = Vector3.ZERO
+        var fall_manager = get_parent()
+        if fall_manager and fall_manager.has_method("play_fall_death_sound"):
+            fall_manager.play_fall_death_sound()
+        play_death_fall()
+        respawn_player()
+        return
     if not is_on_floor():
         velocity.y -= 9.8 * delta
 
