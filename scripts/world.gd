@@ -70,6 +70,7 @@ func _ready():
 	create_cover()
 	create_industrial_details()
 	create_enterable_building()
+	create_map_lighting()
 	create_bases()
 	create_player()
 	create_bots()
@@ -511,6 +512,52 @@ func create_industrial_details():
 		for stripe_index in range(3):
 			var stripe_x: float = float(side) * (15.2 + float(stripe_index) * 0.42)
 			add_box_part(self, "WarningStripe", Vector3(stripe_x, 0.014, side * 12.0), Vector3(0.20, 0.02, 1.8), Color(0.72, 0.52, 0.16))
+
+
+func create_map_lighting() -> void:
+	var pole_positions := [
+		Vector3(-22.0, 0.0, -2.0),
+		Vector3(22.0, 0.0, 2.0),
+		Vector3(0.0, 0.0, 22.0)
+	]
+	for index in range(pole_positions.size()):
+		var pole_pos: Vector3 = pole_positions[index]
+		add_box_part(self, "FloodlightPole%d" % index, pole_pos + Vector3(0.0, 2.7, 0.0), Vector3(0.18, 5.4, 0.18), Color(0.16, 0.19, 0.19))
+		add_box_part(self, "FloodlightArm%d" % index, pole_pos + Vector3(0.0, 5.25, -0.42), Vector3(0.18, 0.16, 0.95), Color(0.18, 0.21, 0.20))
+		add_box_part(self, "FloodlightHead%d" % index, pole_pos + Vector3(0.0, 5.18, -0.78), Vector3(0.82, 0.42, 0.20), Color(0.24, 0.28, 0.27))
+		add_box_part(self, "FloodlightLens%d" % index, pole_pos + Vector3(0.0, 5.18, -0.895), Vector3(0.62, 0.25, 0.025), Color(0.78, 0.83, 0.70))
+
+		var lamp := OmniLight3D.new()
+		lamp.name = "MapFloodlight%d" % index
+		lamp.position = pole_pos + Vector3(0.0, 4.95, -0.95)
+		lamp.light_color = Color(0.78, 0.86, 1.0)
+		lamp.light_energy = 1.15
+		lamp.omni_range = 13.0
+		lamp.shadow_enabled = false
+		add_child(lamp)
+
+	# Warm entrance light makes the service building readable at night.
+	var entrance_light := SpotLight3D.new()
+	entrance_light.name = "BuildingEntranceLight"
+	entrance_light.position = Vector3(-7.0, 2.65, -14.45)
+	entrance_light.rotation_degrees = Vector3(-48.0, 0.0, 0.0)
+	entrance_light.light_color = Color(1.0, 0.72, 0.42)
+	entrance_light.light_energy = 1.6
+	entrance_light.spot_range = 9.0
+	entrance_light.spot_angle = 52.0
+	entrance_light.shadow_enabled = false
+	add_child(entrance_light)
+
+	# Small illuminated warning beacons on the side checkpoints.
+	for side in [-1.0, 1.0]:
+		var beacon := OmniLight3D.new()
+		beacon.name = "CheckpointBeacon"
+		beacon.position = Vector3(side * 14.0, 1.65, -side * 2.8)
+		beacon.light_color = Color(1.0, 0.58, 0.22) if side < 0.0 else Color(0.30, 0.58, 1.0)
+		beacon.light_energy = 0.75
+		beacon.omni_range = 4.5
+		beacon.shadow_enabled = false
+		add_child(beacon)
 
 
 func create_enterable_building() -> void:
