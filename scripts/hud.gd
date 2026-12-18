@@ -114,6 +114,49 @@ func set_countdown(message: String):
 func set_player(value: Node):
     player_ref = value
 
+
+func show_combat_notice(nickname: String, message: String) -> void:
+    var old_notice = get_node_or_null("CombatNotice")
+    if old_notice:
+        old_notice.queue_free()
+    var panel := PanelContainer.new()
+    panel.name = "CombatNotice"
+    panel.position = Vector2(-330.0, 155.0)
+    panel.custom_minimum_size = Vector2(285.0, 66.0)
+    panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.015, 0.025, 0.04, 0.88)
+    style.border_color = Color(1.0, 0.72, 0.20, 0.95)
+    style.border_width_left = 4
+    style.set_border_width_top(1)
+    style.set_border_width_bottom(1)
+    style.set_border_width_right(1)
+    style.set_corner_radius_all(7)
+    style.content_margin_left = 12
+    style.content_margin_right = 10
+    style.content_margin_top = 6
+    style.content_margin_bottom = 6
+    panel.add_theme_stylebox_override("panel", style)
+    add_child(panel)
+    var stack := VBoxContainer.new()
+    stack.add_theme_constant_override("separation", 2)
+    panel.add_child(stack)
+    var name_label := Label.new()
+    name_label.text = nickname
+    name_label.add_theme_font_size_override("font_size", 13)
+    name_label.add_theme_color_override("font_color", Color(0.78, 0.85, 0.92))
+    stack.add_child(name_label)
+    var result_label := Label.new()
+    result_label.text = message
+    result_label.add_theme_font_size_override("font_size", 19)
+    result_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
+    stack.add_child(result_label)
+    var tween := create_tween()
+    tween.tween_property(panel, "position:x", 22.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.tween_interval(1.55)
+    tween.tween_property(panel, "modulate:a", 0.0, 0.30)
+    tween.tween_callback(panel.queue_free)
+
 func set_match_manager(value: Node):
     match_manager = value
 
