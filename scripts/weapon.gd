@@ -87,13 +87,14 @@ func get_muzzle_position(camera: Camera3D) -> Vector3:
 
 
 func create_muzzle_flash(position: Vector3, compact: bool = false):
-    var flash = MeshInstance3D.new()
-    var mesh = SphereMesh.new()
+    var flash := MeshInstance3D.new()
+    var mesh := SphereMesh.new()
     mesh.radius = 0.022 if compact else 0.08
     mesh.height = 0.045 if compact else 0.16
     flash.mesh = mesh
-    var mat = StandardMaterial3D.new()
-    mat.albedo_color = Color(1.0, 0.72, 0.18)
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(1.0, 0.72, 0.18, 1.0)
+    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mat.emission_enabled = true
     mat.emission = Color(1.0, 0.42, 0.06)
     mat.emission_energy_multiplier = 0.7 if compact else 3.0
@@ -101,14 +102,23 @@ func create_muzzle_flash(position: Vector3, compact: bool = false):
     flash.material_override = mat
     get_tree().current_scene.add_child(flash)
     flash.global_position = position
-    var light = OmniLight3D.new()
+    flash.scale = Vector3(0.55, 0.75, 0.55)
+
+    var light := OmniLight3D.new()
     light.light_color = Color(1.0, 0.55, 0.16)
     light.light_energy = 0.0 if compact else 1.2
     light.omni_range = 0.0 if compact else 1.2
     flash.add_child(light)
-    await get_tree().create_timer(0.05 if compact else 0.07).timeout
-    if is_instance_valid(flash):
-        flash.queue_free()
+
+    var duration := 0.055 if compact else 0.075
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(flash, "scale", Vector3.ONE, duration * 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.tween_property(mat, "albedo_color:a", 0.0, duration)
+    if not compact:
+        tween.tween_property(light, "light_energy", 0.0, duration)
+    tween.set_parallel(false)
+    tween.tween_callback(flash.queue_free)
 
 
 func create_shell_casing(camera: Camera3D, compact: bool = false):
