@@ -232,9 +232,9 @@ func _process(delta):
         gait_phase += delta * (11.0 if running else 7.5) * clampf(move_speed / SPEED, 0.5, 1.4)
     var swing_size = 0.62 if running else 0.38
     var swing = sin(gait_phase) * swing_size if moving else 0.0
+    var side_speed = velocity.dot(global_transform.basis.x)
     var torso = visual.get_node_or_null("Torso")
     if torso:
-        var side_speed = velocity.dot(global_transform.basis.x)
         var forward_speed = velocity.dot(-global_transform.basis.z)
         var side_lean = clampf(-side_speed / SPEED, -1.0, 1.0) * 0.12
         var forward_lean = -0.035 - clampf(forward_speed / SPEED, 0.0, 1.4) * 0.055 if moving else 0.0
