@@ -180,26 +180,32 @@ func _process(delta):
         return
     var move_speed = Vector2(velocity.x, velocity.z).length()
     var moving = move_speed > 0.25 and is_on_floor() and not sliding and is_alive
+    var running = moving and move_speed > SPEED * 0.78
     if moving:
-        gait_phase += delta * 9.0 * clampf(move_speed / SPEED, 0.5, 1.4)
-    var swing = sin(gait_phase) * 0.48 if moving else 0.0
+        gait_phase += delta * (11.0 if running else 7.5) * clampf(move_speed / SPEED, 0.5, 1.4)
+    var swing_size = 0.62 if running else 0.38
+    var swing = sin(gait_phase) * swing_size if moving else 0.0
     var torso = visual.get_node_or_null("Torso")
     if torso:
         var side_speed = velocity.dot(global_transform.basis.x)
-        torso.rotation.z = lerpf(torso.rotation.z, clampf(-side_speed / SPEED, -1.0, 1.0) * 0.12, delta * 7.0)
+        var side_lean = clampf(-side_speed / SPEED, -1.0, 1.0) * 0.12
+        var forward_lean = -0.07 if running else 0.0
+        torso.rotation.z = lerpf(torso.rotation.z, side_lean, delta * 7.0)
+        torso.rotation.x = lerpf(torso.rotation.x, forward_lean, delta * 5.0)
     var left_leg = visual.get_node_or_null("LeftLegPivot")
     var right_leg = visual.get_node_or_null("RightLegPivot")
     var left_arm = visual.get_node_or_null("LeftArm")
     var right_arm = visual.get_node_or_null("RightArm")
     if left_leg:
-        left_leg.rotation.x = swing
+        left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, delta * 12.0)
     if right_leg:
-        right_leg.rotation.x = -swing
+        right_leg.rotation.x = lerpf(right_leg.rotation.x, -swing, delta * 12.0)
     if left_arm:
-        left_arm.rotation.x = -swing * 0.45
+        left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * (0.62 if running else 0.42), delta * 10.0)
     if right_arm:
-        right_arm.rotation.x = swing * 0.45
-    visual.position.y = 0.025 * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
+        right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * (0.62 if running else 0.42), delta * 10.0)
+    var body_bob = 0.045 if running else 0.022
+    visual.position.y = body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
 
 func _physics_process(delta):
     var match_manager = get_parent()
@@ -449,8 +455,16 @@ func take_damage(amount, attacker_team = "red"):
     var torso = visual.get_node_or_null("Torso") if visual else null
     if torso and health > 0:
         var hit_tween = create_tween()
-        hit_tween.tween_property(torso, "rotation:x", -0.16, 0.06)
-        hit_tween.tween_property(torso, "rotation:x", 0.0, 0.16)
+        hit_tween.tween_property(torso, "rotation:x", -0.20, 0.06)
+        hit_tween.tween_property(torso, "rotation:x", 0.0, 0.20)
+        var left_arm = visual.get_node_or_null("LeftArm") if visual else null
+        var right_arm = visual.get_node_or_null("RightArm") if visual else null
+        if left_arm:
+            hit_tween.parallel().tween_property(left_arm, "rotation:z", 0.12, 0.08)
+            hit_tween.tween_property(left_arm, "rotation:z", 0.0, 0.16)
+        if right_arm:
+            hit_tween.parallel().tween_property(right_arm, "rotation:z", -0.12, 0.08)
+            hit_tween.tween_property(right_arm, "rotation:z", 0.0, 0.16)
     if health <= 0:
         is_alive = false
         velocity = Vector3.ZERO
