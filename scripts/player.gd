@@ -192,8 +192,9 @@ func update_camera():
         var distance = 2.8 if aiming else 4.6
         var target = global_position + Vector3(0.0, 1.25 - low, 0.0)
         var horizontal = Vector3(sin(camera_yaw), 0.0, cos(camera_yaw))
-        camera.global_position = target + horizontal * distance + Vector3(0.0, 1.05 + camera_pitch * 2.0, 0.0)
-        camera.look_at(target, Vector3.UP)
+        var shoulder = Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw)) * (0.55 if aiming else 0.0)
+        camera.global_position = target + horizontal * distance + shoulder + Vector3(0.0, 1.05 + camera_pitch * 2.0, 0.0)
+        camera.look_at(target + shoulder * 0.35, Vector3.UP)
 
 func toggle_aim():
     aiming = not aiming
