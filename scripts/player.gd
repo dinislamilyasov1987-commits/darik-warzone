@@ -45,6 +45,8 @@ var gait_phase = 0.0
 var body_animation_time: float = 0.0
 var weapon_bob_phase = 0.0
 var weapon_recoil = 0.0
+var weapon_recoil_side := 0.0
+var weapon_recoil_roll := 0.0
 var ammo_by_weapon = [30, 8, 0]
 var max_ammo_by_weapon = [30, 8, 0]
 var reloading = false
@@ -191,6 +193,8 @@ func _process(delta):
     if view_moving:
         weapon_bob_phase += delta * 9.0 * clampf(view_speed / SPEED, 0.5, 1.4)
     weapon_recoil = move_toward(weapon_recoil, 0.0, delta * 0.8)
+    weapon_recoil_side = move_toward(weapon_recoil_side, 0.0, delta * 1.8)
+    weapon_recoil_roll = move_toward(weapon_recoil_roll, 0.0, delta * 2.2)
     aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, delta * 7.0)
     var target_fov = (42.0 if first_person else 52.0) if aiming else 75.0
     camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 8.0, 0.0, 1.0))
@@ -205,8 +209,10 @@ func _process(delta):
         var weapon_x = lerpf(0.30, 0.0, aim_blend)
         var weapon_y = lerpf(-0.28, -0.16, aim_blend)
         var weapon_z = lerpf(-0.62, -0.48, aim_blend)
-        first_person_weapon.position = Vector3(weapon_x + bob_x, weapon_y + bob_y, weapon_z + weapon_recoil)
+        first_person_weapon.position = Vector3(weapon_x + bob_x + weapon_recoil_side * 0.035, weapon_y + bob_y, weapon_z + weapon_recoil)
         first_person_weapon.rotation.x = -weapon_recoil * 0.8
+        first_person_weapon.rotation.y = weapon_recoil_side * 0.16
+        first_person_weapon.rotation.z = weapon_recoil_roll
     var visual = get_node_or_null("PlayerVisual")
     if not visual:
         return
@@ -561,6 +567,8 @@ func fire_once():
     fire_cooldown = weapon_rates[weapon_index]
     if first_person:
         weapon_recoil = 0.12 if weapon_index == 1 else 0.075
+        weapon_recoil_side = randf_range(-0.65, 0.65) * (1.0 if weapon_index == 1 else 0.55)
+        weapon_recoil_roll = -weapon_recoil_side * 0.11
 
 func reload_weapon():
     if reloading or weapon_index == 2 or not is_alive:
