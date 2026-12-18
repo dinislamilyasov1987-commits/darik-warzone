@@ -136,6 +136,7 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     end_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     end_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
     add_child(end_overlay)
+    end_overlay.modulate.a = 0.0
 
     var panel = PanelContainer.new()
     panel.anchor_left = 0.035
@@ -153,6 +154,8 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     panel_style.content_margin_bottom = 14
     panel.add_theme_stylebox_override("panel", panel_style)
     end_overlay.add_child(panel)
+    panel.modulate.a = 0.0
+    panel.scale = Vector2(0.96, 0.96)
 
     var layout = VBoxContainer.new()
     layout.add_theme_constant_override("separation", 9)
@@ -273,6 +276,18 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     _style_result_button(replay_button, Color(0.10, 0.34, 0.27), Color(0.16, 0.52, 0.39))
     replay_button.pressed.connect(_restart_match)
     layout.add_child(replay_button)
+    call_deferred("_animate_results_screen", panel)
+
+func _animate_results_screen(panel: Control) -> void:
+    await get_tree().process_frame
+    if not is_instance_valid(panel) or not is_instance_valid(end_overlay):
+        return
+    panel.pivot_offset = panel.size * 0.5
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(end_overlay, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    tween.tween_property(panel, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    tween.tween_property(panel, "scale", Vector2.ONE, 0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _create_result_team_column(column_title: String, title_color: Color) -> VBoxContainer:
     var card := VBoxContainer.new()
