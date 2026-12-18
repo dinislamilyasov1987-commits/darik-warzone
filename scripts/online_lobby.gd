@@ -5,6 +5,7 @@ var status_label: Label
 var players_label: Label
 var create_button: Button
 var join_button: Button
+var start_button: Button
 
 func _ready() -> void:
 	_build_ui()
@@ -106,6 +107,15 @@ func _build_ui() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.86, 0.9, 0.84))
 	panel.add_child(status_label)
 
+	start_button = Button.new()
+	start_button.text = "НАЧАТЬ МАТЧ"
+	start_button.position = Vector2(32, 390)
+	start_button.size = Vector2(320, 52)
+	start_button.add_theme_font_size_override("font_size", 19)
+	start_button.pressed.connect(_start_online_match)
+	start_button.disabled = true
+	panel.add_child(start_button)
+
 	players_label = Label.new()
 	players_label.position = Vector2(32, 340)
 	players_label.size = Vector2(680, 42)
@@ -142,7 +152,20 @@ func _refresh_players(_peer_id: int = 0) -> void:
 		return
 	var count := NetworkManager.get_player_count()
 	players_label.text = "ИГРОКОВ В КОМНАТЕ: %d / %d" % [count, NetworkManager.MAX_CLIENTS + 1]
+	if is_instance_valid(start_button):
+		start_button.disabled = not multiplayer.is_server() or count < 2
 
 func _back_to_menu() -> void:
 	NetworkManager.disconnect_from_game()
 	get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+
+func _start_online_match() -> void:
+	if not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
+		return
+	rpc("begin_online_match")
+
+
+@rpc("authority", "call_local", "reliable")
+func begin_online_match() -> void:
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
