@@ -77,8 +77,8 @@ func create_look_pad():
     look_pad.anchor_bottom = 0.5
     look_pad.offset_left = -220
     look_pad.offset_right = -18
-    look_pad.offset_top = -220
-    look_pad.offset_bottom = 70
+    look_pad.offset_top = -300
+    look_pad.offset_bottom = -10
     var style = StyleBoxFlat.new()
     style.bg_color = Color(0.06, 0.12, 0.18, 0.30)
     style.corner_radius_top_left = 60
