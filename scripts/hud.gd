@@ -11,6 +11,8 @@ var health_bar_bg
 var health_bar_fill
 var health_percent
 var crosshair_parts = []
+var match_label
+var match_manager
 
 func _ready():
     score_label = Label.new()
@@ -25,12 +27,36 @@ func _ready():
     health_label.add_theme_color_override("font_color", Color.LIGHT_GREEN)
     add_child(health_label)
 
+    match_label = Label.new()
+    match_label.anchor_left = 0.5
+    match_label.anchor_right = 0.5
+    match_label.offset_left = -180
+    match_label.offset_right = 180
+    match_label.offset_top = 18
+    match_label.offset_bottom = 58
+    match_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    match_label.add_theme_font_size_override("font_size", 25)
+    match_label.add_theme_color_override("font_color", Color.WHITE)
+    add_child(match_label)
+
     create_health_bar()
     create_crosshair()
     update_hud()
 
 func set_player(value: Node):
     player_ref = value
+
+func set_match_manager(value: Node):
+    match_manager = value
+
+func set_match_state(blue: int, red: int, time_left: float, finished: bool):
+    var seconds = int(ceil(time_left))
+    var time_text = "%02d:%02d" % [seconds / 60, seconds % 60]
+    if finished:
+        var winner = "НИЧЬЯ" if blue == red else ("СИНЯЯ КОМАНДА ПОБЕДИЛА" if blue > red else "КРАСНАЯ КОМАНДА ПОБЕДИЛА")
+        match_label.text = "%s  |  %d : %d" % [winner, blue, red]
+    else:
+        match_label.text = "СИНИЕ %d  :  %d КРАСНЫЕ   |   %s" % [blue, red, time_text]
 
 func create_health_bar():
     health_bar_bg = ColorRect.new()
