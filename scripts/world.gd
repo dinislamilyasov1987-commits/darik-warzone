@@ -779,7 +779,7 @@ func create_machete(soldier: Node3D):
 func _on_network_peer_connected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		_spawn_remote_player(peer_id)
-		rpc("sync_spawn_remote_player", peer_id, Vector3(18, 1, 0), "red")
+		rpc("sync_spawn_remote_player", peer_id, Vector3(18, 1, 0), "red", "Игрок %d" % peer_id)
 
 
 func _on_network_peer_disconnected(peer_id: int) -> void:
@@ -790,30 +790,44 @@ func _on_network_peer_disconnected(peer_id: int) -> void:
 
 func _request_network_players() -> void:
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
-		rpc_id(1, "request_network_players")
+		rpc_id(1, "request_network_players", str(player.player_name))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_network_players() -> void:
+func request_network_players(requester_name: String = "Игрок") -> void:
 	if not multiplayer.is_server():
 		return
 	var requester := multiplayer.get_remote_sender_id()
+	var clean_name := requester_name.strip_edges().substr(0, 20)
+	if clean_name.is_empty():
+		clean_name = "Игрок %d" % requester
+	if remote_players.has(requester) and is_instance_valid(remote_players[requester]):
+		remote_players[requester].set_meta("network_name", clean_name)
+	rpc("sync_remote_player_name", requester, clean_name)
 	for peer_id in remote_players.keys():
 		var remote = remote_players[peer_id]
 		if is_instance_valid(remote):
-			rpc_id(requester, "sync_spawn_remote_player", int(peer_id), remote.global_position, str(remote.get_meta("network_team", "red")))
-	rpc_id(requester, "sync_spawn_remote_player", 1, player.global_position, "blue")
+			rpc_id(requester, "sync_spawn_remote_player", int(peer_id), remote.global_position, str(remote.get_meta("network_team", "red")), str(remote.get_meta("network_name", "Игрок %d" % int(peer_id))))
+	var host_name := str(player.player_name) if is_instance_valid(player) else "Хост"
+	rpc_id(requester, "sync_spawn_remote_player", 1, player.global_position, "blue", host_name)
 
 
 @rpc("authority", "call_local", "reliable")
-func sync_spawn_remote_player(peer_id: int, spawn: Vector3, team_name: String) -> void:
+func sync_spawn_remote_player(peer_id: int, spawn: Vector3, team_name: String, nickname: String = "Игрок") -> void:
 	if peer_id == multiplayer.get_unique_id():
 		return
-	_spawn_remote_player(peer_id, spawn, team_name)
+	_spawn_remote_player(peer_id, spawn, team_name, nickname)
 
 
-func _spawn_remote_player(peer_id: int, spawn: Vector3 = Vector3(18, 1, 0), team_name: String = "red") -> void:
+@rpc("authority", "call_local", "reliable")
+func sync_remote_player_name(peer_id: int, nickname: String) -> void:
 	if remote_players.has(peer_id) and is_instance_valid(remote_players[peer_id]):
+		remote_players[peer_id].set_meta("network_name", nickname)
+
+
+func _spawn_remote_player(peer_id: int, spawn: Vector3 = Vector3(18, 1, 0), team_name: String = "red", nickname: String = "Игрок") -> void:
+	if remote_players.has(peer_id) and is_instance_valid(remote_players[peer_id]):
+		remote_players[peer_id].set_meta("network_name", nickname)
 		return
 	var remote := CharacterBody3D.new()
 	remote.name = "RemotePlayer_%d" % peer_id
@@ -821,6 +835,7 @@ func _spawn_remote_player(peer_id: int, spawn: Vector3 = Vector3(18, 1, 0), team
 	remote.set_meta("network_peer_id", peer_id)
 	remote.set_meta("target_position", spawn)
 	remote.set_meta("network_team", team_name)
+	remote.set_meta("network_name", nickname)
 	remote.add_to_group("blue_team" if team_name == "blue" else "red_team")
 	add_child(remote)
 	add_character_body(remote, Color(0.05, 0.25, 0.9) if team_name == "blue" else Color(0.85, 0.08, 0.08))
