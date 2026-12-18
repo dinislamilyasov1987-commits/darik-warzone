@@ -40,6 +40,7 @@ var max_ammo_by_weapon = [30, 8, 0]
 var reloading = false
 var reload_magazine: MeshInstance3D
 var first_person_sight: Node3D
+var collimator_dot: MeshInstance3D
 var aim_blend = 0.0
 
 @onready var camera = $Camera3D
@@ -113,9 +114,10 @@ func create_first_person_weapon():
     first_person_sight.add_child(sight_ring)
     var sight_dot = MeshInstance3D.new()
     var dot_mesh = SphereMesh.new()
-    dot_mesh.radius = 0.007
-    dot_mesh.height = 0.014
+    dot_mesh.radius = 0.0045
+    dot_mesh.height = 0.009
     sight_dot.mesh = dot_mesh
+    collimator_dot = sight_dot
     sight_dot.position = Vector3(0.0, 0.155, -0.155)
     var dot_mat = StandardMaterial3D.new()
     dot_mat.albedo_color = Color(1.0, 0.12, 0.08)
@@ -159,6 +161,9 @@ func _process(delta):
         weapon_bob_phase += delta * 9.0 * clampf(view_speed / SPEED, 0.5, 1.4)
     weapon_recoil = move_toward(weapon_recoil, 0.0, delta * 0.8)
     aim_blend = move_toward(aim_blend, 1.0 if aiming and first_person else 0.0, delta * 6.0)
+    if collimator_dot:
+        var dot_scale = lerpf(1.0, 0.68, aim_blend)
+        collimator_dot.scale = Vector3.ONE * dot_scale
     if first_person_weapon:
         var bob_x = sin(weapon_bob_phase * 0.5) * 0.018 if view_moving and aim_blend < 0.1 else 0.0
         var bob_y = absf(sin(weapon_bob_phase)) * 0.022 if view_moving and aim_blend < 0.1 else 0.0
