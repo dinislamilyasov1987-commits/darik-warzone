@@ -119,6 +119,7 @@ func create_player():
 	controls.grenade_pressed.connect(player.throw_grenade)
 	controls.camera_pressed.connect(player.toggle_camera)
 	controls.weapon_pressed.connect(player.switch_weapon)
+	controls.aim_pressed.connect(player.toggle_aim)
 
 
 func create_bots():
@@ -159,16 +160,31 @@ func add_character_body(body: CharacterBody3D, team_color: Color):
 	if body.name == "Player":
 		create_soldier(body, team_color)
 	else:
-		var visual = MeshInstance3D.new()
-		var capsule = CapsuleMesh.new()
-		capsule.radius = 0.45
-		capsule.height = 1.8
-		visual.mesh = capsule
+		create_enemy_visual(body, team_color)
 
-		var material = StandardMaterial3D.new()
-		material.albedo_color = team_color
-		visual.material_override = material
-		body.add_child(visual)
+
+func create_enemy_visual(body: CharacterBody3D, team_color: Color):
+	var soldier = Node3D.new()
+	soldier.name = "EnemyVisual"
+	body.add_child(soldier)
+	var armor = Color(0.28, 0.07, 0.06)
+	var dark = Color(0.07, 0.08, 0.09)
+	var helmet = Color(0.16, 0.17, 0.18)
+	var skin = Color(0.62, 0.43, 0.32)
+	add_box_part(soldier, "Torso", Vector3(0, 0.18, 0), Vector3(0.78, 0.86, 0.40), team_color)
+	add_box_part(soldier, "PlateCarrier", Vector3(0, 0.20, -0.22), Vector3(0.64, 0.62, 0.12), armor)
+	add_box_part(soldier, "ChestPlate", Vector3(0, 0.28, -0.30), Vector3(0.42, 0.30, 0.06), dark)
+	for side in [-1.0, 1.0]:
+		add_box_part(soldier, "ShoulderPad", Vector3(side * 0.43, 0.45, 0), Vector3(0.25, 0.25, 0.34), armor)
+		add_box_part(soldier, "Arm", Vector3(side * 0.43, 0.05, -0.08), Vector3(0.22, 0.55, 0.24), team_color)
+		add_box_part(soldier, "Forearm", Vector3(side * 0.43, -0.20, -0.16), Vector3(0.20, 0.30, 0.22), dark)
+		add_box_part(soldier, "Leg", Vector3(side * 0.21, -0.65, 0), Vector3(0.29, 0.78, 0.32), dark)
+		add_box_part(soldier, "KneePad", Vector3(side * 0.21, -0.78, -0.18), Vector3(0.30, 0.22, 0.12), armor)
+		add_box_part(soldier, "Boot", Vector3(side * 0.21, -1.05, -0.07), Vector3(0.33, 0.18, 0.42), dark)
+	add_sphere_part(soldier, "Head", Vector3(0, 0.83, 0), 0.22, skin)
+	add_sphere_part(soldier, "Helmet", Vector3(0, 1.02, 0), 0.27, helmet)
+	add_box_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.22), Vector3(0.30, 0.08, 0.08), dark)
+	add_box_part(soldier, "Backpack", Vector3(0, 0.25, 0.28), Vector3(0.42, 0.52, 0.20), dark)
 
 
 func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color):
@@ -240,6 +256,11 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 
 	add_box_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.85, 0.9, 0.42), uniform)
 	add_box_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.65, 0.65, 0.12), dark)
+	add_box_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.31), Vector3(0.42, 0.32, 0.06), Color(0.10, 0.14, 0.10))
+	add_box_part(soldier, "Belt", Vector3(0, -0.20, -0.23), Vector3(0.68, 0.12, 0.10), dark)
+	add_box_part(soldier, "Backpack", Vector3(0, 0.22, 0.28), Vector3(0.42, 0.54, 0.20), dark)
+	add_box_part(soldier, "LeftShoulderPad", Vector3(-0.43, 0.43, 0), Vector3(0.25, 0.22, 0.32), dark)
+	add_box_part(soldier, "RightShoulderPad", Vector3(0.43, 0.43, 0), Vector3(0.25, 0.22, 0.32), dark)
 
 	add_sphere_part(soldier, "Head", Vector3(0, 0.85, 0), 0.23, skin)
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.04, 0), 0.27, helmet)
