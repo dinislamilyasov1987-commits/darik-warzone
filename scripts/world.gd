@@ -68,6 +68,7 @@ func _ready():
 	randomize()
 	create_environment()
 	create_ground()
+	create_ocean()
 	create_scenery()
 	create_distant_hills()
 	create_cover()
@@ -403,6 +404,46 @@ void fragment() {
 func create_weather_effects() -> void:
 	# Clear weather: no rain, lightning, thunder or visibility-reducing effects.
 	pass
+
+
+
+func create_ocean():
+	var ocean := MeshInstance3D.new()
+	ocean.name = "SurroundingOcean"
+	var water_mesh := PlaneMesh.new()
+	water_mesh.size = Vector2(500.0, 500.0)
+	water_mesh.subdivide_width = 48
+	water_mesh.subdivide_depth = 48
+	ocean.mesh = water_mesh
+	ocean.position = Vector3(0.0, -0.72, 0.0)
+
+	var water_shader := Shader.new()
+	water_shader.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform vec4 deep_color : source_color = vec4(0.025, 0.19, 0.29, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.055, 0.34, 0.42, 1.0);
+
+void vertex() {
+	float wave_a = sin(VERTEX.x * 0.10 + TIME * 0.8) * 0.035;
+	float wave_b = cos(VERTEX.z * 0.13 + TIME * 0.65) * 0.025;
+	VERTEX.y += wave_a + wave_b;
+}
+
+void fragment() {
+	float wave = sin(UV.x * 95.0 + TIME * 0.7) * cos(UV.y * 78.0 - TIME * 0.55);
+	float highlight = smoothstep(0.72, 0.98, wave) * 0.16;
+	vec3 water = mix(deep_color.rgb, shallow_color.rgb, clamp(0.35 + wave * 0.12, 0.0, 1.0));
+	ALBEDO = water + vec3(highlight * 0.55, highlight * 0.75, highlight);
+	ROUGHNESS = 0.24;
+	METALLIC = 0.12;
+}
+"""
+	var water_material := ShaderMaterial.new()
+	water_material.shader = water_shader
+	ocean.material_override = water_material
+	add_child(ocean)
 
 
 func create_scenery():
