@@ -118,11 +118,13 @@ func set_player(value: Node):
 func show_combat_notice(nickname: String, message: String) -> void:
     var old_notice = get_node_or_null("CombatNotice")
     if old_notice:
-        old_notice.queue_free()
+        old_notice.free()
     var panel := PanelContainer.new()
     panel.name = "CombatNotice"
     panel.position = Vector2(-330.0, 155.0)
-    panel.custom_minimum_size = Vector2(285.0, 66.0)
+    panel.size = Vector2(300.0, 72.0)
+    panel.custom_minimum_size = Vector2(300.0, 72.0)
+    panel.z_index = 100
     panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.015, 0.025, 0.04, 0.88)
@@ -153,7 +155,7 @@ func show_combat_notice(nickname: String, message: String) -> void:
     stack.add_child(result_label)
     var tween := create_tween()
     tween.tween_property(panel, "position:x", 22.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-    tween.tween_interval(1.55)
+    tween.tween_interval(2.0)
     tween.tween_property(panel, "modulate:a", 0.0, 0.30)
     tween.tween_callback(panel.queue_free)
 
