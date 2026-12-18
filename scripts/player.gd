@@ -103,6 +103,9 @@ func _process(delta):
     var visual = get_node_or_null("PlayerVisual")
     if not visual:
         return
+    if sliding:
+        visual.position.y = -0.38
+        return
     var move_speed = Vector2(velocity.x, velocity.z).length()
     var moving = move_speed > 0.25 and is_on_floor() and not sliding and is_alive
     if moving:
