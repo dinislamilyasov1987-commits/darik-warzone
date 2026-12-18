@@ -37,6 +37,7 @@ var weapon_body_mesh
 var weapon_barrel_mesh
 var step_timer = 0.0
 var gait_phase = 0.0
+var body_animation_time: float = 0.0
 var weapon_bob_phase = 0.0
 var weapon_recoil = 0.0
 var ammo_by_weapon = [30, 8, 0]
@@ -179,6 +180,7 @@ func _process(delta):
         kill_streak = 0
     if fire_held and weapon_index != 2 and fire_cooldown <= 0.0:
         fire_once()
+    body_animation_time += delta
     var view_speed = Vector2(velocity.x, velocity.z).length()
     var view_moving = view_speed > 0.25 and is_on_floor() and is_alive and not sliding
     if view_moving:
@@ -228,10 +230,14 @@ func _process(delta):
     var torso = visual.get_node_or_null("Torso")
     if torso:
         var side_speed = velocity.dot(global_transform.basis.x)
+        var forward_speed = velocity.dot(-global_transform.basis.z)
         var side_lean = clampf(-side_speed / SPEED, -1.0, 1.0) * 0.12
-        var forward_lean = -0.07 if running else 0.0
-        torso.rotation.z = lerpf(torso.rotation.z, side_lean, delta * 7.0)
-        torso.rotation.x = lerpf(torso.rotation.x, forward_lean, delta * 5.0)
+        var forward_lean = -0.035 - clampf(forward_speed / SPEED, 0.0, 1.4) * 0.055 if moving else 0.0
+        var walking_sway = sin(gait_phase * 0.5) * 0.018 if moving else sin(body_animation_time * 1.8) * 0.006
+        var breathing = sin(body_animation_time * 2.2) * 0.006
+        torso.rotation.z = lerpf(torso.rotation.z, side_lean + walking_sway, delta * 6.5)
+        torso.rotation.x = lerpf(torso.rotation.x, forward_lean + breathing, delta * 5.5)
+        torso.rotation.y = lerpf(torso.rotation.y, (sin(gait_phase) * 0.018 if moving else 0.0), delta * 5.0)
     var left_leg = visual.get_node_or_null("LeftLegPivot")
     var right_leg = visual.get_node_or_null("RightLegPivot")
     var left_knee = visual.get_node_or_null("LeftKneePivot")
@@ -259,15 +265,17 @@ func _process(delta):
         var left_target_x: float = -swing * (0.62 if running else 0.42)
         left_target_x = lerpf(left_target_x, -0.34, aim_arm_blend)
         left_target_x = lerpf(left_target_x, -0.82, reload_pose)
+        var left_sleeve_sway: float = -0.08 - (0.035 if moving else 0.0)
         left_arm.rotation.x = lerpf(left_arm.rotation.x, left_target_x, delta * 12.0)
-        left_arm.rotation.z = lerpf(left_arm.rotation.z, lerpf(-0.08, -0.22, reload_pose), delta * 10.0)
+        left_arm.rotation.z = lerpf(left_arm.rotation.z, lerpf(left_sleeve_sway, -0.22, reload_pose), delta * 10.0)
     if right_arm:
         var right_target_x: float = swing * (0.62 if running else 0.42)
         right_target_x = lerpf(right_target_x, -0.28, aim_arm_blend)
         right_target_x -= fire_pose * 0.16
         right_target_x = lerpf(right_target_x, -0.58, reload_pose)
+        var right_sleeve_sway: float = 0.08 + (0.025 if moving else 0.0)
         right_arm.rotation.x = lerpf(right_arm.rotation.x, right_target_x, delta * 12.0)
-        right_arm.rotation.z = lerpf(right_arm.rotation.z, lerpf(0.08, 0.16, reload_pose), delta * 10.0)
+        right_arm.rotation.z = lerpf(right_arm.rotation.z, lerpf(right_sleeve_sway, 0.16, reload_pose), delta * 10.0)
     var elbow_bend: float = 0.12 + (0.30 if running else 0.0)
     elbow_bend = lerpf(elbow_bend, 0.34, aim_arm_blend)
     elbow_bend = lerpf(elbow_bend, 0.48, reload_pose)
@@ -276,7 +284,10 @@ func _process(delta):
     if right_elbow:
         right_elbow.rotation.x = lerpf(right_elbow.rotation.x, elbow_bend * 0.82, delta * 10.0)
     var body_bob = 0.045 if running else 0.022
-    visual.position.y = -0.20 if crouched else (body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08))
+    var walk_bob: float = body_bob * absf(sin(gait_phase * 2.0)) if moving else 0.0
+    var idle_breath: float = sin(body_animation_time * 2.2) * 0.008 if not moving else 0.0
+    var target_visual_y: float = -0.20 if crouched else walk_bob + idle_breath
+    visual.position.y = lerpf(visual.position.y, target_visual_y, delta * 8.0)
 
 func _physics_process(delta):
     var match_manager = get_parent()
