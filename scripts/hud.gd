@@ -33,17 +33,36 @@ func _ready():
     health_label.visible = false
     add_child(health_label)
 
-    match_label = Label.new()
-    match_label.anchor_left = 0.5
-    match_label.anchor_right = 0.5
-    match_label.offset_left = -180
-    match_label.offset_right = 180
-    match_label.offset_top = 18
-    match_label.offset_bottom = 58
+    var score_panel = PanelContainer.new()
+    score_panel.anchor_left = 0.5
+    score_panel.anchor_right = 0.5
+    score_panel.offset_left = -205
+    score_panel.offset_right = 205
+    score_panel.offset_top = 12
+    score_panel.offset_bottom = 66
+    score_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var score_style = StyleBoxFlat.new()
+    score_style.bg_color = Color(0.025, 0.035, 0.045, 0.88)
+    score_style.border_color = Color(0.35, 0.42, 0.48, 0.85)
+    score_style.set_border_width_all(1)
+    score_style.set_corner_radius_all(9)
+    score_style.content_margin_left = 12
+    score_style.content_margin_right = 12
+    score_style.content_margin_top = 5
+    score_style.content_margin_bottom = 5
+    score_panel.add_theme_stylebox_override("panel", score_style)
+    add_child(score_panel)
+
+    match_label = RichTextLabel.new()
+    match_label.bbcode_enabled = true
+    match_label.fit_content = true
+    match_label.scroll_active = false
+    match_label.custom_minimum_size = Vector2(380, 40)
     match_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    match_label.add_theme_font_size_override("font_size", 25)
-    match_label.add_theme_color_override("font_color", Color.WHITE)
-    add_child(match_label)
+    match_label.add_theme_font_size_override("normal_font_size", 21)
+    match_label.add_theme_color_override("default_color", Color.WHITE)
+    match_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    score_panel.add_child(match_label)
 
     ammo_label = Label.new()
     ammo_label.anchor_left = 1.0
@@ -101,9 +120,9 @@ func set_match_state(blue: int, red: int, time_left: float, finished: bool):
     var time_text = "%02d:%02d" % [int(seconds / 60), seconds % 60]
     if finished:
         var winner = "НИЧЬЯ" if blue == red else ("СИНЯЯ КОМАНДА ПОБЕДИЛА" if blue > red else "КРАСНАЯ КОМАНДА ПОБЕДИЛА")
-        match_label.text = "%s  |  %d : %d" % [winner, blue, red]
+        match_label.text = "[center][b][color=#55aaff]%d[/color]  :  [color=#ff6262]%d[/color][/b]\\n[color=#ffffff][b]%s[/b][/color][/center]" % [blue, red, winner]
     else:
-        match_label.text = "СИНИЕ %d  :  %d КРАСНЫЕ   |   %s" % [blue, red, time_text]
+        match_label.text = "[center][b][color=#55aaff]СИНИЕ  %d[/color]  [color=#dce5ed]—[/color]  [color=#ff6262]%d  КРАСНЫЕ[/color][/b]   [color=#ffffff]|[/color]   [color=#ffd36a]%s[/color][/center]" % [blue, red, time_text]
 
 func create_health_bar():
     health_bar_bg = ColorRect.new()
