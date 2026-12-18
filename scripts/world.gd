@@ -17,6 +17,7 @@ func _ready():
 	hud.name = "HUD"
 	hud.set_script(load("res://scripts/hud.gd"))
 	add_child(hud)
+	hud.set_player(player)
 
 
 func create_environment():
@@ -120,6 +121,7 @@ func create_player():
 	controls.camera_pressed.connect(player.toggle_camera)
 	controls.weapon_pressed.connect(player.switch_weapon)
 	controls.aim_pressed.connect(player.toggle_aim)
+	controls.slide_pressed.connect(player.mobile_slide_pressed)
 	controls.look_input.connect(player.apply_look)
 
 
