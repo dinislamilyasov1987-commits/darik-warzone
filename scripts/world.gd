@@ -486,11 +486,8 @@ func create_industrial_details():
 	# Small stacks of supply crates create extra flank cover.
 	create_cover_piece(Vector3(-12.5, 0.62, 15.0), Vector3(1.45, 1.24, 1.35), Color(0.27, 0.30, 0.22))
 	create_cover_piece(Vector3(12.5, 0.62, -15.0), Vector3(1.45, 1.24, 1.35), Color(0.27, 0.30, 0.22))
-	for crate_data in [
-		[Vector3(-12.5, 1.28, 15.0), Vector3(0.92, 0.08, 1.40)],
-		[Vector3(12.5, 1.28, -15.0), Vector3(0.92, 0.08, 1.40)]
-	]:
-		add_box_part(self, "CrateTopStrap", crate_data[0], crate_data[1], Color(0.12, 0.15, 0.12))
+	add_box_part(self, "BlueSideCrateStrap", Vector3(-12.5, 1.28, 15.0), Vector3(0.92, 0.08, 1.40), Color(0.12, 0.15, 0.12))
+	add_box_part(self, "RedSideCrateStrap", Vector3(12.5, 1.28, -15.0), Vector3(0.92, 0.08, 1.40), Color(0.12, 0.15, 0.12))
 
 	# Weathered fuel drums are visual landmarks beside the outer cover.
 	create_barrel(Vector3(-21.0, 0.0, -10.0), Color(0.36, 0.25, 0.12))
