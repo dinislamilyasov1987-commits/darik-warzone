@@ -7,6 +7,52 @@ var red_score = 0
 var match_time_left = 300.0
 var match_over = false
 var match_started = false
+var intro_music_player: AudioStreamPlayer
+
+
+func play_intro_christmas_music():
+	var notes = [
+		[659.25, 0.55], [783.99, 0.55], [880.0, 0.75], [783.99, 0.55],
+		[698.46, 0.55], [659.25, 0.75], [587.33, 0.65], [659.25, 0.95],
+		[523.25, 0.55], [659.25, 0.55], [783.99, 0.75], [698.46, 0.55],
+		[659.25, 0.65], [587.33, 0.65], [523.25, 1.0]
+	]
+	var rate = 22050
+	var bytes = PackedByteArray()
+	for note in notes:
+		var frequency: float = note[0]
+		var duration: float = note[1]
+		var count = int(rate * duration)
+		var start = bytes.size()
+		bytes.resize(start + count * 2)
+		for i in range(count):
+			var t = float(i) / rate
+			var edge = minf(1.0, t / 0.035) * minf(1.0, (duration - t) / 0.16)
+			var bell = sin(TAU * frequency * t) * 0.62
+			bell += sin(TAU * frequency * 2.01 * t) * 0.20
+			bell += sin(TAU * frequency * 3.98 * t) * 0.07
+			var warm = sin(TAU * (frequency * 0.5) * t) * 0.11
+			var sample = (bell + warm) * edge * 0.24
+			bytes.encode_s16(start + i * 2, int(clamp(sample, -1.0, 1.0) * 32767.0))
+	var stream = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	intro_music_player = AudioStreamPlayer.new()
+	intro_music_player.name = "ChristmasIntroMusic"
+	intro_music_player.stream = stream
+	intro_music_player.volume_db = -19.0
+	add_child(intro_music_player)
+	intro_music_player.play()
+	intro_music_player.finished.connect(intro_music_player.queue_free)
+
+
+func fade_intro_music():
+	if is_instance_valid(intro_music_player) and intro_music_player.playing:
+		var fade = create_tween()
+		fade.tween_property(intro_music_player, "volume_db", -60.0, 1.8)
+		fade.tween_callback(intro_music_player.queue_free)
 
 
 func _ready():
@@ -25,6 +71,7 @@ func _ready():
 	add_child(hud)
 	hud.set_player(player)
 	hud.set_match_manager(self)
+	play_intro_christmas_music()
 	start_match_countdown()
 
 
@@ -43,6 +90,7 @@ func start_match_countdown():
 	if not is_inside_tree():
 		return
 	match_started = true
+	fade_intro_music()
 	if hud:
 		hud.set_countdown("БОЙ!")
 	play_countdown_beep(0)
