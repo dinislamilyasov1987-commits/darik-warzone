@@ -21,6 +21,7 @@ var first_person_weapon
 var weapon_body_mesh
 var weapon_barrel_mesh
 var step_timer = 0.0
+var look_delta = Vector2.ZERO
 
 @onready var camera = $Camera3D
 
@@ -96,23 +97,23 @@ func _physics_process(delta):
     mobile_jump = false
     move_and_slide()
 
-func _input(event):
-    if event is InputEventScreenDrag:
-        if event.position.x > get_viewport().size.x * 0.5:
-            camera_yaw -= event.relative.x * LOOK_SENSITIVITY
-            camera_pitch -= event.relative.y * LOOK_SENSITIVITY
-            camera_pitch = clamp(camera_pitch, -0.8, 0.4)
-            update_camera()
+func apply_look(delta: Vector2):
+    camera_yaw -= delta.x * LOOK_SENSITIVITY
+    camera_pitch += delta.y * LOOK_SENSITIVITY
+    camera_pitch = clamp(camera_pitch, -0.8, 0.4)
+    rotation.y = camera_yaw
+    update_camera()
 
 func update_camera():
     camera.fov = 48.0 if aiming else 75.0
     if first_person:
         camera.position = Vector3(0, 1.48, 0.05)
-        camera.rotation = Vector3(camera_pitch, camera_yaw, 0)
+        camera.rotation = Vector3(camera_pitch, 0, 0)
     else:
         var distance = 3.2 if aiming else 6.0
         camera.position = Vector3(sin(camera_yaw) * distance, (2.0 if aiming else 3.0) + camera_pitch * 2.0, cos(camera_yaw) * distance)
         camera.look_at(global_position + Vector3(0, 1.1, 0))
+    rotation.y = camera_yaw
 
 func toggle_aim():
     aiming = not aiming
