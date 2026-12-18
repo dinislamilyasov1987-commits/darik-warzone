@@ -132,73 +132,117 @@ func set_match_state(blue: int, red: int, time_left: float, finished: bool, stat
 func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     end_overlay = ColorRect.new()
     end_overlay.name = "MatchResultsOverlay"
-    end_overlay.color = Color(0.015, 0.025, 0.04, 0.88)
+    end_overlay.color = Color(0.008, 0.015, 0.027, 0.94)
     end_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     end_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
     add_child(end_overlay)
 
     var panel = PanelContainer.new()
-    panel.anchor_left = 0.04
-    panel.anchor_top = 0.04
-    panel.anchor_right = 0.96
-    panel.anchor_bottom = 0.96
-    panel.offset_left = 0
-    panel.offset_top = 0
-    panel.offset_right = 0
-    panel.offset_bottom = 0
-    var style = StyleBoxFlat.new()
-    style.bg_color = Color(0.055, 0.075, 0.095, 0.98)
-    style.border_color = Color(0.35, 0.48, 0.58, 1.0)
-    style.set_border_width_all(2)
-    style.set_corner_radius_all(16)
-    style.content_margin_left = 24
-    style.content_margin_right = 24
-    style.content_margin_top = 18
-    style.content_margin_bottom = 18
-    panel.add_theme_stylebox_override("panel", style)
+    panel.anchor_left = 0.035
+    panel.anchor_top = 0.035
+    panel.anchor_right = 0.965
+    panel.anchor_bottom = 0.965
+    var panel_style = StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.035, 0.055, 0.078, 0.99)
+    panel_style.border_color = Color(0.20, 0.31, 0.42, 1.0)
+    panel_style.set_border_width_all(2)
+    panel_style.set_corner_radius_all(18)
+    panel_style.content_margin_left = 16
+    panel_style.content_margin_right = 16
+    panel_style.content_margin_top = 14
+    panel_style.content_margin_bottom = 14
+    panel.add_theme_stylebox_override("panel", panel_style)
     end_overlay.add_child(panel)
 
     var layout = VBoxContainer.new()
-    layout.add_theme_constant_override("separation", 10)
+    layout.add_theme_constant_override("separation", 9)
     panel.add_child(layout)
 
+    var top_line = Label.new()
+    top_line.text = "D A R I K   /   W A R Z O N E"
+    top_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    top_line.add_theme_font_size_override("font_size", 13)
+    top_line.add_theme_color_override("font_color", Color(0.48, 0.66, 0.79))
+    layout.add_child(top_line)
+
     var title = Label.new()
-    title.text = "МАТЧ ОКОНЧЕН"
+    title.text = "ИТОГИ МАТЧА"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 30)
-    title.add_theme_color_override("font_color", Color(1.0, 0.83, 0.38))
+    title.add_theme_font_size_override("font_size", 29)
+    title.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0))
     layout.add_child(title)
 
+    var winner_text := "НИЧЬЯ" if blue == red else ("ПОБЕДА СИНИХ" if blue > red else "ПОБЕДА КРАСНЫХ")
+    var winner_color := Color(0.42, 0.70, 1.0) if blue > red else (Color(1.0, 0.43, 0.43) if red > blue else Color(1.0, 0.82, 0.40))
     var result = Label.new()
-    result.text = "НИЧЬЯ" if blue == red else ("СИНЯЯ КОМАНДА ПОБЕДИЛА" if blue > red else "КРАСНАЯ КОМАНДА ПОБЕДИЛА")
+    result.text = winner_text
     result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    result.add_theme_font_size_override("font_size", 21)
-    result.add_theme_color_override("font_color", Color.WHITE)
-    result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    result.add_theme_font_size_override("font_size", 19)
+    result.add_theme_color_override("font_color", winner_color)
     layout.add_child(result)
 
-    var score = Label.new()
-    score.text = "СИНИЕ  %d  :  %d  КРАСНЫЕ" % [blue, red]
-    score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    score.add_theme_font_size_override("font_size", 25)
-    score.add_theme_color_override("font_color", Color(0.75, 0.86, 1.0))
-    layout.add_child(score)
+    var score_panel = PanelContainer.new()
+    var score_style = StyleBoxFlat.new()
+    score_style.bg_color = Color(0.065, 0.09, 0.12, 1.0)
+    score_style.border_color = Color(0.22, 0.32, 0.42, 0.9)
+    score_style.set_border_width_all(1)
+    score_style.set_corner_radius_all(12)
+    score_style.content_margin_left = 8
+    score_style.content_margin_right = 8
+    score_style.content_margin_top = 8
+    score_style.content_margin_bottom = 8
+    score_panel.add_theme_stylebox_override("panel", score_style)
+    layout.add_child(score_panel)
+
+    var score_row = HBoxContainer.new()
+    score_row.alignment = BoxContainer.ALIGNMENT_CENTER
+    score_row.add_theme_constant_override("separation", 18)
+    score_panel.add_child(score_row)
+
+    var blue_score_label = Label.new()
+    blue_score_label.text = "СИНИЕ  %d" % blue
+    blue_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    blue_score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    blue_score_label.add_theme_font_size_override("font_size", 23)
+    blue_score_label.add_theme_color_override("font_color", Color(0.40, 0.68, 1.0))
+    score_row.add_child(blue_score_label)
+
+    var versus_label = Label.new()
+    versus_label.text = "—"
+    versus_label.add_theme_font_size_override("font_size", 22)
+    versus_label.add_theme_color_override("font_color", Color(0.65, 0.72, 0.79))
+    score_row.add_child(versus_label)
+
+    var red_score_label = Label.new()
+    red_score_label.text = "%d  КРАСНЫЕ" % red
+    red_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    red_score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    red_score_label.add_theme_font_size_override("font_size", 23)
+    red_score_label.add_theme_color_override("font_color", Color(1.0, 0.43, 0.43))
+    score_row.add_child(red_score_label)
+
+    var section_title = Label.new()
+    section_title.text = "ТАБЛИЦА ИГРОКОВ"
+    section_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    section_title.add_theme_font_size_override("font_size", 16)
+    section_title.add_theme_color_override("font_color", Color(0.83, 0.89, 0.95))
+    layout.add_child(section_title)
 
     var results_scroll = ScrollContainer.new()
     results_scroll.name = "ResultsScroll"
-    results_scroll.custom_minimum_size = Vector2(0, 150)
+    results_scroll.custom_minimum_size = Vector2(0, 120)
     results_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     results_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     results_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     layout.add_child(results_scroll)
 
     var teams_row = HBoxContainer.new()
-    teams_row.add_theme_constant_override("separation", 18)
+    teams_row.add_theme_constant_override("separation", 10)
     teams_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     results_scroll.add_child(teams_row)
 
-    var blue_column = _create_result_team_column("СИНЯЯ КОМАНДА", Color(0.30, 0.65, 1.0))
-    var red_column = _create_result_team_column("КРАСНАЯ КОМАНДА", Color(1.0, 0.38, 0.38))
+    var blue_column = _create_result_team_column("СИНИЕ", Color(0.30, 0.65, 1.0))
+    var red_column = _create_result_team_column("КРАСНЫЕ", Color(1.0, 0.38, 0.38))
     teams_row.add_child(blue_column)
     teams_row.add_child(red_column)
 
@@ -210,59 +254,120 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
         var group_list := team_column.get_node_or_null(group_name) as VBoxContainer
         if group_list == null:
             continue
-        var row := Label.new()
-        row.text = "%s     %d" % [str(stat.get("name", "Боец")), int(stat.get("kills", 0))]
-        row.add_theme_font_size_override("font_size", 17)
-        row.add_theme_color_override("font_color", Color(0.92, 0.94, 0.96))
-        row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-        group_list.add_child(row)
+        group_list.add_child(_create_result_stat_row(str(stat.get("name", "Боец")), int(stat.get("kills", 0))))
 
     var menu_button = Button.new()
     menu_button.text = "В ГЛАВНОЕ МЕНЮ"
-    menu_button.custom_minimum_size = Vector2(0, 54)
-    menu_button.add_theme_font_size_override("font_size", 20)
+    menu_button.custom_minimum_size = Vector2(0, 48)
+    menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    menu_button.add_theme_font_size_override("font_size", 17)
+    _style_result_button(menu_button, Color(0.13, 0.19, 0.25), Color(0.24, 0.34, 0.43))
     menu_button.pressed.connect(_return_to_menu)
     layout.add_child(menu_button)
 
     var replay_button = Button.new()
-    replay_button.text = "ИГРАТЬ СНОВА"
-    replay_button.custom_minimum_size = Vector2(0, 54)
-    replay_button.add_theme_font_size_override("font_size", 20)
+    replay_button.text = "▶   ИГРАТЬ СНОВА"
+    replay_button.custom_minimum_size = Vector2(0, 52)
+    replay_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    replay_button.add_theme_font_size_override("font_size", 19)
+    _style_result_button(replay_button, Color(0.10, 0.34, 0.27), Color(0.16, 0.52, 0.39))
     replay_button.pressed.connect(_restart_match)
     layout.add_child(replay_button)
 
 func _create_result_team_column(column_title: String, title_color: Color) -> VBoxContainer:
-    var column := VBoxContainer.new()
-    column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    column.add_theme_constant_override("separation", 7)
+    var card := VBoxContainer.new()
+    card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    card.add_theme_constant_override("separation", 6)
+
+    var heading_panel := PanelContainer.new()
+    var heading_style := StyleBoxFlat.new()
+    heading_style.bg_color = Color(title_color.r, title_color.g, title_color.b, 0.13)
+    heading_style.border_color = Color(title_color.r, title_color.g, title_color.b, 0.65)
+    heading_style.set_border_width_all(1)
+    heading_style.set_corner_radius_all(7)
+    heading_style.content_margin_top = 6
+    heading_style.content_margin_bottom = 6
+    heading_panel.add_theme_stylebox_override("panel", heading_style)
+    card.add_child(heading_panel)
+
     var heading := Label.new()
     heading.text = column_title
-    heading.add_theme_font_size_override("font_size", 18)
-    heading.add_theme_color_override("font_color", title_color)
     heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    column.add_child(heading)
-    column.add_child(HSeparator.new())
+    heading.add_theme_font_size_override("font_size", 17)
+    heading.add_theme_color_override("font_color", title_color)
+    heading_panel.add_child(heading)
 
     var players_heading := Label.new()
-    players_heading.text = "РЕАЛЬНЫЕ ИГРОКИ"
-    players_heading.add_theme_font_size_override("font_size", 15)
-    players_heading.add_theme_color_override("font_color", Color(0.95, 0.88, 0.62))
-    column.add_child(players_heading)
+    players_heading.text = "ИГРОКИ"
+    players_heading.add_theme_font_size_override("font_size", 13)
+    players_heading.add_theme_color_override("font_color", Color(0.91, 0.84, 0.62))
+    card.add_child(players_heading)
     var players_list := VBoxContainer.new()
     players_list.name = "PlayersList"
     players_list.add_theme_constant_override("separation", 4)
-    column.add_child(players_list)
+    card.add_child(players_list)
 
     var bots_heading := Label.new()
     bots_heading.text = "БОТЫ"
-    bots_heading.add_theme_font_size_override("font_size", 15)
-    bots_heading.add_theme_color_override("font_color", Color(0.66, 0.75, 0.82))
-    column.add_child(bots_heading)
+    bots_heading.add_theme_font_size_override("font_size", 13)
+    bots_heading.add_theme_color_override("font_color", Color(0.62, 0.73, 0.82))
+    card.add_child(bots_heading)
     var bots_list := VBoxContainer.new()
     bots_list.name = "BotsList"
     bots_list.add_theme_constant_override("separation", 4)
-    column.add_child(bots_list)
-    return column
+    card.add_child(bots_list)
+    return card
+
+func _create_result_stat_row(nickname: String, kills: int) -> PanelContainer:
+    var row_panel := PanelContainer.new()
+    var row_style := StyleBoxFlat.new()
+    row_style.bg_color = Color(0.075, 0.10, 0.13, 1.0)
+    row_style.border_color = Color(0.18, 0.25, 0.31, 1.0)
+    row_style.set_border_width_all(1)
+    row_style.set_corner_radius_all(5)
+    row_style.content_margin_left = 7
+    row_style.content_margin_right = 7
+    row_style.content_margin_top = 4
+    row_style.content_margin_bottom = 4
+    row_panel.add_theme_stylebox_override("panel", row_style)
+
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 5)
+    row_panel.add_child(row)
+
+    var name_label := Label.new()
+    name_label.text = nickname
+    name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    name_label.add_theme_font_size_override("font_size", 14)
+    name_label.add_theme_color_override("font_color", Color(0.91, 0.94, 0.97))
+    name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    row.add_child(name_label)
+
+    var kills_label := Label.new()
+    kills_label.text = str(kills) + "  фр."
+    kills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    kills_label.add_theme_font_size_override("font_size", 14)
+    kills_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
+    row.add_child(kills_label)
+    return row_panel
+
+func _style_result_button(button: Button, normal_color: Color, hover_color: Color) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = normal_color
+    normal.border_color = Color(0.34, 0.45, 0.54, 0.9)
+    normal.set_border_width_all(1)
+    normal.set_corner_radius_all(9)
+    normal.content_margin_top = 8
+    normal.content_margin_bottom = 8
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = hover_color
+    var pressed := normal.duplicate() as StyleBoxFlat
+    pressed.bg_color = hover_color.darkened(0.18)
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0))
+    button.add_theme_color_override("font_hover_color", Color.WHITE)
 
 func _return_to_menu() -> void:
     if has_node("/root/NetworkManager"):
