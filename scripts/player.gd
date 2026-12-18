@@ -24,6 +24,9 @@ var weapon_damage = [25, 55, 45]
 var weapon_rates = [0.3, 0.8, 0.55]
 var grenade_count = 3
 var health = 100
+var team = "blue"
+var is_alive = true
+var spawn_position = Vector3(-18, 1, 0)
 var first_person_weapon
 var first_person_melee
 var weapon_body_mesh
@@ -96,6 +99,9 @@ func create_first_person_melee():
     first_person_melee.visible = false
 
 func _physics_process(delta):
+    if not is_alive:
+        velocity = Vector3.ZERO
+        return
     if not is_on_floor():
         velocity.y -= 9.8 * delta
 
@@ -220,6 +226,8 @@ func set_mobile_direction(direction):
     mobile_direction = direction
 
 func mobile_shoot():
+    if not is_alive:
+        return
     if weapon_index == 2:
         melee_attack()
     else:
@@ -239,7 +247,7 @@ func melee_attack():
     if result:
         var target = result.collider
         if target and target.has_method("take_damage"):
-            target.take_damage(weapon_damage[2])
+            target.take_damage(weapon_damage[2], team)
     play_effect_sound(240.0, 0.09)
 
 func mobile_jump_pressed():
@@ -248,12 +256,29 @@ func mobile_jump_pressed():
 func mobile_slide_pressed():
     slide_requested = true
 
-func take_damage(amount):
+func take_damage(amount, attacker_team = "red"):
+    if not is_alive or attacker_team == team:
+        return
     health = clampi(health - amount, 0, 100)
     if health <= 0:
-        health = 100
-        global_position = Vector3(0, 1, 0)
+        is_alive = false
         velocity = Vector3.ZERO
+        var manager = get_parent()
+        if manager and manager.has_method("register_kill"):
+            manager.register_kill(attacker_team)
+        respawn_player()
+
+func respawn_player():
+    await get_tree().create_timer(3.0).timeout
+    if not is_inside_tree():
+        return
+    var manager = get_parent()
+    if manager and manager.match_over:
+        return
+    global_position = spawn_position
+    velocity = Vector3.ZERO
+    health = 100
+    is_alive = true
 
 func throw_grenade():
     if grenade_count <= 0:
@@ -297,7 +322,7 @@ func explode_grenade(grenade):
     for hit in hits:
         var target = hit.collider
         if target and target.has_method("take_damage"):
-            target.take_damage(100)
+            target.take_damage(100, team)
     grenade.queue_free()
 
 func play_effect_sound(frequency: float, duration: float):
