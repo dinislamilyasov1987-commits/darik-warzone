@@ -563,14 +563,23 @@ func take_damage(amount, attacker_team = "red", attacker_name = "Противн�
     if not is_alive or attacker_team == team:
         return false
     var incoming: float = maxf(float(amount), 0.0)
+    var armor_hit := false
     if hit_zone == "head" and helmet_armor > 0.0:
         var absorbed: float = minf(helmet_armor, incoming * 0.65)
         helmet_armor -= absorbed
         incoming -= absorbed
+        armor_hit = absorbed > 0.0
     elif hit_zone == "chest" and vest_armor > 0.0:
         var absorbed: float = minf(vest_armor, incoming * 0.55)
         vest_armor -= absorbed
         incoming -= absorbed
+        armor_hit = absorbed > 0.0
+    if armor_hit:
+        play_armor_impact(hit_zone)
+        var scene = get_tree().current_scene
+        var hud = scene.get_node_or_null("HUD") if scene else null
+        if hud and hud.get("player_ref") == self and hud.has_method("show_armor_hit"):
+            hud.show_armor_hit(hit_zone, helmet_armor if hit_zone == "head" else vest_armor)
     health = clampi(health - int(ceil(incoming)), 0, 100)
     var visual = get_node_or_null("PlayerVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
@@ -598,6 +607,37 @@ func take_damage(amount, attacker_team = "red", attacker_name = "Противн�
         respawn_player()
         return true
     return false
+
+
+func play_armor_impact(hit_zone: String) -> void:
+    var rate := 11025
+    var duration := 0.20
+    var count := int(rate * duration)
+    var bytes := PackedByteArray()
+    bytes.resize(count * 2)
+    var is_helmet := hit_zone == "head"
+    var base_frequency := 920.0 if is_helmet else 185.0
+    for i in range(count):
+        var t := float(i) / float(rate)
+        var fade := exp(-t * (17.0 if is_helmet else 11.0))
+        var tone := sin(TAU * base_frequency * t) * (0.62 if is_helmet else 0.72)
+        var overtone := sin(TAU * (base_frequency * 1.53) * t) * 0.20
+        var noise := randf_range(-1.0, 1.0) * exp(-t * 35.0) * 0.22
+        var sample := (tone + overtone) * fade + noise
+        bytes.encode_s16(i * 2, int(clampf(sample * 0.48, -1.0, 1.0) * 32767.0))
+    var stream := AudioStreamWAV.new()
+    stream.format = AudioStreamWAV.FORMAT_16_BITS
+    stream.mix_rate = rate
+    stream.stereo = false
+    stream.data = bytes
+    var sound := AudioStreamPlayer3D.new()
+    sound.stream = stream
+    sound.volume_db = -4.0
+    sound.max_distance = 24.0
+    sound.position = Vector3.ZERO
+    add_child(sound)
+    sound.finished.connect(sound.queue_free)
+    sound.play()
 
 func play_death_fall():
     var visual = get_node_or_null("PlayerVisual")
