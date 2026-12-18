@@ -499,7 +499,7 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 		2:
 			uniform = Color(0.12, 0.14, 0.15)
 			dark = Color(0.045, 0.055, 0.06)
-			helm et = Color(0.09, 0.11, 0.12)
+			helmet = Color(0.09, 0.11, 0.12)
 	var skin = Color(0.72, 0.52, 0.38)
 
 	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.86, 0.94, 0.50), uniform)
