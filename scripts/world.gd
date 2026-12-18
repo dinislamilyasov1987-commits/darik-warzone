@@ -320,6 +320,7 @@ func create_player():
 
 	controls.move_input.connect(player.set_mobile_direction)
 	controls.fire_pressed.connect(player.mobile_shoot)
+	controls.fire_released.connect(player.mobile_fire_released)
 	controls.jump_pressed.connect(player.mobile_jump_pressed)
 	controls.grenade_pressed.connect(player.throw_grenade)
 	controls.camera_pressed.connect(player.toggle_camera)
