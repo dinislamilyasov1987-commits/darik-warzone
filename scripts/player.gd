@@ -125,14 +125,12 @@ func _physics_process(delta):
         velocity.z = slide_direction.z * SLIDE_SPEED
         if slide_time <= 0.0:
             sliding = false
+            set_slide_pose(false)
             update_camera()
     elif direction.length() > 0.01:
         velocity.x = direction.x * SPEED
         velocity.z = direction.z * SPEED
-        if first_person or aiming:
-            rotation.y = camera_yaw
-        else:
-            rotation.y = atan2(-direction.x, -direction.z)
+        rotation.y = camera_yaw
         step_timer += delta
         if step_timer >= 0.42 and is_on_floor():
             play_effect_sound(90.0, 0.06)
@@ -162,8 +160,19 @@ func start_slide(direction: Vector3):
     slide_direction = slide_direction.normalized()
     sliding = true
     slide_time = SLIDE_DURATION
-    rotation.y = atan2(-slide_direction.x, -slide_direction.z)
+    rotation.y = camera_yaw
+    set_slide_pose(true)
     update_camera()
+
+func set_slide_pose(enabled: bool):
+    var visual = get_node_or_null("PlayerVisual")
+    if visual:
+        visual.rotation.x = PI / 2.0 if enabled else 0.0
+        visual.position.y = -0.38 if enabled else 0.0
+    var collision = get_node_or_null("CollisionShape3D")
+    if collision and collision.shape is CapsuleShape3D:
+        collision.shape.height = 1.0 if enabled else 1.8
+        collision.position.y = -0.40 if enabled else 0.0
 
 func apply_look(delta: Vector2):
     camera_yaw -= delta.x * LOOK_SENSITIVITY
@@ -186,6 +195,9 @@ func update_camera():
 
 func toggle_aim():
     aiming = not aiming
+    if aiming:
+        camera_pitch = -0.18
+        rotation.y = camera_yaw
     update_camera()
 
 func toggle_camera():
