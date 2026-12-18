@@ -4,6 +4,8 @@ var selected_weapon := 0
 var selected_sight := 0
 var selected_uniform := 0
 var status_label: Label
+var player_name_input: LineEdit
+var player_name := "Игрок"
 var weapon_buttons: Array[Button] = []
 var sight_buttons: Array[Button] = []
 var uniform_buttons: Array[Button] = []
@@ -14,6 +16,7 @@ const ACCENT := Color(0.78, 0.84, 0.57)
 
 func _ready():
 	_load_loadout()
+	_load_player_name()
 	_build_menu()
 	_play_menu_music()
 
@@ -23,6 +26,24 @@ func _load_loadout():
 		selected_weapon = clampi(int(config.get_value("loadout", "weapon", 0)), 0, 2)
 		selected_sight = clampi(int(config.get_value("loadout", "sight", 0)), 0, 2)
 		selected_uniform = clampi(int(config.get_value("loadout", "uniform", 0)), 0, 2)
+
+
+func _load_player_name() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://player.cfg") == OK:
+		player_name = str(config.get_value("player", "name", "Игрок"))
+	if player_name.strip_edges().is_empty():
+		player_name = "Игрок"
+
+func _save_player_name() -> void:
+	if is_instance_valid(player_name_input):
+		player_name = player_name_input.text.strip_edges()
+	if player_name.is_empty():
+		player_name = "Игрок"
+	player_name = player_name.substr(0, 20)
+	var config := ConfigFile.new()
+	config.set_value("player", "name", player_name)
+	config.save("user://player.cfg")
 
 func _build_menu():
 	var bg = ColorRect.new()
@@ -68,7 +89,25 @@ func _build_menu():
 	operator_desc.add_theme_color_override("font_color", MUTED)
 	add_child(operator_desc)
 
-	var soldier_panel = _panel(Vector2(55, 350), Vector2(345, 210))
+	var nickname_label = Label.new()
+	nickname_label.text = "ВАШ НИКНЕЙМ"
+	nickname_label.position = Vector2(68, 318)
+	nickname_label.size = Vector2(315, 24)
+	nickname_label.add_theme_font_size_override("font_size", 15)
+	nickname_label.add_theme_color_override("font_color", ACCENT)
+	add_child(nickname_label)
+
+	player_name_input = LineEdit.new()
+	player_name_input.position = Vector2(65, 343)
+	player_name_input.size = Vector2(325, 38)
+	player_name_input.text = player_name
+	player_name_input.placeholder_text = "Введите игровой ник"
+	player_name_input.max_length = 20
+	player_name_input.add_theme_font_size_override("font_size", 18)
+	player_name_input.text_changed.connect(_on_player_name_changed)
+	add_child(player_name_input)
+
+	var soldier_panel = _panel(Vector2(55, 390), Vector2(345, 210))
 	add_child(soldier_panel)
 	var silhouette = Label.new()
 	silhouette.text = "◢"
@@ -106,7 +145,7 @@ func _build_menu():
 
 	var online_button = Button.new()
 	online_button.text = "🌐  СЕТЕВАЯ ИГРА"
-	online_button.position = Vector2(55, 580)
+	online_button.position = Vector2(55, 610)
 	online_button.size = Vector2(345, 48)
 	online_button.add_theme_font_size_override("font_size", 19)
 	online_button.pressed.connect(_open_online_lobby)
@@ -233,7 +272,12 @@ func _save_loadout():
 	config.set_value("loadout", "uniform", selected_uniform)
 	config.save("user://loadout.cfg")
 
+
+func _on_player_name_changed(_value: String) -> void:
+	_save_player_name()
+
 func _start_game():
+	_save_player_name()
 	_save_loadout()
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
@@ -294,4 +338,5 @@ func _play_menu_music():
 
 
 func _open_online_lobby():
+	_save_player_name()
 	get_tree().change_scene_to_file("res://scenes/online_lobby.tscn")
