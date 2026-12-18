@@ -25,8 +25,7 @@ func shoot(camera):
         if target and target.has_method("take_damage"):
             var is_headshot = result.position.y >= target.global_position.y + 0.62
             target.take_damage(damage * 2 if is_headshot else damage, get_parent().team)
-            if is_headshot:
-                show_headshot_marker()
+            show_hit_marker(is_headshot)
     await get_tree().create_timer(fire_rate).timeout
     can_shoot = true
 
@@ -79,6 +78,22 @@ func show_headshot_marker():
     marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
     layer.add_child(marker)
     await get_tree().create_timer(0.22).timeout
+    if is_instance_valid(layer):
+        layer.queue_free()
+
+
+func show_hit_marker(is_headshot: bool = false):
+    var layer = CanvasLayer.new()
+    layer.name = "HitMarker"
+    get_tree().current_scene.add_child(layer)
+    var marker = Label.new()
+    marker.text = "✕"
+    marker.add_theme_font_size_override("font_size", 34 if is_headshot else 27)
+    marker.add_theme_color_override("font_color", Color(1.0, 0.72, 0.18, 1.0) if is_headshot else Color.WHITE)
+    marker.position = get_viewport().get_visible_rect().size * 0.5 + Vector2(-11.0, -22.0)
+    marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(marker)
+    await get_tree().create_timer(0.18 if is_headshot else 0.12).timeout
     if is_instance_valid(layer):
         layer.queue_free()
 
