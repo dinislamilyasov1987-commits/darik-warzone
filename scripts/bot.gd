@@ -15,6 +15,9 @@ var cover_position = Vector3.ZERO
 var cover_timer = 0.0
 var cover_check_timer = 0.0
 var needs_cover = false
+var patrol_point = Vector3.ZERO
+var patrol_pause = 0.0
+var patrol_waiting = false
 
 func _process(delta):
     var visual = get_node_or_null("EnemyVisual")
@@ -85,6 +88,10 @@ func _physics_process(delta):
     attack_timer = maxf(attack_timer - delta, 0.0)
     var target = find_target()
     if not is_instance_valid(target):
+        patrol(delta)
+        if not is_on_floor():
+            velocity.y -= 9.8 * delta
+        move_and_slide()
         return
     var direction = target.global_position - global_position
     direction.y = 0
@@ -124,6 +131,34 @@ func _physics_process(delta):
     if not is_on_floor():
         velocity.y -= 9.8 * delta
     move_and_slide()
+
+func patrol(delta: float):
+    patrol_pause = maxf(patrol_pause - delta, 0.0)
+    if patrol_waiting:
+        velocity.x = 0.0
+        velocity.z = 0.0
+        if patrol_pause <= 0.0:
+            patrol_waiting = false
+        return
+
+    var to_point = patrol_point - global_position
+    to_point.y = 0.0
+    if patrol_point == Vector3.ZERO or to_point.length() < 0.8:
+        velocity.x = 0.0
+        velocity.z = 0.0
+        var angle = randf() * TAU
+        var radius = randf_range(3.0, 10.0)
+        patrol_point = spawn_position + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+        patrol_point.y = global_position.y
+        patrol_waiting = true
+        patrol_pause = randf_range(1.0, 2.8)
+        return
+
+    var walk_direction = to_point.normalized()
+    velocity.x = walk_direction.x * speed * 0.65
+    velocity.z = walk_direction.z * speed * 0.65
+    look_at(Vector3(patrol_point.x, global_position.y, patrol_point.z))
+
 
 func choose_cover(target: Node3D):
     var covers = get_tree().get_nodes_in_group("bot_cover")
