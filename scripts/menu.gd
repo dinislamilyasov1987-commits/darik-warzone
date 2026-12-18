@@ -310,17 +310,29 @@ func _play_menu_music():
 			chord_root = 146.83
 		elif section >= 12.0:
 			chord_root = 98.0
-		var pad := sin(TAU * chord_root * t) * 0.30
-		pad += sin(TAU * chord_root * 1.5 * t) * 0.16
-		pad += sin(TAU * chord_root * 2.0 * t) * 0.08
+		var pad := sin(TAU * chord_root * t) * 0.25
+		pad += sin(TAU * chord_root * 1.5 * t) * 0.13
+		pad += sin(TAU * chord_root * 2.0 * t) * 0.07
 		var note_index := int(section / 2.0)
 		var note_frequency: float = melody[note_index][0]
 		var note_phase := fmod(section, 2.0)
 		var note_envelope := sin(PI * note_phase / 2.0) * (1.0 - note_phase / 2.0)
-		var soft_note := sin(TAU * note_frequency * t) * note_envelope * 0.12
-		var shimmer := sin(TAU * note_frequency * 2.0 * t) * note_envelope * 0.025
-		var sample := (pad + soft_note + shimmer) * 0.20
-		bytes.encode_s16(i * 2, int(clamp(sample, -1.0, 1.0) * 32767.0))
+		var lead := sin(TAU * note_frequency * t) * note_envelope * 0.13
+		lead += sin(TAU * note_frequency * 2.0 * t) * note_envelope * 0.035
+		var beat_phase := fmod(t, 0.5)
+		var beat_index := int(t / 0.5)
+		var kick := 0.0
+		if beat_phase < 0.18:
+			var kick_fade := 1.0 - beat_phase / 0.18
+			kick = sin(TAU * (92.0 - 48.0 * beat_phase / 0.18) * beat_phase) * kick_fade * 0.20
+		var percussion := 0.0
+		if beat_index % 4 == 2 and beat_phase < 0.12:
+			var snare_fade := 1.0 - beat_phase / 0.12
+			percussion = sin(TAU * 1750.0 * t) * snare_fade * 0.045
+		if beat_phase < 0.025:
+			percussion += sin(TAU * 6200.0 * t) * (1.0 - beat_phase / 0.025) * 0.025
+		var sample := pad + lead + kick + percussion
+		bytes.encode_s16(i * 2, int(clamp(sample * 0.72, -1.0, 1.0) * 32767.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = sample_rate
@@ -332,10 +344,9 @@ func _play_menu_music():
 	menu_music_player = AudioStreamPlayer.new()
 	menu_music_player.name = "TacticalMenuMusic"
 	menu_music_player.stream = stream
-	menu_music_player.volume_db = -25.0
+	menu_music_player.volume_db = -23.0
 	add_child(menu_music_player)
 	menu_music_player.play()
-
 
 func _open_online_lobby():
 	_save_player_name()
