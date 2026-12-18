@@ -50,6 +50,10 @@ var collimator_dot: MeshInstance3D
 var aim_blend = 0.0
 var headshot_streak := 0
 var headshot_streak_timer := 0.0
+var kill_streak := 0
+var kill_streak_timer := 0.0
+var helmet_armor := 40.0
+var vest_armor := 70.0
 
 @onready var camera = $Camera3D
 
@@ -167,6 +171,9 @@ func _process(delta):
     headshot_streak_timer = maxf(headshot_streak_timer - delta, 0.0)
     if headshot_streak_timer <= 0.0:
         headshot_streak = 0
+    kill_streak_timer = maxf(kill_streak_timer - delta, 0.0)
+    if kill_streak_timer <= 0.0:
+        kill_streak = 0
     if fire_held and weapon_index != 2 and fire_cooldown <= 0.0:
         fire_once()
     var view_speed = Vector2(velocity.x, velocity.z).length()
@@ -531,28 +538,40 @@ func mobile_crouch_pressed():
     toggle_crouch()
 
 
-func report_shot_result(is_headshot: bool) -> void:
-    if not is_headshot:
-        headshot_streak = 0
-        headshot_streak_timer = 0.0
-        return
-    if headshot_streak_timer > 0.0:
-        headshot_streak += 1
+func confirm_kill() -> void:
+    if kill_streak_timer > 0.0:
+        kill_streak += 1
     else:
-        headshot_streak = 1
-    headshot_streak_timer = 2.5
-    var notice_text := "ПОДКАТ • В ГОЛОВУ" if sliding else "В ГОЛОВУ"
-    if headshot_streak >= 3:
-        notice_text = "МОЗГОЛОМ ×%d" % headshot_streak
-    var scene = get_tree().current_scene
-    var hud = scene.get_node_or_null("HUD") if scene else null
-    if hud and hud.has_method("show_combat_notice"):
-        hud.show_combat_notice(player_name, notice_text, headshot_streak)
+        kill_streak = 1
+    kill_streak_timer = 4.0
+    var notice_text := ""
+    if kill_streak == 2:
+        notice_text = "ДВОЙНОЕ УБИЙСТВО"
+    elif kill_streak == 3:
+        notice_text = "ТРОЙНОЕ УБИЙСТВО"
+    elif kill_streak == 4:
+        notice_text = "МОЗГОЛОМ ×4"
+    elif kill_streak >= 5:
+        notice_text = "НЕОСТАНОВИМ ×%d" % kill_streak
+    if notice_text != "":
+        var scene = get_tree().current_scene
+        var hud = scene.get_node_or_null("HUD") if scene else null
+        if hud and hud.has_method("show_combat_notice"):
+            hud.show_combat_notice(player_name, notice_text, mini(kill_streak, 3))
 
-func take_damage(amount, attacker_team = "red", attacker_name = "Противник"):
+func take_damage(amount, attacker_team = "red", attacker_name = "Противник", hit_zone = "body", attacker = null) -> bool:
     if not is_alive or attacker_team == team:
-        return
-    health = clampi(health - amount, 0, 100)
+        return false
+    var incoming: float = maxf(float(amount), 0.0)
+    if hit_zone == "head" and helmet_armor > 0.0:
+        var absorbed: float = minf(helmet_armor, incoming * 0.65)
+        helmet_armor -= absorbed
+        incoming -= absorbed
+    elif hit_zone == "chest" and vest_armor > 0.0:
+        var absorbed: float = minf(vest_armor, incoming * 0.55)
+        vest_armor -= absorbed
+        incoming -= absorbed
+    health = clampi(health - int(ceil(incoming)), 0, 100)
     var visual = get_node_or_null("PlayerVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
     if torso and health > 0:
@@ -573,8 +592,12 @@ func take_damage(amount, attacker_team = "red", attacker_name = "Противн�
         var manager = get_parent()
         if manager and manager.has_method("register_kill"):
             manager.register_kill(attacker_team, attacker_name)
+        if attacker and is_instance_valid(attacker) and attacker.has_method("confirm_kill"):
+            attacker.confirm_kill()
         play_death_fall()
         respawn_player()
+        return true
+    return false
 
 func play_death_fall():
     var visual = get_node_or_null("PlayerVisual")
@@ -612,6 +635,8 @@ func respawn_player():
     if first_person_melee:
         first_person_melee.visible = first_person and weapon_index == 2
     health = 100
+    helmet_armor = 40.0
+    vest_armor = 70.0
     is_alive = true
 
 func throw_grenade():
