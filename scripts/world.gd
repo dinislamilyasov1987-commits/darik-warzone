@@ -68,6 +68,7 @@ func _ready():
 	randomize()
 	create_environment()
 	create_ground()
+	create_weather_effects()
 	create_scenery()
 	create_distant_hills()
 	create_cover()
@@ -382,6 +383,72 @@ func create_ground():
 	shape.size = Vector3(50, 1, 50)
 	collision.shape = shape
 	ground.add_child(collision)
+
+
+
+func create_weather_effects() -> void:
+	# Lightweight rain particles: one GPU emitter keeps the mobile cost modest.
+	var rain_material := ParticleProcessMaterial.new()
+	rain_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	rain_material.emission_box_extents = Vector3(23.0, 4.0, 23.0)
+	rain_material.direction = Vector3(0.0, -1.0, 0.0)
+	rain_material.spread = 3.0
+	rain_material.initial_velocity_min = 15.0
+	rain_material.initial_velocity_max = 19.0
+	rain_material.gravity = Vector3(0.0, -1.5, 0.0)
+	rain_material.scale_min = 0.65
+	rain_material.scale_max = 1.0
+
+	var rain_visual := StandardMaterial3D.new()
+	rain_visual.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rain_visual.albedo_color = Color(0.62, 0.76, 0.88, 0.48)
+	rain_visual.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rain_visual.no_depth_test = false
+
+	var rain_mesh := QuadMesh.new()
+	rain_mesh.size = Vector2(0.025, 0.58)
+	rain_mesh.material = rain_visual
+
+	var rain := GPUParticles3D.new()
+	rain.name = "AmbientRain"
+	rain.position = Vector3(0.0, 6.0, 0.0)
+	rain.amount = 420
+	rain.lifetime = 1.35
+	rain.explosiveness = 0.0
+	rain.preprocess = 1.0
+	rain.local_coords = true
+	rain.process_material = rain_material
+	rain.draw_pass_1 = rain_mesh
+	rain.visibility_aabb = AABB(Vector3(-25.0, -8.0, -25.0), Vector3(50.0, 20.0, 50.0))
+	add_child(rain)
+
+	# Thin reflective patches sit just above the ground; they are visual only.
+	var puddle_material := StandardMaterial3D.new()
+	puddle_material.albedo_color = Color(0.12, 0.19, 0.23, 0.72)
+	puddle_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puddle_material.roughness = 0.16
+	puddle_material.metallic = 0.18
+	puddle_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+	var puddle_spots := [
+		[Vector3(-4.5, 0.012, -5.0), Vector2(3.2, 1.15)],
+		[Vector3(4.0, 0.013, 2.5), Vector2(2.6, 1.0)],
+		[Vector3(-13.0, 0.012, 7.0), Vector2(2.8, 1.25)],
+		[Vector3(12.0, 0.012, -7.0), Vector2(3.0, 1.1)],
+		[Vector3(-2.0, 0.012, 15.0), Vector2(3.5, 1.2)],
+		[Vector3(7.5, 0.012, -16.0), Vector2(2.5, 0.9)]
+	]
+	for index in range(puddle_spots.size()):
+		var spot: Array = puddle_spots[index]
+		var puddle_mesh := PlaneMesh.new()
+		puddle_mesh.size = spot[1]
+		var puddle := MeshInstance3D.new()
+		puddle.name = "WetGroundPatch%d" % index
+		puddle.mesh = puddle_mesh
+		puddle.material_override = puddle_material
+		puddle.position = spot[0]
+		puddle.rotation_degrees.y = float(index * 29)
+		add_child(puddle)
 
 
 func create_scenery():
