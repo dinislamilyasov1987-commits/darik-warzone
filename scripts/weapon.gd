@@ -42,7 +42,13 @@ func create_muzzle_flash(camera):
     if owner and owner.get("first_person"):
         flash.global_position = camera.global_position + (-camera.global_transform.basis.z * 0.85)
     elif owner:
-        flash.global_position = owner.global_position + Vector3.UP * 1.22 + (-owner.global_transform.basis.z * 0.92) + owner.global_transform.basis.x * 0.24
+        var forward = -camera.global_transform.basis.z
+        forward.y = 0.0
+        forward = forward.normalized()
+        var right = camera.global_transform.basis.x
+        right.y = 0.0
+        right = right.normalized()
+        flash.global_position = owner.global_position + Vector3.UP * 1.18 + forward * 0.82 + right * 0.22
     else:
         flash.global_position = camera.global_position + (-camera.global_transform.basis.z * 0.85)
     var light = OmniLight3D.new()
