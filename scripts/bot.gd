@@ -36,6 +36,17 @@ func _physics_process(delta):
     if manager and manager.match_over:
         velocity = Vector3.ZERO
         return
+    if global_position.y < -8.0 and not respawn_queued:
+        respawn_queued = true
+        velocity = Vector3.ZERO
+        set_physics_process(false)
+        var fall_manager = get_parent()
+        if fall_manager and fall_manager.has_method("play_fall_death_sound"):
+            fall_manager.play_fall_death_sound()
+        if fall_manager and fall_manager.has_method("respawn_bot"):
+            fall_manager.respawn_bot(team, spawn_position)
+        play_death_fall()
+        return
     attack_timer = maxf(attack_timer - delta, 0.0)
     var target = find_target()
     if not is_instance_valid(target):
