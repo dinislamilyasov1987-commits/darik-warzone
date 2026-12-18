@@ -19,6 +19,7 @@ var camera_yaw = 0.0
 var camera_pitch = -0.18
 var first_person = false
 var aiming = false
+var aim_assist_enabled := true
 var weapon_index = 0
 var selected_sight = 0
 var selected_uniform = 0
@@ -196,6 +197,7 @@ func _process(delta):
     weapon_recoil_side = move_toward(weapon_recoil_side, 0.0, delta * 1.8)
     weapon_recoil_roll = move_toward(weapon_recoil_roll, 0.0, delta * 2.2)
     aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, delta * 7.0)
+    _apply_aim_assist(delta)
     var target_fov = (42.0 if first_person else 52.0) if aiming else 75.0
     camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 8.0, 0.0, 1.0))
     if not first_person:
@@ -457,6 +459,58 @@ func update_camera():
         var shoulder = Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw)) * shoulder_width
         camera.global_position = target + horizontal * distance + shoulder + Vector3(0.0, 1.05 + camera_pitch * 2.0, 0.0)
         camera.look_at(target + shoulder * 0.35, Vector3.UP)
+
+func set_aim_assist_enabled(enabled: bool):
+    aim_assist_enabled = enabled
+
+func _apply_aim_assist(delta: float):
+    if not aim_assist_enabled or not aiming or not is_alive or weapon_index == 2:
+        return
+    var manager = get_parent()
+    if not manager:
+        return
+    var best_target: Node3D = null
+    var best_angle := 0.18
+    var best_distance := 24.0
+    var origin := camera.global_position
+    var forward := -camera.global_transform.basis.z.normalized()
+    for candidate in manager.get_children():
+        if candidate == self or not candidate is Node3D:
+            continue
+        if candidate.get("team") == null or str(candidate.get("team")) == team:
+            continue
+        if candidate.get("is_alive") != true:
+            continue
+        var target_point: Vector3 = candidate.global_position + Vector3.UP * 1.25
+        var head := candidate.get_node_or_null("EnemyVisual/Head")
+        if not head:
+            head = candidate.get_node_or_null("PlayerVisual/Head")
+        if head:
+            target_point = head.global_position
+        var offset := target_point - origin
+        var distance := offset.length()
+        if distance <= 0.1 or distance > best_distance:
+            continue
+        var angle := acos(clampf(forward.dot(offset.normalized()), -1.0, 1.0))
+        if angle < best_angle:
+            best_angle = angle
+            best_distance = distance
+            best_target = candidate
+    if not best_target:
+        return
+    var aim_point: Vector3 = best_target.global_position + Vector3.UP * 1.25
+    var target_head := best_target.get_node_or_null("EnemyVisual/Head")
+    if not target_head:
+        target_head = best_target.get_node_or_null("PlayerVisual/Head")
+    if target_head:
+        aim_point = target_head.global_position
+    var direction := aim_point - origin
+    var desired_yaw := atan2(-direction.x, -direction.z)
+    var horizontal_distance := Vector2(direction.x, direction.z).length()
+    var desired_pitch := -atan2(direction.y, horizontal_distance)
+    camera_yaw = lerp_angle(camera_yaw, desired_yaw, clampf(delta * 2.2, 0.0, 0.10))
+    camera_pitch = lerpf(camera_pitch, desired_pitch, clampf(delta * 1.8, 0.0, 0.08))
+    rotation.y = camera_yaw
 
 func toggle_aim():
     aiming = not aiming
