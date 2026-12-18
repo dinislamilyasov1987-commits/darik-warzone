@@ -15,6 +15,7 @@ const ACCENT := Color(0.78, 0.84, 0.57)
 func _ready():
 	_load_loadout()
 	_build_menu()
+	_play_menu_music()
 
 func _load_loadout():
 	var config = ConfigFile.new()
@@ -233,3 +234,52 @@ func _open_control_editor():
 	config.set_value("layout", "open_editor_on_start", true)
 	config.save("user://controls_layout.cfg")
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+var menu_music_player: AudioStreamPlayer
+
+func _play_menu_music():
+	var sample_rate := 22050
+	var duration := 16.0
+	var frame_count := int(sample_rate * duration)
+	var bytes := PackedByteArray()
+	bytes.resize(frame_count * 2)
+	var melody := [
+		[392.0, 0.0], [493.88, 2.0], [587.33, 4.0], [493.88, 6.0],
+		[440.0, 8.0], [523.25, 10.0], [659.25, 12.0], [523.25, 14.0]
+	]
+	for i in range(frame_count):
+		var t := float(i) / sample_rate
+		var section := fmod(t, 16.0)
+		var chord_root := 110.0
+		if section >= 4.0 and section < 8.0:
+			chord_root = 130.81
+		elif section >= 8.0 and section < 12.0:
+			chord_root = 146.83
+		elif section >= 12.0:
+			chord_root = 98.0
+		var pad := sin(TAU * chord_root * t) * 0.30
+		pad += sin(TAU * chord_root * 1.5 * t) * 0.16
+		pad += sin(TAU * chord_root * 2.0 * t) * 0.08
+		var note_index := int(section / 2.0)
+		var note_frequency: float = melody[note_index][0]
+		var note_phase := fmod(section, 2.0)
+		var note_envelope := sin(PI * note_phase / 2.0) * (1.0 - note_phase / 2.0)
+		var soft_note := sin(TAU * note_frequency * t) * note_envelope * 0.12
+		var shimmer := sin(TAU * note_frequency * 2.0 * t) * note_envelope * 0.025
+		var sample := (pad + soft_note + shimmer) * 0.20
+		bytes.encode_s16(i * 2, int(clamp(sample, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = sample_rate
+	stream.stereo = false
+	stream.data = bytes
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = frame_count
+	menu_music_player = AudioStreamPlayer.new()
+	menu_music_player.name = "TacticalMenuMusic"
+	menu_music_player.stream = stream
+	menu_music_player.volume_db = -25.0
+	add_child(menu_music_player)
+	menu_music_player.play()
