@@ -19,7 +19,7 @@ signal look_input(delta: Vector2)
 var joystick_center = Vector2.ZERO
 var joystick_active = false
 var joystick_touch = -1
-var joystick_radius = 66.0
+var joystick_radius = 42.0
 var joystick_base
 var joystick_knob
 var look_touch = -1
@@ -126,23 +126,35 @@ func make_button(label_text: String, width: float, height: float, right: float, 
     button.size = Vector2(width, height)
     var viewport_size = get_viewport().get_visible_rect().size
     button.position = Vector2(maxf(8.0, viewport_size.x - right - width), maxf(8.0, viewport_size.y - bottom - height))
-    var style = StyleBoxFlat.new()
-    style.bg_color = color
-    style.corner_radius_top_left = 18
-    style.corner_radius_top_right = 18
-    style.corner_radius_bottom_left = 18
-    style.corner_radius_bottom_right = 18
-    style.border_width_left = 2
-    style.border_width_top = 2
-    style.border_width_right = 2
-    style.border_width_bottom = 2
-    style.border_color = Color(0.9, 0.96, 1.0, 1.0)
-    button.add_theme_stylebox_override("normal", style)
-    button.add_theme_stylebox_override("hover", style)
-    button.add_theme_stylebox_override("pressed", style)
-    button.add_theme_color_override("font_color", Color.WHITE)
+    button.custom_minimum_size = Vector2(width, height)
+    button.add_theme_font_size_override("font_size", 17)
+    button.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0))
+    button.add_theme_color_override("font_hover_color", Color.WHITE)
     button.add_theme_color_override("font_pressed_color", Color.WHITE)
-    button.add_theme_font_size_override("font_size", 16)
+    button.add_theme_color_override("font_outline_color", Color(0.015, 0.025, 0.035, 0.95))
+    button.add_theme_constant_override("outline_size", 1)
+    var normal_style := StyleBoxFlat.new()
+    normal_style.bg_color = color
+    normal_style.set_corner_radius_all(16)
+    normal_style.set_border_width_all(2)
+    normal_style.border_color = Color(0.78, 0.88, 0.94, 0.82)
+    normal_style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
+    normal_style.shadow_size = 5
+    normal_style.content_margin_left = 7
+    normal_style.content_margin_right = 7
+    normal_style.content_margin_top = 5
+    normal_style.content_margin_bottom = 5
+    var hover_style := normal_style.duplicate() as StyleBoxFlat
+    hover_style.bg_color = color.lightened(0.12)
+    hover_style.border_color = Color(0.88, 0.96, 1.0, 1.0)
+    var pressed_style := normal_style.duplicate() as StyleBoxFlat
+    pressed_style.bg_color = color.darkened(0.22)
+    pressed_style.shadow_size = 1
+    pressed_style.border_color = Color(0.55, 0.78, 0.88, 1.0)
+    button.add_theme_stylebox_override("normal", normal_style)
+    button.add_theme_stylebox_override("hover", hover_style)
+    button.add_theme_stylebox_override("pressed", pressed_style)
+    button.add_theme_stylebox_override("focus", normal_style)
     button.focus_mode = Control.FOCUS_NONE
     button.mouse_filter = Control.MOUSE_FILTER_STOP
     button.visible = true
@@ -155,36 +167,36 @@ func make_button(label_text: String, width: float, height: float, right: float, 
     return button
 
 func create_buttons():
-    var fire_button = make_button("ОГОНЬ", 104, 72, 26, 34, Color(0.65, 0.12, 0.12, 0.9))
+    var fire_button = make_button("●  ОГОНЬ", 112, 78, 26, 34, Color(0.65, 0.12, 0.12, 0.9))
     fire_button.button_down.connect(func(): if not layout_edit_mode: fire_pressed.emit())
     fire_button.button_up.connect(func(): if not layout_edit_mode: fire_released.emit())
 
-    var jump_button = make_button("ПРЫЖОК", 92, 58, 145, 38, Color(0.12, 0.35, 0.62, 0.9))
+    var jump_button = make_button("↑  ПРЫЖОК", 104, 62, 145, 38, Color(0.12, 0.35, 0.62, 0.9))
     jump_button.pressed.connect(func(): if not layout_edit_mode: jump_pressed.emit())
 
-    var grenade_button = make_button("ГРАНАТА", 104, 58, 26, 122, Color(0.30, 0.42, 0.12, 0.95))
+    var grenade_button = make_button("◉  ГРАНАТА", 112, 60, 26, 122, Color(0.30, 0.42, 0.12, 0.95))
     grenade_button.pressed.connect(func(): if not layout_edit_mode: grenade_pressed.emit())
 
-    var weapon_button = make_button("ОРУЖИЕ", 104, 52, 145, 112, Color(0.12, 0.32, 0.42, 0.95))
+    var weapon_button = make_button("⇄  ОРУЖИЕ", 112, 56, 145, 112, Color(0.12, 0.32, 0.42, 0.95))
     weapon_button.pressed.connect(func(): if not layout_edit_mode: weapon_pressed.emit())
 
-    var camera_button = make_button("1P / 3P", 112, 48, 26, 210, Color(0.25, 0.25, 0.42, 0.95))
+    var camera_button = make_button("◉  КАМЕРА", 112, 52, 26, 210, Color(0.25, 0.25, 0.42, 0.95))
     camera_button.pressed.connect(func(): if not layout_edit_mode: camera_pressed.emit())
 
-    var aim_button = make_button("ПРИЦЕЛ", 104, 52, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
+    var aim_button = make_button("◎  ПРИЦЕЛ", 112, 56, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
     aim_button.pressed.connect(func(): if not layout_edit_mode: aim_pressed.emit())
 
-    var slide_button = make_button("ПОДКАТ", 104, 52, 145, 250, Color(0.12, 0.48, 0.52, 0.95))
+    var slide_button = make_button("↘  ПОДКАТ", 112, 56, 145, 250, Color(0.12, 0.48, 0.52, 0.95))
     slide_button.pressed.connect(func(): if not layout_edit_mode: slide_pressed.emit())
 
-    var crouch_button = make_button("ПРИСЕСТЬ", 104, 50, 265, 112, Color(0.10, 0.28, 0.34, 0.82))
+    var crouch_button = make_button("↓  ПРИСЕСТЬ", 112, 54, 265, 112, Color(0.10, 0.28, 0.34, 0.82))
     crouch_button.pressed.connect(func(): if not layout_edit_mode: crouch_pressed.emit())
 
-    var leave_button = make_button("ПОКИНУТЬ", 112, 46, 26, 350, Color(0.38, 0.12, 0.14, 0.88))
+    var leave_button = make_button("×  ВЫХОД", 112, 48, 26, 350, Color(0.38, 0.12, 0.14, 0.88))
     leave_button.add_theme_font_size_override("font_size", 13)
     leave_button.pressed.connect(func(): if not layout_edit_mode: quit_match_pressed.emit())
 
-    var reload_button = make_button("ПЕРЕЗАРЯДКА", 124, 48, 26, 282, Color(0.38, 0.32, 0.12, 0.95))
+    var reload_button = make_button("↻  ПЕРЕЗАРЯДКА", 132, 50, 26, 282, Color(0.38, 0.32, 0.12, 0.95))
     reload_button.add_theme_font_size_override("font_size", 13)
     reload_button.pressed.connect(func(): if not layout_edit_mode: reload_pressed.emit())
 
