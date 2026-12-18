@@ -160,6 +160,7 @@ func start_slide(direction: Vector3):
     slide_direction = slide_direction.normalized()
     sliding = true
     slide_time = SLIDE_DURATION
+    play_effect_sound(72.0, 0.16)
     rotation.y = camera_yaw
     set_slide_pose(true)
     update_camera()
