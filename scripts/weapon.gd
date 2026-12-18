@@ -32,6 +32,9 @@ func shoot(camera):
             else:
                 is_headshot = result.position.y >= target.global_position.y + 0.68
             target.take_damage(damage * 2 if is_headshot else damage, get_parent().team, str(get_parent().get("player_name")))
+            var shooter = get_parent()
+            if shooter and shooter.has_method("report_shot_result"):
+                shooter.report_shot_result(is_headshot)
             show_hit_marker(is_headshot)
             if is_headshot:
                 show_headshot_popup()
