@@ -91,14 +91,14 @@ func _build_menu():
 
 	var nickname_label = Label.new()
 	nickname_label.text = "ВАШ НИКНЕЙМ"
-	nickname_label.position = Vector2(68, 318)
+	nickname_label.position = Vector2(68, 118)
 	nickname_label.size = Vector2(315, 24)
 	nickname_label.add_theme_font_size_override("font_size", 15)
 	nickname_label.add_theme_color_override("font_color", ACCENT)
 	add_child(nickname_label)
 
 	player_name_input = LineEdit.new()
-	player_name_input.position = Vector2(65, 343)
+	player_name_input.position = Vector2(65, 143)
 	player_name_input.size = Vector2(325, 38)
 	player_name_input.text = player_name
 	player_name_input.placeholder_text = "Введите игровой ник"
