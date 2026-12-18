@@ -120,6 +120,7 @@ func create_player():
 	controls.camera_pressed.connect(player.toggle_camera)
 	controls.weapon_pressed.connect(player.switch_weapon)
 	controls.aim_pressed.connect(player.toggle_aim)
+	controls.look_input.connect(player.apply_look)
 
 
 func create_bots():
