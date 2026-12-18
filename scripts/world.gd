@@ -17,8 +17,6 @@ var bot_name_counters := {"blue": 0, "red": 0}
 var map_environment: Environment
 var map_sky_material: ProceduralSkyMaterial
 var map_sun_light: DirectionalLight3D
-var storm_flash_light: OmniLight3D
-var thunder_timer: float = 7.0
 
 
 func play_intro_christmas_music():
@@ -70,7 +68,6 @@ func _ready():
 	randomize()
 	create_environment()
 	create_ground()
-	create_weather_effects()
 	create_scenery()
 	create_distant_hills()
 	create_cover()
@@ -204,7 +201,6 @@ func _process(delta):
 	_animate_scenery(delta)
 	_process_network_sync(delta)
 	_update_day_cycle()
-	_process_storm(delta)
 	if not match_started or match_over:
 		return
 	match_time_left = maxf(match_time_left - delta, 0.0)
@@ -283,11 +279,11 @@ func create_environment():
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 
-	# Soft overcast blue sky with a warm horizon for a more atmospheric map.
+	# Clear daytime sky for maximum visibility.
 	var sky = Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.12, 0.22, 0.34)
-	sky_material.sky_horizon_color = Color(0.52, 0.59, 0.62)
+	sky_material.sky_top_color = Color(0.20, 0.38, 0.58)
+	sky_material.sky_horizon_color = Color(0.72, 0.80, 0.86)
 	sky_material.ground_bottom_color = Color(0.12, 0.15, 0.14)
 	sky_material.ground_horizon_color = Color(0.38, 0.43, 0.42)
 	sky_material.sun_angle_max = 18.0
@@ -297,8 +293,8 @@ func create_environment():
 	map_sky_material = sky_material
 
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.65, 0.7, 0.8)
-	environment.ambient_light_energy = 0.8
+	environment.ambient_light_color = Color(0.78, 0.82, 0.88)
+	environment.ambient_light_energy = 1.0
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = 1.05
 	environment.tonemap_white = 1.15
@@ -314,11 +310,8 @@ func create_environment():
 	environment.adjustment_contrast = 1.08
 	environment.adjustment_saturation = 1.12
 
-	# Light distance haze adds depth without hiding nearby scenery.
-	environment.fog_enabled = true
-	environment.fog_light_color = Color(0.48, 0.55, 0.59)
-	environment.fog_density = 0.006
-	environment.fog_sky_affect = 0.35
+	# Fog disabled: keep distant enemies and map details clearly visible.
+	environment.fog_enabled = false
 	env.environment = environment
 	map_environment = environment
 	add_child(env)
@@ -425,133 +418,8 @@ void fragment() {
 
 
 func create_weather_effects() -> void:
-	# Lightweight rain particles: one GPU emitter keeps the mobile cost modest.
-	var rain_material := ParticleProcessMaterial.new()
-	rain_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	rain_material.emission_box_extents = Vector3(23.0, 4.0, 23.0)
-	rain_material.direction = Vector3(0.0, -1.0, 0.0)
-	rain_material.spread = 3.0
-	rain_material.initial_velocity_min = 15.0
-	rain_material.initial_velocity_max = 19.0
-	rain_material.gravity = Vector3(0.0, -1.5, 0.0)
-	rain_material.scale_min = 0.65
-	rain_material.scale_max = 1.0
-
-	var rain_visual := StandardMaterial3D.new()
-	rain_visual.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rain_visual.albedo_color = Color(0.62, 0.76, 0.88, 0.48)
-	rain_visual.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rain_visual.no_depth_test = false
-
-	var rain_mesh := QuadMesh.new()
-	rain_mesh.size = Vector2(0.025, 0.58)
-	rain_mesh.material = rain_visual
-
-	var rain := GPUParticles3D.new()
-	rain.name = "AmbientRain"
-	rain.position = Vector3(0.0, 6.0, 0.0)
-	rain.amount = 420
-	rain.lifetime = 1.35
-	rain.explosiveness = 0.0
-	rain.preprocess = 1.0
-	rain.local_coords = true
-	rain.process_material = rain_material
-	rain.draw_pass_1 = rain_mesh
-	rain.visibility_aabb = AABB(Vector3(-25.0, -8.0, -25.0), Vector3(50.0, 20.0, 50.0))
-	add_child(rain)
-
-	# A brief, distant sky flash; no real-time shadows to protect mobile performance.
-	storm_flash_light = OmniLight3D.new()
-	storm_flash_light.name = "StormLightningFlash"
-	storm_flash_light.position = Vector3(0.0, 17.0, 0.0)
-	storm_flash_light.light_color = Color(0.72, 0.82, 1.0)
-	storm_flash_light.light_energy = 0.0
-	storm_flash_light.omni_range = 58.0
-	storm_flash_light.shadow_enabled = false
-	add_child(storm_flash_light)
-
-	# Thin reflective patches sit just above the ground; they are visual only.
-	var puddle_material := StandardMaterial3D.new()
-	puddle_material.albedo_color = Color(0.12, 0.19, 0.23, 0.72)
-	puddle_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puddle_material.roughness = 0.16
-	puddle_material.metallic = 0.18
-	puddle_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-
-	var puddle_spots := [
-		[Vector3(-4.5, 0.012, -5.0), Vector2(3.2, 1.15)],
-		[Vector3(4.0, 0.013, 2.5), Vector2(2.6, 1.0)],
-		[Vector3(-13.0, 0.012, 7.0), Vector2(2.8, 1.25)],
-		[Vector3(12.0, 0.012, -7.0), Vector2(3.0, 1.1)],
-		[Vector3(-2.0, 0.012, 15.0), Vector2(3.5, 1.2)],
-		[Vector3(7.5, 0.012, -16.0), Vector2(2.5, 0.9)]
-	]
-	for index in range(puddle_spots.size()):
-		var spot: Array = puddle_spots[index]
-		var puddle_mesh := PlaneMesh.new()
-		puddle_mesh.size = spot[1]
-		var puddle := MeshInstance3D.new()
-		puddle.name = "WetGroundPatch%d" % index
-		puddle.mesh = puddle_mesh
-		puddle.material_override = puddle_material
-		puddle.position = spot[0]
-		puddle.rotation_degrees.y = float(index * 29)
-		add_child(puddle)
-
-
-
-func _process_storm(delta: float) -> void:
-	if not is_instance_valid(storm_flash_light):
-		return
-	thunder_timer -= delta
-	if thunder_timer > 0.0:
-		return
-	thunder_timer = randf_range(13.0, 25.0)
-	_trigger_lightning()
-
-
-func _trigger_lightning() -> void:
-	if not is_instance_valid(storm_flash_light):
-		return
-	storm_flash_light.light_energy = randf_range(2.2, 3.4)
-	var flash := create_tween()
-	flash.tween_property(storm_flash_light, "light_energy", 0.0, 0.10)
-	flash.tween_interval(0.08)
-	flash.tween_property(storm_flash_light, "light_energy", randf_range(1.0, 1.8), 0.045)
-	flash.tween_property(storm_flash_light, "light_energy", 0.0, 0.22)
-	_play_thunder_after_delay()
-
-
-func _play_thunder_after_delay() -> void:
-	await get_tree().create_timer(0.45).timeout
-	if not is_inside_tree():
-		return
-	var rate: int = 11025
-	var duration: float = 1.8
-	var samples: int = int(rate * duration)
-	var bytes := PackedByteArray()
-	bytes.resize(samples * 2)
-	var phase: float = 0.0
-	for i in range(samples):
-		var t: float = float(i) / float(rate)
-		var envelope: float = exp(-t * 1.65) * minf(1.0, t * 18.0)
-		phase += TAU * (42.0 + 13.0 * sin(t * 2.4)) / float(rate)
-		var rumble: float = sin(phase) * 0.58 + sin(phase * 0.53) * 0.24
-		var noise: float = randf_range(-1.0, 1.0) * 0.18
-		var sample: float = clampf((rumble + noise) * envelope * 0.62, -1.0, 1.0)
-		bytes.encode_s16(i * 2, int(sample * 32767.0))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = rate
-	stream.stereo = false
-	stream.data = bytes
-	var thunder := AudioStreamPlayer.new()
-	thunder.name = "DistantThunder"
-	thunder.stream = stream
-	thunder.volume_db = -10.0
-	add_child(thunder)
-	thunder.finished.connect(thunder.queue_free)
-	thunder.play()
+	# Clear weather: no rain, lightning, thunder or visibility-reducing effects.
+	pass
 
 
 func create_scenery():
