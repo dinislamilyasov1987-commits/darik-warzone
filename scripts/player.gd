@@ -677,6 +677,12 @@ func take_damage(amount, attacker_team = "red", attacker_name = "Противн�
         if hud and hud.get("player_ref") == self and hud.has_method("show_armor_hit"):
             hud.show_armor_hit(hit_zone, helmet_armor if hit_zone == "head" else vest_armor)
     health = clampi(health - int(ceil(incoming)), 0, 100)
+    if self == get_tree().get_first_node_in_group("local_player"):
+        pass
+    var local_hud_scene = get_tree().current_scene
+    var local_hud = local_hud_scene.get_node_or_null("HUD") if local_hud_scene else null
+    if local_hud and local_hud.get("player_ref") == self and local_hud.has_method("show_damage_flash"):
+        local_hud.show_damage_flash()
     var visual = get_node_or_null("PlayerVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
     if torso and health > 0:
