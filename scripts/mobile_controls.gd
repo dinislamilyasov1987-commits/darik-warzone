@@ -34,6 +34,11 @@ func _ready():
     create_buttons()
     create_layout_menu()
     _load_layout()
+    var startup_config = ConfigFile.new()
+    if startup_config.load("user://controls_layout.cfg") == OK and bool(startup_config.get_value("layout", "open_editor_on_start", false)):
+        startup_config.set_value("layout", "open_editor_on_start", false)
+        startup_config.save("user://controls_layout.cfg")
+        _toggle_layout_editor()
 
 func create_joystick():
     joystick_base = Panel.new()
