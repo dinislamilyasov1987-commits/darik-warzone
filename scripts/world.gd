@@ -27,32 +27,32 @@ func _ready():
 
 
 func _process(delta):
-    if match_over:
-        return
-    match_time_left = maxf(match_time_left - delta, 0.0)
-    if match_time_left <= 0.0:
-        match_over = true
-    var hud = get_node_or_null("HUD")
-    if hud:
-        hud.set_match_state(blue_score, red_score, match_time_left, match_over)
+	if match_over:
+		return
+	match_time_left = maxf(match_time_left - delta, 0.0)
+	if match_time_left <= 0.0:
+		match_over = true
+	var hud = get_node_or_null("HUD")
+	if hud:
+		hud.set_match_state(blue_score, red_score, match_time_left, match_over)
 
 func register_kill(team_name: String):
-    if match_over:
-        return
-    if team_name == "blue":
-        blue_score += 1
-    else:
-        red_score += 1
+	if match_over:
+		return
+	if team_name == "blue":
+		blue_score += 1
+	else:
+		red_score += 1
 
 func respawn_bot(team_name: String, spawn: Vector3):
-    await get_tree().create_timer(3.0).timeout
-    if match_over or not is_inside_tree():
-        return
-    spawn_bot(team_name, spawn)
+	await get_tree().create_timer(3.0).timeout
+	if match_over or not is_inside_tree():
+		return
+	spawn_bot(team_name, spawn)
 
 func create_bases():
-    create_cover_piece(Vector3(-19, 0.15, 0), Vector3(5, 0.3, 8), Color(0.05, 0.22, 0.75))
-    create_cover_piece(Vector3(19, 0.15, 0), Vector3(5, 0.3, 8), Color(0.75, 0.08, 0.06))
+	create_cover_piece(Vector3(-19, 0.15, 0), Vector3(5, 0.3, 8), Color(0.05, 0.22, 0.75))
+	create_cover_piece(Vector3(19, 0.15, 0), Vector3(5, 0.3, 8), Color(0.75, 0.08, 0.06))
 
 func create_environment():
 	var env = WorldEnvironment.new()
@@ -163,23 +163,23 @@ func create_player():
 
 
 func create_bots():
-    for i in range(5):
-        spawn_bot("red", Vector3(16 + (i % 3) * 2, 1, -5 + i * 2))
+	for i in range(5):
+		spawn_bot("red", Vector3(16 + (i % 3) * 2, 1, -5 + i * 2))
 
 func create_allies():
-    for i in range(2):
-        spawn_bot("blue", Vector3(-16, 1, -3 + i * 6))
+	for i in range(2):
+		spawn_bot("blue", Vector3(-16, 1, -3 + i * 6))
 
 func spawn_bot(team_name: String, spawn: Vector3):
-    var bot = CharacterBody3D.new()
-    bot.name = ("Blue_" if team_name == "blue" else "Enemy_") + str(randi() % 100000)
-    bot.set_script(load("res://scripts/bot.gd"))
-    bot.team = team_name
-    bot.spawn_position = spawn
-    bot.position = spawn
-    bot.add_to_group("blue_team" if team_name == "blue" else "red_team")
-    add_child(bot)
-    add_character_body(bot, Color(0.05, 0.25, 0.9) if team_name == "blue" else Color(0.85, 0.08, 0.08))
+	var bot = CharacterBody3D.new()
+	bot.name = ("Blue_" if team_name == "blue" else "Enemy_") + str(randi() % 100000)
+	bot.set_script(load("res://scripts/bot.gd"))
+	bot.team = team_name
+	bot.spawn_position = spawn
+	bot.position = spawn
+	bot.add_to_group("blue_team" if team_name == "blue" else "red_team")
+	add_child(bot)
+	add_character_body(bot, Color(0.05, 0.25, 0.9) if team_name == "blue" else Color(0.85, 0.08, 0.08))
 
 
 func add_character_body(body: CharacterBody3D, team_color: Color):
@@ -341,11 +341,11 @@ func create_rifle(soldier: Node3D):
 	rifle.add_child(barrel)
 
 func create_machete(soldier: Node3D):
-    var machete = Node3D.new()
-    machete.name = "VisibleMachete"
-    machete.position = Vector3(0.42, 0.10, -0.48)
-    machete.rotation.x = -0.25
-    machete.visible = false
-    soldier.add_child(machete)
-    add_box_part(machete, "MacheteHandle", Vector3(0, -0.08, 0), Vector3(0.09, 0.25, 0.09), Color(0.12, 0.08, 0.045))
-    add_box_part(machete, "MacheteBlade", Vector3(0, 0.25, 0), Vector3(0.11, 0.48, 0.035), Color(0.68, 0.72, 0.76))
+	var machete = Node3D.new()
+	machete.name = "VisibleMachete"
+	machete.position = Vector3(0.42, 0.10, -0.48)
+	machete.rotation.x = -0.25
+	machete.visible = false
+	soldier.add_child(machete)
+	add_box_part(machete, "MacheteHandle", Vector3(0, -0.08, 0), Vector3(0.09, 0.25, 0.09), Color(0.12, 0.08, 0.045))
+	add_box_part(machete, "MacheteBlade", Vector3(0, 0.25, 0), Vector3(0.11, 0.48, 0.035), Color(0.68, 0.72, 0.76))
