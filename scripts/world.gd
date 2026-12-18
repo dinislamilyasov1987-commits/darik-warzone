@@ -952,6 +952,8 @@ func create_player():
 		player.weapon_index = clampi(int(loadout.get_value("loadout", "weapon", 0)), 0, 2)
 		player.selected_sight = clampi(int(loadout.get_value("loadout", "sight", 0)), 0, 2)
 		player.selected_uniform = clampi(int(loadout.get_value("loadout", "uniform", 0)), 0, 2)
+		player.selected_helmet = clampi(int(loadout.get_value("loadout", "helmet", 0)), 0, 2)
+		player.selected_pack = clampi(int(loadout.get_value("loadout", "pack", 0)), 0, 2)
 
 	var camera = Camera3D.new()
 	camera.name = "Camera3D"
@@ -1209,10 +1211,26 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_box_part(soldier, "HelmetChinStrapLeft", Vector3(-0.15, 0.78, -0.08), Vector3(0.035, 0.18, 0.035), dark)
 	add_box_part(soldier, "HelmetChinStrapRight", Vector3(0.15, 0.78, -0.08), Vector3(0.035, 0.18, 0.035), dark)
 	add_box_part(soldier, "HelmetRearBand", Vector3(0, 0.99, 0.19), Vector3(0.30, 0.055, 0.035), dark)
+	var helmet_style := int(body.get("selected_helmet"))
+	if helmet_style == 1:
+		add_ellipsoid_part(soldier, "HelmetCommsLeft", Vector3(-0.27, 0.98, 0.01), Vector3(0.12, 0.15, 0.13), Color(0.035, 0.045, 0.04))
+		add_ellipsoid_part(soldier, "HelmetCommsRight", Vector3(0.27, 0.98, 0.01), Vector3(0.12, 0.15, 0.13), Color(0.035, 0.045, 0.04))
+		add_box_part(soldier, "CommsMicrophone", Vector3(-0.19, 0.82, -0.18), Vector3(0.035, 0.035, 0.18), Color(0.055, 0.065, 0.055))
+	elif helmet_style == 2:
+		add_box_part(soldier, "HelmetVisor", Vector3(0, 0.91, -0.235), Vector3(0.40, 0.11, 0.045), Color(0.08, 0.19, 0.20))
+		add_box_part(soldier, "VisorTopRim", Vector3(0, 0.975, -0.24), Vector3(0.43, 0.025, 0.04), dark)
 
 	# Extra field gear: radio pouch, shoulder straps, backpack pockets and fabric panels.
 	add_ellipsoid_part(soldier, "BackpackTopPocket", Vector3(0, 0.48, 0.43), Vector3(0.34, 0.25, 0.12), Color(0.10, 0.14, 0.09))
 	add_ellipsoid_part(soldier, "BackpackLowerPocket", Vector3(0, 0.02, 0.43), Vector3(0.38, 0.25, 0.12), Color(0.11, 0.15, 0.10))
+	var pack_style := int(body.get("selected_pack"))
+	if pack_style == 1:
+		add_ellipsoid_part(soldier, "AssaultPackLeft", Vector3(-0.30, 0.22, 0.32), Vector3(0.20, 0.42, 0.22), dark)
+		add_ellipsoid_part(soldier, "AssaultPackRight", Vector3(0.30, 0.22, 0.32), Vector3(0.20, 0.42, 0.22), dark)
+	elif pack_style == 2:
+		add_box_part(soldier, "BackpackRadioCase", Vector3(0, 0.36, 0.48), Vector3(0.30, 0.34, 0.18), Color(0.07, 0.10, 0.08))
+		add_box_part(soldier, "BackpackRadioAntenna", Vector3(0.16, 0.62, 0.48), Vector3(0.025, 0.40, 0.025), Color(0.035, 0.045, 0.035))
+		add_ellipsoid_part(soldier, "RadioSidePouch", Vector3(-0.30, 0.20, 0.34), Vector3(0.16, 0.25, 0.18), dark)
 	add_box_part(soldier, "BackpackLeftStrap", Vector3(-0.25, 0.30, 0.24), Vector3(0.075, 0.54, 0.055), Color(0.20, 0.22, 0.15))
 	add_box_part(soldier, "BackpackRightStrap", Vector3(0.25, 0.30, 0.24), Vector3(0.075, 0.54, 0.055), Color(0.20, 0.22, 0.15))
 	add_box_part(soldier, "ChestUtilityPanel", Vector3(0, 0.27, -0.415), Vector3(0.24, 0.12, 0.035), Color(0.16, 0.20, 0.13))
