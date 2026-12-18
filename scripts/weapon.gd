@@ -41,24 +41,24 @@ func get_muzzle_position(camera: Camera3D) -> Vector3:
 func create_muzzle_flash(position: Vector3):
     var flash = MeshInstance3D.new()
     var mesh = SphereMesh.new()
-    mesh.radius = 0.18
-    mesh.height = 0.36
+    mesh.radius = 0.08
+    mesh.height = 0.16
     flash.mesh = mesh
     var mat = StandardMaterial3D.new()
     mat.albedo_color = Color(1.0, 0.72, 0.18)
     mat.emission_enabled = true
     mat.emission = Color(1.0, 0.42, 0.06)
-    mat.emission_energy_multiplier = 10.0
+    mat.emission_energy_multiplier = 3.0
     mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     flash.material_override = mat
     get_tree().current_scene.add_child(flash)
     flash.global_position = position
     var light = OmniLight3D.new()
     light.light_color = Color(1.0, 0.55, 0.16)
-    light.light_energy = 4.0
-    light.omni_range = 2.8
+    light.light_energy = 1.2
+    light.omni_range = 1.2
     flash.add_child(light)
-    await get_tree().create_timer(0.12).timeout
+    await get_tree().create_timer(0.07).timeout
     if is_instance_valid(flash):
         flash.queue_free()
 
