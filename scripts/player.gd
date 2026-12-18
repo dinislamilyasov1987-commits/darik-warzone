@@ -4,24 +4,31 @@ const SPEED = 6.0
 const JUMP_VELOCITY = 4.5
 const LOOK_SENSITIVITY = 0.005
 const GRENADE_FORCE = 12.0
+const SLIDE_SPEED = 12.0
+const SLIDE_DURATION = 0.75
 
 var weapon
 var mobile_direction = Vector2.ZERO
 var mobile_jump = false
+var slide_requested = false
+var sliding = false
+var slide_time = 0.0
+var slide_direction = Vector3.ZERO
 var camera_yaw = 0.0
 var camera_pitch = -0.18
 var first_person = false
 var aiming = false
 var weapon_index = 0
-var weapon_names = ["АВТОМАТ", "ДРОБОВИК"]
-var weapon_damage = [25, 55]
-var weapon_rates = [0.3, 0.8]
+var weapon_names = ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТЕ"]
+var weapon_damage = [25, 55, 45]
+var weapon_rates = [0.3, 0.8, 0.55]
 var grenade_count = 3
+var health = 100
 var first_person_weapon
+var first_person_melee
 var weapon_body_mesh
 var weapon_barrel_mesh
 var step_timer = 0.0
-var look_delta = Vector2.ZERO
 
 @onready var camera = $Camera3D
 
@@ -31,6 +38,7 @@ func _ready():
     weapon.set_script(load("res://scripts/weapon.gd"))
     add_child(weapon)
     create_first_person_weapon()
+    create_first_person_melee()
     update_camera()
     update_weapon()
 
@@ -61,6 +69,32 @@ func create_first_person_weapon():
     first_person_weapon.add_child(barrel_mesh)
     first_person_weapon.visible = first_person
 
+func create_first_person_melee():
+    first_person_melee = Node3D.new()
+    first_person_melee.name = "MacheteView"
+    first_person_melee.position = Vector3(0.42, -0.30, -0.58)
+    camera.add_child(first_person_melee)
+    var handle = MeshInstance3D.new()
+    var handle_mesh = BoxMesh.new()
+    handle_mesh.size = Vector3(0.075, 0.28, 0.08)
+    handle.mesh = handle_mesh
+    handle.position = Vector3(0, -0.12, 0)
+    var handle_mat = StandardMaterial3D.new()
+    handle_mat.albedo_color = Color(0.12, 0.08, 0.045)
+    handle.material_override = handle_mat
+    first_person_melee.add_child(handle)
+    var blade = MeshInstance3D.new()
+    var blade_mesh = BoxMesh.new()
+    blade_mesh.size = Vector3(0.10, 0.62, 0.045)
+    blade.mesh = blade_mesh
+    blade.position = Vector3(0, 0.30, -0.015)
+    var blade_mat = StandardMaterial3D.new()
+    blade_mat.albedo_color = Color(0.68, 0.72, 0.76)
+    blade_mat.metallic = 0.8
+    blade.material_override = blade_mat
+    first_person_melee.add_child(blade)
+    first_person_melee.visible = false
+
 func _physics_process(delta):
     if not is_on_floor():
         velocity.y -= 9.8 * delta
@@ -75,7 +109,14 @@ func _physics_process(delta):
     var direction = Vector3(input_dir.x, 0, input_dir.y).normalized()
     direction = direction.rotated(Vector3.UP, camera_yaw)
 
-    if direction.length() > 0.01:
+    if sliding:
+        slide_time -= delta
+        velocity.x = slide_direction.x * SLIDE_SPEED
+        velocity.z = slide_direction.z * SLIDE_SPEED
+        if slide_time <= 0.0:
+            sliding = false
+            update_camera()
+    elif direction.length() > 0.01:
         velocity.x = direction.x * SPEED
         velocity.z = direction.z * SPEED
         if first_person or aiming:
@@ -91,11 +132,28 @@ func _physics_process(delta):
         velocity.z = move_toward(velocity.z, 0, SPEED)
         step_timer = 0.0
 
-    if (Input.is_action_just_pressed("ui_accept") or mobile_jump) and is_on_floor():
+    if slide_requested:
+        start_slide(direction)
+        slide_requested = false
+
+    if (Input.is_action_just_pressed("ui_accept") or mobile_jump) and is_on_floor() and not sliding:
         velocity.y = JUMP_VELOCITY
 
     mobile_jump = false
     move_and_slide()
+
+func start_slide(direction: Vector3):
+    if sliding or not is_on_floor():
+        return
+    slide_direction = direction
+    if slide_direction.length() < 0.1:
+        slide_direction = -global_transform.basis.z
+    slide_direction.y = 0.0
+    slide_direction = slide_direction.normalized()
+    sliding = true
+    slide_time = SLIDE_DURATION
+    rotation.y = atan2(-slide_direction.x, -slide_direction.z)
+    update_camera()
 
 func apply_look(delta: Vector2):
     camera_yaw -= delta.x * LOOK_SENSITIVITY
@@ -106,14 +164,15 @@ func apply_look(delta: Vector2):
 
 func update_camera():
     camera.fov = 48.0 if aiming else 75.0
+    var low = 0.45 if sliding else 0.0
     if first_person:
-        camera.position = Vector3(0, 1.48, 0.05)
+        camera.position = Vector3(0, 1.48 - low, 0.05)
         camera.rotation = Vector3(camera_pitch, 0, 0)
     else:
         var distance = 3.2 if aiming else 6.0
-        camera.position = Vector3(sin(camera_yaw) * distance, (2.0 if aiming else 3.0) + camera_pitch * 2.0, cos(camera_yaw) * distance)
-        camera.look_at(global_position + Vector3(0, 1.1, 0))
-    rotation.y = camera_yaw
+        camera.position = Vector3(sin(camera_yaw) * distance, (2.0 if aiming else 3.0) - low + camera_pitch * 2.0, cos(camera_yaw) * distance)
+        camera.look_at(global_position + Vector3(0, 1.1 - low, 0))
+    rotation.y = camera_yaw if not sliding else rotation.y
 
 func toggle_aim():
     aiming = not aiming
@@ -126,7 +185,9 @@ func toggle_camera():
     if visual:
         visual.visible = not first_person
     if first_person_weapon:
-        first_person_weapon.visible = first_person
+        first_person_weapon.visible = first_person and weapon_index != 2
+    if first_person_melee:
+        first_person_melee.visible = first_person and weapon_index == 2
     update_camera()
 
 func switch_weapon():
@@ -137,6 +198,10 @@ func update_weapon():
     if weapon:
         weapon.damage = weapon_damage[weapon_index]
         weapon.fire_rate = weapon_rates[weapon_index]
+    if first_person_weapon:
+        first_person_weapon.visible = first_person and weapon_index != 2
+    if first_person_melee:
+        first_person_melee.visible = first_person and weapon_index == 2
     if weapon_body_mesh and weapon_barrel_mesh:
         var shotgun = weapon_index == 1
         weapon_body_mesh.mesh.size = Vector3(0.16, 0.16, 0.55) if shotgun else Vector3(0.12, 0.13, 0.48)
@@ -145,16 +210,47 @@ func update_weapon():
         weapon_barrel_mesh.mesh.height = 0.42 if shotgun else 0.34
     var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
     if world_rifle:
+        world_rifle.visible = weapon_index != 2
         world_rifle.scale = Vector3(1.35, 1.15, 1.2) if weapon_index == 1 else Vector3.ONE
 
 func set_mobile_direction(direction):
     mobile_direction = direction
 
 func mobile_shoot():
-    weapon.shoot(camera)
+    if weapon_index == 2:
+        melee_attack()
+    else:
+        weapon.shoot(camera)
+
+func melee_attack():
+    if first_person_melee:
+        var tween = create_tween()
+        first_person_melee.rotation.x = 0.0
+        tween.tween_property(first_person_melee, "rotation:x", -1.1, 0.10)
+        tween.tween_property(first_person_melee, "rotation:x", 0.0, 0.18)
+    var origin = camera.global_position
+    var end = origin + (-camera.global_transform.basis.z * 2.2)
+    var query = PhysicsRayQueryParameters3D.create(origin, end)
+    query.exclude = [get_rid()]
+    var result = get_world_3d().direct_space_state.intersect_ray(query)
+    if result:
+        var target = result.collider
+        if target and target.has_method("take_damage"):
+            target.take_damage(weapon_damage[2])
+    play_effect_sound(240.0, 0.09)
 
 func mobile_jump_pressed():
     mobile_jump = true
+
+func mobile_slide_pressed():
+    slide_requested = true
+
+func take_damage(amount):
+    health = clampi(health - amount, 0, 100)
+    if health <= 0:
+        health = 100
+        global_position = Vector3(0, 1, 0)
+        velocity = Vector3.ZERO
 
 func throw_grenade():
     if grenade_count <= 0:
