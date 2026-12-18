@@ -218,7 +218,7 @@ func _process(delta):
     if right_arm:
         right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * (0.62 if running else 0.42), delta * 10.0)
     var body_bob = 0.045 if running else 0.022
-    visual.position.y = body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
+    visual.position.y = -0.20 if crouched else (body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08))
 
 func _physics_process(delta):
     var match_manager = get_parent()
