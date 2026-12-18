@@ -28,7 +28,7 @@ func _ready():
 	_load_loadout()
 	_load_player_name()
 	_build_menu()
-	_play_menu_music()
+	# Menu music temporarily disabled to isolate the Android startup crash.
 
 func _load_loadout():
 	var config = ConfigFile.new()
