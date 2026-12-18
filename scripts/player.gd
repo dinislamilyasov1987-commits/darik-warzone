@@ -212,6 +212,9 @@ func update_weapon():
     if world_rifle:
         world_rifle.visible = weapon_index != 2
         world_rifle.scale = Vector3(1.35, 1.15, 1.2) if weapon_index == 1 else Vector3.ONE
+    var world_machete = get_node_or_null("PlayerVisual/VisibleMachete")
+    if world_machete:
+        world_machete.visible = weapon_index == 2
 
 func set_mobile_direction(direction):
     mobile_direction = direction
