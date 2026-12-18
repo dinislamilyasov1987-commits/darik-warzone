@@ -250,6 +250,8 @@ func _process(delta):
     var right_leg = visual.get_node_or_null("RightLegPivot")
     var left_knee = visual.get_node_or_null("LeftKneePivot")
     var right_knee = visual.get_node_or_null("RightKneePivot")
+    var left_foot = visual.get_node_or_null("LeftLegPivot/LeftKneePivot/LeftFootPivot")
+    var right_foot = visual.get_node_or_null("RightLegPivot/RightKneePivot/RightFootPivot")
     var left_arm = visual.get_node_or_null("LeftArm")
     var right_arm = visual.get_node_or_null("RightArm")
     var left_elbow = visual.get_node_or_null("LeftArm/ElbowPivot")
@@ -264,6 +266,15 @@ func _process(delta):
         left_knee.rotation.x = lerpf(left_knee.rotation.x, left_knee_bend, delta * 11.0)
     if right_knee:
         right_knee.rotation.x = lerpf(right_knee.rotation.x, right_knee_bend, delta * 11.0)
+    var left_foot_roll: float = (-sin(gait_phase + 0.35) * 0.22 if moving else 0.0)
+    var right_foot_roll: float = (sin(gait_phase + 0.35) * 0.22 if moving else 0.0)
+    if crouched:
+        left_foot_roll = 0.08
+        right_foot_roll = 0.08
+    if left_foot:
+        left_foot.rotation.x = lerpf(left_foot.rotation.x, left_foot_roll, delta * 10.0)
+    if right_foot:
+        right_foot.rotation.x = lerpf(right_foot.rotation.x, right_foot_roll, delta * 10.0)
     if left_arm:
         left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * (0.62 if running else 0.42), delta * 10.0)
     var aim_arm_blend: float = aim_blend
