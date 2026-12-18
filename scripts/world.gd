@@ -271,6 +271,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
 	create_arm(soldier, "RightArm", 1.0, uniform, dark)
 	create_rifle(soldier)
+	create_machete(soldier)
 
 	add_box_part(soldier, "LeftLeg", Vector3(-0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
 	add_box_part(soldier, "RightLeg", Vector3(0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
@@ -308,3 +309,13 @@ func create_rifle(soldier: Node3D):
 	barrel_material.albedo_color = dark_metal
 	barrel.material_override = barrel_material
 	rifle.add_child(barrel)
+
+func create_machete(soldier: Node3D):
+    var machete = Node3D.new()
+    machete.name = "VisibleMachete"
+    machete.position = Vector3(0.42, 0.10, -0.48)
+    machete.rotation.x = -0.25
+    machete.visible = false
+    soldier.add_child(machete)
+    add_box_part(machete, "MacheteHandle", Vector3(0, -0.08, 0), Vector3(0.09, 0.25, 0.09), Color(0.12, 0.08, 0.045))
+    add_box_part(machete, "MacheteBlade", Vector3(0, 0.25, 0), Vector3(0.11, 0.48, 0.035), Color(0.68, 0.72, 0.76))
