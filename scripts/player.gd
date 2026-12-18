@@ -42,6 +42,7 @@ var weapon_recoil = 0.0
 var ammo_by_weapon = [30, 8, 0]
 var max_ammo_by_weapon = [30, 8, 0]
 var reloading = false
+var firing_pose_timer: float = 0.0
 var fire_held = false
 var fire_cooldown = 0.0
 var reload_magazine: MeshInstance3D
@@ -168,6 +169,7 @@ func create_first_person_melee():
 
 func _process(delta):
     fire_cooldown = maxf(fire_cooldown - delta, 0.0)
+    firing_pose_timer = maxf(firing_pose_timer - delta, 0.0)
     headshot_streak_timer = maxf(headshot_streak_timer - delta, 0.0)
     if headshot_streak_timer <= 0.0:
         headshot_streak = 0
@@ -247,8 +249,22 @@ func _process(delta):
         right_knee.rotation.x = lerpf(right_knee.rotation.x, right_knee_bend, delta * 11.0)
     if left_arm:
         left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * (0.62 if running else 0.42), delta * 10.0)
+    var aim_arm_blend: float = aim_blend
+    var reload_pose: float = 1.0 if reloading else 0.0
+    var fire_pose: float = clampf(firing_pose_timer / 0.12, 0.0, 1.0)
+    if left_arm:
+        var left_target_x: float = -swing * (0.62 if running else 0.42)
+        left_target_x = lerpf(left_target_x, -0.34, aim_arm_blend)
+        left_target_x = lerpf(left_target_x, -0.82, reload_pose)
+        left_arm.rotation.x = lerpf(left_arm.rotation.x, left_target_x, delta * 12.0)
+        left_arm.rotation.z = lerpf(left_arm.rotation.z, lerpf(-0.08, -0.22, reload_pose), delta * 10.0)
     if right_arm:
-        right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * (0.62 if running else 0.42), delta * 10.0)
+        var right_target_x: float = swing * (0.62 if running else 0.42)
+        right_target_x = lerpf(right_target_x, -0.28, aim_arm_blend)
+        right_target_x -= fire_pose * 0.16
+        right_target_x = lerpf(right_target_x, -0.58, reload_pose)
+        right_arm.rotation.x = lerpf(right_arm.rotation.x, right_target_x, delta * 12.0)
+        right_arm.rotation.z = lerpf(right_arm.rotation.z, lerpf(0.08, 0.16, reload_pose), delta * 10.0)
     var body_bob = 0.045 if running else 0.022
     visual.position.y = -0.20 if crouched else (body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08))
 
@@ -297,7 +313,7 @@ func _physics_process(delta):
         var move_speed := SPEED * (0.52 if crouched else 1.0)
         velocity.x = direction.x * move_speed
         velocity.z = direction.z * move_speed
-        rotation.y = camera_yaw
+        rotation.y = lerp_angle(rotation.y, camera_yaw, clampf(delta * 14.0, 0.0, 1.0))
         step_timer += delta
         if step_timer >= 0.42 and is_on_floor():
             play_effect_sound(90.0, 0.06)
@@ -471,6 +487,7 @@ func fire_once():
         return
     ammo_by_weapon[weapon_index] -= 1
     weapon.shoot(camera)
+    firing_pose_timer = 0.12
     fire_cooldown = weapon_rates[weapon_index]
     if first_person:
         weapon_recoil = 0.12 if weapon_index == 1 else 0.075
