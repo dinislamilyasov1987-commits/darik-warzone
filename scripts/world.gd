@@ -1320,6 +1320,15 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_box_part(soldier, "BeltBuckle", Vector3(0, -0.20, -0.295), Vector3(0.16, 0.09, 0.035), Color(0.30, 0.31, 0.25))
 
 	add_sphere_part(soldier, "Head", Vector3(0, 0.85, 0), 0.23, skin)
+	# Face details: brow, eyes, nose and a fabric lower-face covering.
+	add_ellipsoid_part(soldier, "LeftEar", Vector3(-0.218, 0.86, -0.005), Vector3(0.07, 0.12, 0.09), skin)
+	add_ellipsoid_part(soldier, "RightEar", Vector3(0.218, 0.86, -0.005), Vector3(0.07, 0.12, 0.09), skin)
+	add_ellipsoid_part(soldier, "LeftEyebrow", Vector3(-0.085, 0.925, -0.194), Vector3(0.10, 0.035, 0.025), dark)
+	add_ellipsoid_part(soldier, "RightEyebrow", Vector3(0.085, 0.925, -0.194), Vector3(0.10, 0.035, 0.025), dark)
+	add_ellipsoid_part(soldier, "LeftEye", Vector3(-0.082, 0.885, -0.207), Vector3(0.045, 0.035, 0.022), Color(0.035, 0.045, 0.04))
+	add_ellipsoid_part(soldier, "RightEye", Vector3(0.082, 0.885, -0.207), Vector3(0.045, 0.035, 0.022), Color(0.035, 0.045, 0.04))
+	add_ellipsoid_part(soldier, "NoseBridge", Vector3(0, 0.84, -0.218), Vector3(0.07, 0.12, 0.07), skin)
+	add_ellipsoid_part(soldier, "FaceCover", Vector3(0, 0.755, -0.15), Vector3(0.19, 0.13, 0.13), dark)
 	add_ellipsoid_part(soldier, "HelmetEarLeft", Vector3(-0.24, 0.99, 0.02), Vector3(0.10, 0.16, 0.16), dark)
 	add_ellipsoid_part(soldier, "HelmetEarRight", Vector3(0.24, 0.99, 0.02), Vector3(0.10, 0.16, 0.16), dark)
 	add_ellipsoid_part(soldier, "HelmetCrown", Vector3(0, 1.07, 0.01), Vector3(0.38, 0.20, 0.38), helmet)
@@ -1328,6 +1337,18 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_box_part(soldier, "EyeProtection", Vector3(0, 0.91, -0.205), Vector3(0.34, 0.075, 0.045), Color(0.035, 0.055, 0.05))
 	add_box_part(soldier, "HelmetLeftRail", Vector3(-0.245, 1.02, 0), Vector3(0.045, 0.10, 0.22), Color(0.045, 0.055, 0.04))
 	add_box_part(soldier, "HelmetRightRail", Vector3(0.245, 1.02, 0), Vector3(0.045, 0.10, 0.22), Color(0.045, 0.055, 0.04))
+	add_box_part(soldier, "HelmetChinStrapLeft", Vector3(-0.15, 0.78, -0.08), Vector3(0.035, 0.18, 0.035), dark)
+	add_box_part(soldier, "HelmetChinStrapRight", Vector3(0.15, 0.78, -0.08), Vector3(0.035, 0.18, 0.035), dark)
+	add_box_part(soldier, "HelmetRearBand", Vector3(0, 0.99, 0.19), Vector3(0.30, 0.055, 0.035), dark)
+
+	# Extra field gear: radio pouch, shoulder straps, backpack pockets and fabric panels.
+	add_ellipsoid_part(soldier, "BackpackTopPocket", Vector3(0, 0.48, 0.43), Vector3(0.34, 0.25, 0.12), Color(0.10, 0.14, 0.09))
+	add_ellipsoid_part(soldier, "BackpackLowerPocket", Vector3(0, 0.02, 0.43), Vector3(0.38, 0.25, 0.12), Color(0.11, 0.15, 0.10))
+	add_box_part(soldier, "BackpackLeftStrap", Vector3(-0.25, 0.30, 0.24), Vector3(0.075, 0.54, 0.055), Color(0.20, 0.22, 0.15))
+	add_box_part(soldier, "BackpackRightStrap", Vector3(0.25, 0.30, 0.24), Vector3(0.075, 0.54, 0.055), Color(0.20, 0.22, 0.15))
+	add_box_part(soldier, "ChestUtilityPanel", Vector3(0, 0.27, -0.415), Vector3(0.24, 0.12, 0.035), Color(0.16, 0.20, 0.13))
+	add_box_part(soldier, "LeftShoulderSeam", Vector3(-0.43, 0.31, -0.17), Vector3(0.20, 0.045, 0.045), Color(0.25, 0.28, 0.20))
+	add_box_part(soldier, "RightShoulderSeam", Vector3(0.43, 0.31, -0.17), Vector3(0.20, 0.045, 0.045), Color(0.25, 0.28, 0.20))
 
 	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
 	create_arm(soldier, "RightArm", 1.0, uniform, dark)
