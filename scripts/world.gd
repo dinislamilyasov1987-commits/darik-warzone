@@ -10,6 +10,8 @@ var match_started = false
 var intro_music_player: AudioStreamPlayer
 var animated_grass: Array[Node3D] = []
 var scenery_time = 0.0
+var network_sync_timer := 0.0
+var remote_players: Dictionary = {}
 
 
 func play_intro_christmas_music():
@@ -77,6 +79,12 @@ func _ready():
 	hud.set_match_manager(self)
 	play_intro_christmas_music()
 	start_match_countdown()
+	if multiplayer.has_multiplayer_peer():
+		NetworkManager.player_connected.connect(_on_network_peer_connected)
+		NetworkManager.player_disconnected.connect(_on_network_peer_disconnected)
+		NetworkManager.connection_established.connect(_request_network_players)
+		if not multiplayer.is_server():
+			_request_network_players()
 
 
 func start_match_countdown():
@@ -180,6 +188,7 @@ func play_countdown_beep(number: int):
 
 func _process(delta):
 	_animate_scenery(delta)
+	_process_network_sync(delta)
 	if not match_started or match_over:
 		return
 	match_time_left = maxf(match_time_left - delta, 0.0)
@@ -745,3 +754,93 @@ func create_machete(soldier: Node3D):
 	soldier.add_child(machete)
 	add_box_part(machete, "MacheteHandle", Vector3(0, -0.08, 0), Vector3(0.09, 0.25, 0.09), Color(0.12, 0.08, 0.045))
 	add_box_part(machete, "MacheteBlade", Vector3(0, 0.25, 0), Vector3(0.11, 0.48, 0.035), Color(0.68, 0.72, 0.76))
+
+
+func _on_network_peer_connected(peer_id: int) -> void:
+	if multiplayer.is_server():
+		_spawn_remote_player(peer_id)
+		rpc("sync_spawn_remote_player", peer_id, Vector3(18, 1, 0), "red")
+
+
+func _on_network_peer_disconnected(peer_id: int) -> void:
+	if remote_players.has(peer_id):
+		remote_players[peer_id].queue_free()
+		remote_players.erase(peer_id)
+
+
+func _request_network_players() -> void:
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		rpc_id(1, "request_network_players")
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_network_players() -> void:
+	if not multiplayer.is_server():
+		return
+	var requester := multiplayer.get_remote_sender_id()
+	for peer_id in remote_players.keys():
+		var remote = remote_players[peer_id]
+		if is_instance_valid(remote):
+			rpc_id(requester, "sync_spawn_remote_player", int(peer_id), remote.global_position, str(remote.team))
+	rpc_id(requester, "sync_spawn_remote_player", 1, player.global_position, "blue")
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_spawn_remote_player(peer_id: int, spawn: Vector3, team_name: String) -> void:
+	if peer_id == multiplayer.get_unique_id():
+		return
+	_spawn_remote_player(peer_id, spawn, team_name)
+
+
+func _spawn_remote_player(peer_id: int, spawn: Vector3 = Vector3(18, 1, 0), team_name: String = "red") -> void:
+	if remote_players.has(peer_id) and is_instance_valid(remote_players[peer_id]):
+		return
+	var remote := CharacterBody3D.new()
+	remote.name = "RemotePlayer_%d" % peer_id
+	remote.position = spawn
+	remote.set_meta("network_peer_id", peer_id)
+	remote.set_meta("target_position", spawn)
+	remote.team = team_name
+	remote.add_to_group("blue_team" if team_name == "blue" else "red_team")
+	add_child(remote)
+	add_character_body(remote, Color(0.05, 0.25, 0.9) if team_name == "blue" else Color(0.85, 0.08, 0.08))
+	remote_players[peer_id] = remote
+
+
+func _process_network_sync(delta: float) -> void:
+	if not multiplayer.has_multiplayer_peer() or not is_instance_valid(player):
+		return
+	network_sync_timer += delta
+	if network_sync_timer < 0.05:
+		return
+	network_sync_timer = 0.0
+	if multiplayer.is_server():
+		rpc("sync_remote_transform", 1, player.global_position, player.rotation.y)
+	else:
+		rpc_id(1, "submit_remote_transform", player.global_position, player.rotation.y)
+	for peer_id in remote_players.keys():
+		var remote = remote_players[peer_id]
+		if is_instance_valid(remote):
+			var target: Vector3 = remote.get_meta("target_position", remote.global_position)
+			remote.global_position = remote.global_position.lerp(target, 0.45)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func submit_remote_transform(pos: Vector3, yaw: float) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	rpc("sync_remote_transform", sender, pos, yaw)
+
+
+@rpc("authority", "call_local", "unreliable")
+func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float) -> void:
+	if peer_id == multiplayer.get_unique_id():
+		return
+	if not remote_players.has(peer_id):
+		_spawn_remote_player(peer_id, pos, "red" if peer_id != 1 else "blue")
+	var remote = remote_players.get(peer_id)
+	if is_instance_valid(remote):
+		remote.set_meta("target_position", pos)
+		remote.rotation.y = yaw
+
