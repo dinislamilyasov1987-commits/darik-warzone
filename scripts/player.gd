@@ -19,6 +19,8 @@ var camera_pitch = -0.18
 var first_person = false
 var aiming = false
 var weapon_index = 0
+var selected_sight = 0
+var selected_uniform = 0
 var weapon_names = ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТЕ"]
 var weapon_damage = [25, 55, 45]
 var weapon_rates = [0.3, 0.8, 0.55]
@@ -101,8 +103,8 @@ func create_first_person_weapon():
     first_person_sight.add_child(sight_mount)
     var sight_ring = MeshInstance3D.new()
     var ring_mesh = TorusMesh.new()
-    ring_mesh.inner_radius = 0.043
-    ring_mesh.outer_radius = 0.052
+    ring_mesh.inner_radius = 0.035 if selected_sight == 1 else 0.043
+    ring_mesh.outer_radius = 0.057 if selected_sight == 1 else 0.052
     sight_ring.mesh = ring_mesh
     sight_ring.position = Vector3(0.0, 0.155, -0.105)
     sight_ring.rotation.x = PI / 2.0
@@ -353,7 +355,7 @@ func update_weapon():
     if first_person_melee:
         first_person_melee.visible = first_person and weapon_index == 2
     if first_person_sight:
-        first_person_sight.visible = weapon_index == 0
+        first_person_sight.visible = weapon_index == 0 and selected_sight != 2
     if weapon_body_mesh and weapon_barrel_mesh:
         var shotgun = weapon_index == 1
         weapon_body_mesh.mesh.size = Vector3(0.16, 0.16, 0.55) if shotgun else Vector3(0.12, 0.13, 0.48)
