@@ -296,6 +296,11 @@ func create_player():
 	player.spawn_position = Vector3(-18, 1, 0)
 	player.team = "blue"
 	player.add_to_group("blue_team")
+	var loadout = ConfigFile.new()
+	if loadout.load("user://loadout.cfg") == OK:
+		player.weapon_index = clampi(int(loadout.get_value("loadout", "weapon", 0)), 0, 2)
+		player.selected_sight = clampi(int(loadout.get_value("loadout", "sight", 0)), 0, 2)
+		player.selected_uniform = clampi(int(loadout.get_value("loadout", "uniform", 0)), 0, 2)
 
 	var camera = Camera3D.new()
 	camera.name = "Camera3D"
