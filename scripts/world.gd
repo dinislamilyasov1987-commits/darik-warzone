@@ -255,7 +255,8 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 func create_rifle(soldier: Node3D):
 	var rifle = Node3D.new()
 	rifle.name = "VisibleRifle"
-	rifle.position = Vector3(0, 0.32, 0.48)
+	rifle.position = Vector3(0, 0.38, -0.48)
+	rifle.rotation.y = PI
 	soldier.add_child(rifle)
 
 	var metal = Color(0.08, 0.09, 0.08)
