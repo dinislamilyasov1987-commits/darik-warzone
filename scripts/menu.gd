@@ -5,6 +5,9 @@ var selected_sight := 0
 var selected_uniform := 0
 var selected_helmet := 0
 var selected_pack := 0
+var selected_gloves := 0
+var selected_vest := 0
+var selected_camo := 0
 var status_label: Label
 var player_name_input: LineEdit
 var player_name := "Игрок"
@@ -13,6 +16,9 @@ var sight_buttons: Array[Button] = []
 var uniform_buttons: Array[Button] = []
 var helm_buttons: Array[Button] = []
 var pack_buttons: Array[Button] = []
+var glove_buttons: Array[Button] = []
+var vest_buttons: Array[Button] = []
+var camo_buttons: Array[Button] = []
 
 const PANEL := Color(0.055, 0.075, 0.075, 0.96)
 const MUTED := Color(0.62, 0.68, 0.64)
@@ -32,6 +38,9 @@ func _load_loadout():
 		selected_uniform = clampi(int(config.get_value("loadout", "uniform", 0)), 0, 2)
 		selected_helmet = clampi(int(config.get_value("loadout", "helmet", 0)), 0, 2)
 		selected_pack = clampi(int(config.get_value("loadout", "pack", 0)), 0, 2)
+		selected_gloves = clampi(int(config.get_value("loadout", "gloves", 0)), 0, 2)
+		selected_vest = clampi(int(config.get_value("loadout", "vest", 0)), 0, 2)
+		selected_camo = clampi(int(config.get_value("loadout", "camo", 0)), 0, 2)
 
 
 func _load_player_name() -> void:
@@ -150,16 +159,22 @@ func _build_menu():
 	loadout_title.add_theme_color_override("font_color", Color(0.9, 0.93, 0.86))
 	content.add_child(loadout_title)
 
-	_add_section(content, "01  /  ОСНОВНОЕ ОРУЖИЕ", 82)
-	weapon_buttons = _add_choices(content, ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТА"], 125, selected_weapon, "weapon")
-	_add_section(content, "02  /  ПРИЦЕЛ", 225)
-	sight_buttons = _add_choices(content, ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"], 268, selected_sight, "sight")
-	_add_section(content, "03  /  ФОРМА", 368)
-	uniform_buttons = _add_choices(content, ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"], 411, selected_uniform, "uniform")
-	_add_section(content, "04  /  ШЛЕМ", 470)
-	helm_buttons = _add_choices(content, ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"], 505, selected_helmet, "helmet")
-	_add_section(content, "05  /  РЮКЗАК", 548)
-	pack_buttons = _add_choices(content, ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"], 580, selected_pack, "pack")
+	_add_section(content, "01  /  ОСНОВНОЕ ОРУЖИЕ", 62)
+	weapon_buttons = _add_choices(content, ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТА"], 90, selected_weapon, "weapon")
+	_add_section(content, "02  /  ПРИЦЕЛ", 130)
+	sight_buttons = _add_choices(content, ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"], 158, selected_sight, "sight")
+	_add_section(content, "03  /  ФОРМА", 198)
+	uniform_buttons = _add_choices(content, ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"], 226, selected_uniform, "uniform")
+	_add_section(content, "04  /  ШЛЕМ", 266)
+	helm_buttons = _add_choices(content, ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"], 294, selected_helmet, "helmet")
+	_add_section(content, "05  /  РЮКЗАК", 334)
+	pack_buttons = _add_choices(content, ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"], 362, selected_pack, "pack")
+	_add_section(content, "06  /  ПЕРЧАТКИ", 402)
+	glove_buttons = _add_choices(content, ["ТАКТИЧЕСКИЕ", "УСИЛЕННЫЕ", "БЕЗ ПАЛЬЦЕВ"], 430, selected_gloves, "gloves")
+	_add_section(content, "07  /  БРОНЕЖИЛЕТ", 470)
+	vest_buttons = _add_choices(content, ["ЛЁГКИЙ", "ШТУРМОВОЙ", "ТЯЖЁЛЫЙ"], 498, selected_vest, "vest")
+	_add_section(content, "08  /  КАМУФЛЯЖ", 538)
+	camo_buttons = _add_choices(content, ["ЛЕСНОЙ", "ПУСТЫННЫЙ", "ГОРОДСКОЙ"], 566, selected_camo, "camo")
 
 	var online_button = Button.new()
 	online_button.text = "🌐  СЕТЕВАЯ ИГРА"
@@ -361,6 +376,15 @@ func _select_option(category: String, index: int):
 		"pack":
 			selected_pack = index
 			_update_choice_styles(pack_buttons, selected_pack)
+		"gloves":
+			selected_gloves = index
+			_update_choice_styles(glove_buttons, selected_gloves)
+		"vest":
+			selected_vest = index
+			_update_choice_styles(vest_buttons, selected_vest)
+		"camo":
+			selected_camo = index
+			_update_choice_styles(camo_buttons, selected_camo)
 	_save_loadout()
 	if status_label:
 		status_label.text = "ВЫБРАНО: " + _selection_name(category, index)
@@ -371,7 +395,10 @@ func _selection_name(category: String, index: int) -> String:
 		"sight": ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"],
 		"uniform": ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"],
 		"helmet": ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"],
-		"pack": ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"]
+		"pack": ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"],
+		"gloves": ["ТАКТИЧЕСКИЕ", "УСИЛЕННЫЕ", "БЕЗ ПАЛЬЦЕВ"],
+		"vest": ["ЛЁГКИЙ", "ШТУРМОВОЙ", "ТЯЖЁЛЫЙ"],
+		"camo": ["ЛЕСНОЙ", "ПУСТЫННЫЙ", "ГОРОДСКОЙ"]
 	}
 	return choices[category][index]
 
@@ -382,6 +409,9 @@ func _save_loadout():
 	config.set_value("loadout", "uniform", selected_uniform)
 	config.set_value("loadout", "helmet", selected_helmet)
 	config.set_value("loadout", "pack", selected_pack)
+	config.set_value("loadout", "gloves", selected_gloves)
+	config.set_value("loadout", "vest", selected_vest)
+	config.set_value("loadout", "camo", selected_camo)
 	config.save("user://loadout.cfg")
 
 
