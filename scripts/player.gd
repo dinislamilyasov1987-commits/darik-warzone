@@ -388,6 +388,7 @@ func explode_grenade(grenade):
     await get_tree().create_timer(2.0).timeout
     if not is_instance_valid(grenade):
         return
+    create_grenade_blast(grenade.global_position)
     create_smoke(grenade.global_position)
     play_effect_sound(52.0, 0.55)
     var query = PhysicsShapeQueryParameters3D.new()
@@ -402,6 +403,58 @@ func explode_grenade(grenade):
         if target and target.has_method("take_damage"):
             target.take_damage(100, team)
     grenade.queue_free()
+
+func create_grenade_blast(pos: Vector3):
+    var blast = Node3D.new()
+    blast.name = "GrenadeBlastEffect"
+    blast.global_position = pos
+    get_tree().current_scene.add_child(blast)
+
+    var flash = MeshInstance3D.new()
+    var flash_mesh = SphereMesh.new()
+    flash_mesh.radius = 0.35
+    flash_mesh.height = 0.7
+    flash.mesh = flash_mesh
+    var flash_mat = StandardMaterial3D.new()
+    flash_mat.albedo_color = Color(1.0, 0.55, 0.12, 0.8)
+    flash_mat.emission_enabled = true
+    flash_mat.emission = Color(1.0, 0.35, 0.06)
+    flash_mat.emission_energy_multiplier = 3.0
+    flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    flash.material_override = flash_mat
+    blast.add_child(flash)
+
+    var ring = MeshInstance3D.new()
+    var ring_mesh = TorusMesh.new()
+    ring_mesh.inner_radius = 0.22
+    ring_mesh.outer_radius = 0.34
+    ring.mesh = ring_mesh
+    ring.position.y = 0.08
+    var ring_mat = StandardMaterial3D.new()
+    ring_mat.albedo_color = Color(1.0, 0.48, 0.12, 0.85)
+    ring_mat.emission_enabled = true
+    ring_mat.emission = Color(1.0, 0.25, 0.04)
+    ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    ring.material_override = ring_mat
+    blast.add_child(ring)
+
+    var light = OmniLight3D.new()
+    light.light_color = Color(1.0, 0.48, 0.16)
+    light.light_energy = 4.0
+    light.omni_range = 7.0
+    blast.add_child(light)
+
+    var tween = create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(flash, "scale", Vector3(7.0, 7.0, 7.0), 0.28)
+    tween.tween_property(flash_mat, "albedo_color:a", 0.0, 0.28)
+    tween.tween_property(ring, "scale", Vector3(12.0, 12.0, 12.0), 0.42)
+    tween.tween_property(ring_mat, "albedo_color:a", 0.0, 0.42)
+    tween.tween_property(light, "light_energy", 0.0, 0.32)
+    await get_tree().create_timer(0.55).timeout
+    if is_instance_valid(blast):
+        blast.queue_free()
+
 
 func play_effect_sound(frequency: float, duration: float):
     var rate = 22050
