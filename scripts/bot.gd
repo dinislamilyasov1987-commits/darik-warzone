@@ -10,6 +10,11 @@ var gait_phase = 0.0
 var head_scan_time = 0.0
 var reload_cooldown = 5.0
 var reload_time = 0.0
+var cover_target: Node3D = null
+var cover_position = Vector3.ZERO
+var cover_timer = 0.0
+var cover_check_timer = 0.0
+var needs_cover = false
 
 func _process(delta):
     var visual = get_node_or_null("EnemyVisual")
@@ -83,7 +88,29 @@ func _physics_process(delta):
         return
     var direction = target.global_position - global_position
     direction.y = 0
-    if direction.length() > 2.0:
+    cover_check_timer -= delta
+    cover_timer = maxf(cover_timer - delta, 0.0)
+
+    if needs_cover or (direction.length() < 9.0 and cover_check_timer <= 0.0):
+        if not is_instance_valid(cover_target):
+            choose_cover(target)
+        needs_cover = false
+        cover_check_timer = 2.0
+
+    if is_instance_valid(cover_target) and cover_timer > 0.0:
+        var to_cover = cover_position - global_position
+        to_cover.y = 0
+        if to_cover.length() > 0.75:
+            var cover_dir = to_cover.normalized()
+            velocity.x = cover_dir.x * speed * 0.85
+            velocity.z = cover_dir.z * speed * 0.85
+        else:
+            velocity.x = 0
+            velocity.z = 0
+            cover_timer = 0.0
+            cover_check_timer = 3.0
+        look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z))
+    elif direction.length() > 2.0:
         direction = direction.normalized()
         velocity.x = direction.x * speed
         velocity.z = direction.z * speed
@@ -97,6 +124,31 @@ func _physics_process(delta):
     if not is_on_floor():
         velocity.y -= 9.8 * delta
     move_and_slide()
+
+func choose_cover(target: Node3D):
+    var covers = get_tree().get_nodes_in_group("bot_cover")
+    var best_cover: Node3D = null
+    var best_distance = INF
+    for cover in covers:
+        if not is_instance_valid(cover):
+            continue
+        var distance = global_position.distance_to(cover.global_position)
+        if distance < best_distance and distance < 13.0:
+            best_distance = distance
+            best_cover = cover
+    if best_cover:
+        cover_target = best_cover
+        var away_from_target = global_position - target.global_position
+        away_from_target.y = 0
+        if away_from_target.length() < 0.1:
+            away_from_target = Vector3.RIGHT
+        cover_position = best_cover.global_position + away_from_target.normalized() * 2.0
+        cover_position.y = global_position.y
+        cover_timer = 4.0
+    else:
+        cover_target = null
+        cover_timer = 0.0
+
 
 func find_target():
     var group_name = "red_team" if team == "blue" else "blue_team"
@@ -118,6 +170,7 @@ func take_damage(amount, attacker_team = "blue"):
     if attacker_team == team or respawn_queued:
         return
     health -= amount
+    needs_cover = true
     var visual = get_node_or_null("EnemyVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
     if torso and health > 0:
