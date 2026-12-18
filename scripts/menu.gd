@@ -74,7 +74,7 @@ func _build_menu():
 
 	var header = Label.new()
 	header.text = "DARIK  /  WARZONE"
-	header.position = Vector2(54, 28)
+	header.position = Vector2(54, 12)
 	header.size = Vector2(620, 52)
 	header.add_theme_font_size_override("font_size", 34)
 	header.add_theme_color_override("font_color", ACCENT)
@@ -82,8 +82,8 @@ func _build_menu():
 
 	var sub = Label.new()
 	sub.text = "TACTICAL OPERATIONS     •     СЕЗОН 01"
-	sub.position = Vector2(57, 78)
-	sub.size = Vector2(620, 30)
+	sub.position = Vector2(57, 58)
+	sub.size = Vector2(620, 24)
 	sub.add_theme_font_size_override("font_size", 15)
 	sub.add_theme_color_override("font_color", MUTED)
 	add_child(sub)
@@ -106,14 +106,14 @@ func _build_menu():
 
 	var nickname_label = Label.new()
 	nickname_label.text = "ВАШ НИКНЕЙМ"
-	nickname_label.position = Vector2(68, 118)
+	nickname_label.position = Vector2(68, 88)
 	nickname_label.size = Vector2(315, 24)
 	nickname_label.add_theme_font_size_override("font_size", 15)
 	nickname_label.add_theme_color_override("font_color", ACCENT)
 	add_child(nickname_label)
 
 	player_name_input = LineEdit.new()
-	player_name_input.position = Vector2(65, 143)
+	player_name_input.position = Vector2(65, 113)
 	player_name_input.size = Vector2(325, 38)
 	player_name_input.text = player_name
 	player_name_input.placeholder_text = "Введите игровой ник"
