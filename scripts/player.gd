@@ -16,6 +16,7 @@ var weapon_names = ["АВТОМАТ", "ДРОБОВИК"]
 var weapon_damage = [25, 55]
 var weapon_rates = [0.3, 0.8]
 var grenade_count = 3
+var first_person_weapon
 
 @onready var camera = $Camera3D
 
@@ -24,8 +25,34 @@ func _ready():
     weapon.name = "Weapon"
     weapon.set_script(load("res://scripts/weapon.gd"))
     add_child(weapon)
+    create_first_person_weapon()
     update_camera()
     update_weapon()
+
+func create_first_person_weapon():
+    first_person_weapon = Node3D.new()
+    first_person_weapon.name = "FirstPersonWeapon"
+    first_person_weapon.position = Vector3(0.30, -0.28, -0.62)
+    camera.add_child(first_person_weapon)
+    var body_mesh = MeshInstance3D.new()
+    var body = BoxMesh.new()
+    body.size = Vector3(0.12, 0.13, 0.48)
+    body_mesh.mesh = body
+    var mat = StandardMaterial3D.new()
+    mat.albedo_color = Color(0.07, 0.09, 0.07)
+    body_mesh.material_override = mat
+    first_person_weapon.add_child(body_mesh)
+    var barrel_mesh = MeshInstance3D.new()
+    var barrel = CylinderMesh.new()
+    barrel.top_radius = 0.018
+    barrel.bottom_radius = 0.018
+    barrel.height = 0.34
+    barrel_mesh.mesh = barrel
+    barrel_mesh.rotation.x = PI / 2.0
+    barrel_mesh.position.z = -0.38
+    barrel_mesh.material_override = mat
+    first_person_weapon.add_child(barrel_mesh)
+    first_person_weapon.visible = first_person
 
 func _physics_process(delta):
     if not is_on_floor():
@@ -75,6 +102,8 @@ func toggle_camera():
     var visual = get_node_or_null("PlayerVisual")
     if visual:
         visual.visible = not first_person
+    if first_person_weapon:
+        first_person_weapon.visible = first_person
     update_camera()
 
 func switch_weapon():
