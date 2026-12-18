@@ -33,6 +33,8 @@ var weapon_body_mesh
 var weapon_barrel_mesh
 var step_timer = 0.0
 var gait_phase = 0.0
+var weapon_bob_phase = 0.0
+var weapon_recoil = 0.0
 
 @onready var camera = $Camera3D
 
@@ -100,6 +102,16 @@ func create_first_person_melee():
     first_person_melee.visible = false
 
 func _process(delta):
+    var view_speed = Vector2(velocity.x, velocity.z).length()
+    var view_moving = view_speed > 0.25 and is_on_floor() and is_alive and not sliding
+    if view_moving:
+        weapon_bob_phase += delta * 9.0 * clampf(view_speed / SPEED, 0.5, 1.4)
+    weapon_recoil = move_toward(weapon_recoil, 0.0, delta * 0.8)
+    if first_person_weapon:
+        var bob_x = sin(weapon_bob_phase * 0.5) * 0.018 if view_moving else 0.0
+        var bob_y = absf(sin(weapon_bob_phase)) * 0.022 if view_moving else 0.0
+        first_person_weapon.position = Vector3(0.30 + bob_x, -0.28 + bob_y, -0.62 + weapon_recoil)
+        first_person_weapon.rotation.x = -weapon_recoil * 0.8
     var visual = get_node_or_null("PlayerVisual")
     if not visual:
         return
@@ -287,6 +299,8 @@ func mobile_shoot():
         melee_attack()
     else:
         weapon.shoot(camera)
+        if first_person:
+            weapon_recoil = 0.12 if weapon_index == 1 else 0.075
 
 func melee_attack():
     if first_person_melee:
