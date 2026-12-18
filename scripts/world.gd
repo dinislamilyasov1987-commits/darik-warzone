@@ -207,6 +207,19 @@ func create_environment():
 	var env = WorldEnvironment.new()
 	var environment = Environment.new()
 	environment.background_mode = Environment.BG_SKY
+
+	# Soft overcast blue sky with a warm horizon for a more atmospheric map.
+	var sky = Sky.new()
+	var sky_material = ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.12, 0.22, 0.34)
+	sky_material.sky_horizon_color = Color(0.52, 0.59, 0.62)
+	sky_material.ground_bottom_color = Color(0.12, 0.15, 0.14)
+	sky_material.ground_horizon_color = Color(0.38, 0.43, 0.42)
+	sky_material.sun_angle_max = 18.0
+	sky_material.sun_curve = 0.12
+	sky.sky_material = sky_material
+	environment.sky = sky
+
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.65, 0.7, 0.8)
 	environment.ambient_light_energy = 0.8
@@ -219,11 +232,18 @@ func create_environment():
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.35
 	environment.glow_strength = 0.55
+
+	# Light distance haze adds depth without hiding nearby scenery.
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.48, 0.55, 0.59)
+	environment.fog_density = 0.006
+	environment.fog_sky_affect = 0.35
 	env.environment = environment
 	add_child(env)
 
 	var light = DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-50, -30, 0)
+	light.light_color = Color(1.0, 0.91, 0.78)
 	light.light_energy = 1.2
 	light.shadow_enabled = true
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -243,6 +263,8 @@ func create_ground():
 	visual.mesh = mesh
 	var material = StandardMaterial3D.new()
 	material.albedo_color = Color(0.25, 0.32, 0.25)
+	material.roughness = 0.96
+	material.metallic = 0.0
 	visual.material_override = material
 	ground.add_child(visual)
 
