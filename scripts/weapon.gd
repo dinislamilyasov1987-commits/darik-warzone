@@ -18,6 +18,7 @@ func shoot(camera):
     var owner = get_parent()
     var compact_flash = owner and owner.get("first_person")
     create_muzzle_flash(muzzle, compact_flash)
+    create_shell_casing(camera, compact_flash)
     create_tracer(muzzle, hit_point)
     play_shot_sound()
     var shooter = get_parent()
@@ -108,6 +109,32 @@ func create_muzzle_flash(position: Vector3, compact: bool = false):
     await get_tree().create_timer(0.05 if compact else 0.07).timeout
     if is_instance_valid(flash):
         flash.queue_free()
+
+
+func create_shell_casing(camera: Camera3D, compact: bool = false):
+    var casing := MeshInstance3D.new()
+    casing.name = "EjectedCasing"
+    var casing_mesh := CylinderMesh.new()
+    casing_mesh.top_radius = 0.012 if compact else 0.018
+    casing_mesh.bottom_radius = casing_mesh.top_radius
+    casing_mesh.height = 0.055 if compact else 0.075
+    casing.mesh = casing_mesh
+    var casing_material := StandardMaterial3D.new()
+    casing_material.albedo_color = Color(0.62, 0.43, 0.16)
+    casing_material.metallic = 0.72
+    casing_material.roughness = 0.3
+    casing.material_override = casing_material
+    get_tree().current_scene.add_child(casing)
+    var basis := camera.global_transform.basis
+    casing.global_position = camera.global_position + basis.x * 0.20 + basis.y * -0.12 + basis.z * -0.32
+    casing.global_rotation = camera.global_rotation + Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
+    var tween := create_tween()
+    tween.set_parallel(true)
+    var travel := basis.x * randf_range(0.35, 0.55) + basis.y * randf_range(-0.25, 0.12) + basis.z * randf_range(-0.12, 0.12)
+    tween.tween_property(casing, "global_position", casing.global_position + travel, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.tween_property(casing, "global_rotation", casing.global_rotation + Vector3(5.0, 4.0, 6.0), 0.38)
+    tween.chain().tween_property(casing_material, "albedo_color:a", 0.0, 0.18)
+    tween.chain().tween_callback(casing.queue_free)
 
 
 func show_headshot_marker():
