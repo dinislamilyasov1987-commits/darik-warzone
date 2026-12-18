@@ -59,6 +59,7 @@ func _ready():
 	randomize()
 	create_environment()
 	create_ground()
+	create_scenery()
 	create_cover()
 	create_bases()
 	create_player()
@@ -273,6 +274,55 @@ func create_ground():
 	shape.size = Vector3(50, 1, 50)
 	collision.shape = shape
 	ground.add_child(collision)
+
+
+func create_scenery():
+	# Decorative low-poly rocks and grass add detail around the map edges.
+	var rock_material = StandardMaterial3D.new()
+	rock_material.albedo_color = Color(0.30, 0.32, 0.30)
+	rock_material.roughness = 1.0
+	var grass_material = StandardMaterial3D.new()
+	grass_material.albedo_color = Color(0.19, 0.27, 0.16)
+	grass_material.roughness = 1.0
+
+	var rock_positions = [
+		Vector3(-23, -0.05, -20), Vector3(-19, -0.12, -22),
+		Vector3(-8, -0.08, -22), Vector3(5, -0.10, -22),
+		Vector3(18, -0.05, -21), Vector3(23, -0.10, -14),
+		Vector3(-23, -0.08, 12), Vector3(-21, -0.10, 20),
+		Vector3(-12, -0.08, 22), Vector3(1, -0.10, 22),
+		Vector3(14, -0.06, 21), Vector3(22, -0.10, 17)
+	]
+	for i in range(rock_positions.size()):
+		var rock = MeshInstance3D.new()
+		rock.name = "SceneryRock" + str(i)
+		var rock_mesh = SphereMesh.new()
+		rock_mesh.radius = 1.0
+		rock_mesh.height = 1.4
+		rock.mesh = rock_mesh
+		rock.position = rock_positions[i]
+		rock.scale = Vector3(1.0 + float(i % 3) * 0.25, 0.45 + float(i % 2) * 0.18, 0.75)
+		rock.rotation.y = float(i) * 0.71
+		rock.material_override = rock_material
+		add_child(rock)
+
+	var grass_positions = [
+		Vector3(-22, 0.02, -10), Vector3(-20, 0.02, 14),
+		Vector3(-12, 0.02, -20), Vector3(-4, 0.02, 20),
+		Vector3(8, 0.02, -20), Vector3(12, 0.02, 19),
+		Vector3(20, 0.02, -8), Vector3(22, 0.02, 8)
+	]
+	for i in range(grass_positions.size()):
+		for blade in range(3):
+			var tuft = MeshInstance3D.new()
+			tuft.name = "GrassTuft" + str(i) + "_" + str(blade)
+			var blade_mesh = BoxMesh.new()
+			blade_mesh.size = Vector3(0.07, 0.34, 0.07)
+			tuft.mesh = blade_mesh
+			tuft.position = grass_positions[i] + Vector3(float(blade - 1) * 0.12, 0.17, float(blade % 2) * 0.08)
+			tuft.rotation.z = float(blade - 1) * 0.22
+			tuft.material_override = grass_material
+			add_child(tuft)
 
 
 func create_cover():
