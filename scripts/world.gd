@@ -255,6 +255,7 @@ func create_cover():
 func create_cover_piece(pos: Vector3, size: Vector3, color: Color):
 	var body = StaticBody3D.new()
 	body.position = pos
+	body.add_to_group("bot_cover")
 	add_child(body)
 
 	var mesh = BoxMesh.new()
