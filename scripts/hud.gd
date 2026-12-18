@@ -163,7 +163,7 @@ func show_combat_notice(nickname: String, message: String, head_count: int = 1) 
     for i in range(shown_heads):
         var head_icon := Label.new()
         head_icon.text = "☠"
-        head_icon.add_theme_font_size_override("font_size", 19)
+        head_icon.add_theme_font_size_override("font_size", 24)
         head_icon.add_theme_color_override("font_color", Color(1.0, 0.78, 0.28))
         heads_row.add_child(head_icon)
 
