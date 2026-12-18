@@ -111,6 +111,10 @@ func _process(delta):
     if moving:
         gait_phase += delta * 9.0 * clampf(move_speed / SPEED, 0.5, 1.4)
     var swing = sin(gait_phase) * 0.48 if moving else 0.0
+    var torso = visual.get_node_or_null("Torso")
+    if torso:
+        var side_speed = velocity.dot(global_transform.basis.x)
+        torso.rotation.z = lerpf(torso.rotation.z, clampf(-side_speed / SPEED, -1.0, 1.0) * 0.12, delta * 7.0)
     var left_leg = visual.get_node_or_null("LeftLegPivot")
     var right_leg = visual.get_node_or_null("RightLegPivot")
     var left_arm = visual.get_node_or_null("LeftArm")
@@ -311,6 +315,12 @@ func take_damage(amount, attacker_team = "red"):
     if not is_alive or attacker_team == team:
         return
     health = clampi(health - amount, 0, 100)
+    var visual = get_node_or_null("PlayerVisual")
+    var torso = visual.get_node_or_null("Torso") if visual else null
+    if torso and health > 0:
+        var hit_tween = create_tween()
+        hit_tween.tween_property(torso, "rotation:x", -0.16, 0.06)
+        hit_tween.tween_property(torso, "rotation:x", 0.0, 0.16)
     if health <= 0:
         is_alive = false
         velocity = Vector3.ZERO
