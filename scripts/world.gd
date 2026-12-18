@@ -79,6 +79,9 @@ func _ready():
 	add_child(hud)
 	hud.set_player(player)
 	hud.set_match_manager(self)
+	var mobile_controls = get_node_or_null("MobileControls")
+	if mobile_controls:
+		mobile_controls.quit_match_pressed.connect(hud.show_quit_confirmation)
 	play_intro_christmas_music()
 	start_match_countdown()
 	if multiplayer.has_multiplayer_peer():
@@ -551,7 +554,6 @@ func create_player():
 	controls.aim_pressed.connect(player.toggle_aim)
 	controls.slide_pressed.connect(player.mobile_slide_pressed)
 	controls.crouch_pressed.connect(player.mobile_crouch_pressed)
-	controls.quit_match_pressed.connect(hud.show_quit_confirmation)
 	controls.reload_pressed.connect(player.reload_weapon)
 	controls.look_input.connect(player.apply_look)
 
