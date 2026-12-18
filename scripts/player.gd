@@ -473,7 +473,7 @@ func _apply_aim_assist(delta: float):
     var best_angle := 0.18
     var best_distance := 24.0
     var origin: Vector3 = camera.global_position
-    var forward := -camera.global_transform.basis.z.normalized()
+    var forward: Vector3 = -camera.global_transform.basis.z.normalized()
     for candidate in manager.get_children():
         if candidate == self or not candidate is Node3D:
             continue
