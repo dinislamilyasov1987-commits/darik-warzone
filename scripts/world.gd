@@ -160,7 +160,6 @@ func create_player():
 	controls.aim_pressed.connect(player.toggle_aim)
 	controls.slide_pressed.connect(player.mobile_slide_pressed)
 	controls.look_input.connect(player.apply_look)
-	controls.turn_input.connect(player.apply_turn)
 
 
 func create_bots():
