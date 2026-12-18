@@ -389,7 +389,7 @@ func create_enemy_visual(body: CharacterBody3D, team_color: Color):
 	add_sphere_part(soldier, "Head", Vector3(0, 0.83, 0), 0.22, skin)
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.02, 0), 0.27, helmet)
 	add_box_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.22), Vector3(0.30, 0.08, 0.08), dark)
-	add_box_part(soldier, "Backpack", Vector3(0, 0.25, 0.28), Vector3(0.42, 0.52, 0.20), dark)
+	add_ellipsoid_part(soldier, "Backpack", Vector3(0, 0.25, 0.28), Vector3(0.48, 0.58, 0.26), dark)
 	create_rifle(soldier)
 
 
@@ -453,11 +453,11 @@ func create_arm(soldier: Node3D, arm_name: String, side: float, uniform: Color, 
 	pivot.position = Vector3(side * 0.38, 0.48, -0.04)
 	soldier.add_child(pivot)
 
-	add_box_part(
+	add_ellipsoid_part(
 		pivot,
 		"ArmMesh",
 		Vector3(-side * 0.08, -0.20, -0.12),
-		Vector3(0.23, 0.62, 0.24),
+		Vector3(0.26, 0.66, 0.28),
 		uniform
 	)
 
@@ -484,7 +484,7 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 	add_ellipsoid_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.70, 0.70, 0.23), dark)
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
 	add_box_part(soldier, "Belt", Vector3(0, -0.20, -0.23), Vector3(0.68, 0.12, 0.10), dark)
-	add_box_part(soldier, "Backpack", Vector3(0, 0.22, 0.28), Vector3(0.42, 0.54, 0.20), dark)
+	add_ellipsoid_part(soldier, "Backpack", Vector3(0, 0.22, 0.28), Vector3(0.48, 0.60, 0.26), dark)
 	add_ellipsoid_part(soldier, "LeftShoulderPad", Vector3(-0.43, 0.43, 0), Vector3(0.32, 0.28, 0.37), dark)
 	add_ellipsoid_part(soldier, "RightShoulderPad", Vector3(0.43, 0.43, 0), Vector3(0.32, 0.28, 0.37), dark)
 	# Tactical vest details: front pouches, straps, radio and utility belt.
