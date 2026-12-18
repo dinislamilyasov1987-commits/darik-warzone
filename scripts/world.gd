@@ -69,6 +69,7 @@ func _ready():
 	create_distant_hills()
 	create_cover()
 	create_industrial_details()
+	create_enterable_building()
 	create_bases()
 	create_player()
 	create_bots()
@@ -505,6 +506,83 @@ func create_industrial_details():
 		for stripe_index in range(3):
 			var stripe_x: float = float(side) * (15.2 + float(stripe_index) * 0.42)
 			add_box_part(self, "WarningStripe", Vector3(stripe_x, 0.014, side * 12.0), Vector3(0.20, 0.02, 1.8), Color(0.72, 0.52, 0.16))
+
+
+func create_enterable_building() -> void:
+	# A compact, enterable two-room service building on the left flank.
+	var building := StaticBody3D.new()
+	building.name = "EnterableServiceBuilding"
+	building.position = Vector3(-7.0, 0.0, -18.0)
+	add_child(building)
+
+	var concrete := Color(0.30, 0.33, 0.32)
+	var dark_concrete := Color(0.19, 0.22, 0.22)
+	var trim := Color(0.72, 0.48, 0.18)
+	var floor_mesh := BoxMesh.new()
+	floor_mesh.size = Vector3(8.5, 0.16, 7.0)
+	var floor_visual := MeshInstance3D.new()
+	floor_visual.name = "InteriorFloor"
+	floor_visual.mesh = floor_mesh
+	floor_visual.position = Vector3(0.0, 0.02, 0.0)
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = dark_concrete
+	floor_material.roughness = 0.96
+	floor_visual.material_override = floor_material
+	building.add_child(floor_visual)
+	var floor_collision := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = floor_mesh.size
+	floor_collision.shape = floor_shape
+	floor_collision.position = floor_visual.position
+	building.add_child(floor_collision)
+
+	# Back and side walls; the front is split to leave a wide doorway.
+	_add_building_wall(building, "BackWall", Vector3(0.0, 1.5, -3.38), Vector3(8.5, 3.0, 0.28), concrete)
+	_add_building_wall(building, "LeftWall", Vector3(-4.12, 1.5, 0.0), Vector3(0.28, 3.0, 6.8), concrete)
+	_add_building_wall(building, "RightWall", Vector3(4.12, 1.5, 0.0), Vector3(0.28, 3.0, 6.8), concrete)
+	_add_building_wall(building, "FrontLeftWall", Vector3(-3.0, 1.5, 3.38), Vector3(2.5, 3.0, 0.28), concrete)
+	_add_building_wall(building, "FrontRightWall", Vector3(3.0, 1.5, 3.38), Vector3(2.5, 3.0, 0.28), concrete)
+	_add_building_wall(building, "DoorLintel", Vector3(0.0, 2.72, 3.38), Vector3(3.5, 0.55, 0.28), dark_concrete)
+
+	# A partial roof leaves the entrance and front room visible from above.
+	_add_building_wall(building, "RearRoof", Vector3(0.0, 3.12, -1.72), Vector3(8.35, 0.18, 3.25), dark_concrete)
+	_add_building_wall(building, "InteriorDivider", Vector3(0.0, 1.15, -1.0), Vector3(0.18, 2.3, 2.1), dark_concrete)
+
+	# Industrial trim and a clearly marked entrance.
+	add_box_part(building, "DoorLeftTrim", Vector3(-1.32, 1.35, 3.22), Vector3(0.10, 2.7, 0.10), trim)
+	add_box_part(building, "DoorRightTrim", Vector3(1.32, 1.35, 3.22), Vector3(0.10, 2.7, 0.10), trim)
+	add_box_part(building, "BuildingSign", Vector3(0.0, 2.42, 3.18), Vector3(1.45, 0.34, 0.08), trim)
+	add_box_part(building, "WindowFrameLeft", Vector3(-4.0, 1.95, -0.75), Vector3(0.10, 0.85, 1.55), trim)
+	add_box_part(building, "WindowFrameRight", Vector3(4.0, 1.95, -0.75), Vector3(0.10, 0.85, 1.55), trim)
+
+	var lamp := OmniLight3D.new()
+	lamp.name = "InteriorLamp"
+	lamp.position = Vector3(0.0, 2.55, 0.0)
+	lamp.light_color = Color(1.0, 0.78, 0.48)
+	lamp.light_energy = 0.65
+	lamp.omni_range = 6.0
+	building.add_child(lamp)
+
+
+func _add_building_wall(parent: Node3D, wall_name: String, local_pos: Vector3, wall_size: Vector3, wall_color: Color) -> void:
+	var wall := StaticBody3D.new()
+	wall.name = wall_name
+	wall.position = local_pos
+	parent.add_child(wall)
+	var mesh := BoxMesh.new()
+	mesh.size = wall_size
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = wall_color
+	material.roughness = 0.92
+	visual.material_override = material
+	wall.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = wall_size
+	collision.shape = shape
+	wall.add_child(collision)
 
 
 func create_container(pos: Vector3, container_color: Color, accent_color: Color, code: String) -> void:
