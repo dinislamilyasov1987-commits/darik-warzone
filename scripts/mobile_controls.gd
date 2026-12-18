@@ -8,6 +8,7 @@ signal camera_pressed
 signal weapon_pressed
 signal aim_pressed
 signal slide_pressed
+signal reload_pressed
 signal look_input(delta: Vector2)
 
 var joystick_center = Vector2.ZERO
@@ -153,6 +154,10 @@ func create_buttons():
 
     var slide_button = make_button("ПОДКАТ", 104, 52, 145, 250, Color(0.12, 0.48, 0.52, 0.95))
     slide_button.pressed.connect(func(): slide_pressed.emit())
+
+    var reload_button = make_button("ПЕРЕЗАРЯДКА", 124, 48, 26, 282, Color(0.38, 0.32, 0.12, 0.95))
+    reload_button.add_theme_font_size_override("font_size", 13)
+    reload_button.pressed.connect(func(): reload_pressed.emit())
 
 func _input(event):
     if event is InputEventScreenTouch:
