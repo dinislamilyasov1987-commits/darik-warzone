@@ -100,10 +100,10 @@ func create_player():
 	var camera = Camera3D.new()
 	camera.name = "Camera3D"
 	camera.position = Vector3(0, 3, 6)
-	camera.look_at(Vector3(0, 1, 0))
 	player.add_child(camera)
 
 	add_child(player)
+	camera.look_at(Vector3(0, 1, 0))
 	camera.current = true
 
 	add_character_body(player, Color(0.05, 0.25, 0.9))
