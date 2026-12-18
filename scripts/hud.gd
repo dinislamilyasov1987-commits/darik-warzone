@@ -642,6 +642,42 @@ func update_armor_display() -> void:
     if is_instance_valid(vest_label):
         vest_label.text = "БРОНЯ  %d / 70" % int(ceil(vest_value))
 
+
+func show_armor_hit(hit_zone: String, armor_left: float) -> void:
+    var old = get_node_or_null("ArmorHitNotice")
+    if old:
+        old.queue_free()
+    var notice := Label.new()
+    notice.name = "ArmorHitNotice"
+    notice.text = ("ШЛЕМ ПРИНЯЛ УДАР" if hit_zone == "head" else "БРОНЯ ПРИНЯЛА УДАР") + "   " + str(int(ceil(armor_left)))
+    notice.anchor_left = 0.5
+    notice.anchor_right = 0.5
+    notice.anchor_top = 0.5
+    notice.anchor_bottom = 0.5
+    notice.offset_left = -190
+    notice.offset_right = 190
+    notice.offset_top = 74
+    notice.offset_bottom = 108
+    notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    notice.add_theme_font_size_override("font_size", 19)
+    notice.add_theme_color_override("font_color", Color(0.55, 0.82, 1.0) if hit_zone == "head" else Color(1.0, 0.76, 0.34))
+    notice.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+    notice.add_theme_constant_override("shadow_offset_x", 2)
+    notice.add_theme_constant_override("shadow_offset_y", 2)
+    notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(notice)
+    notice.modulate.a = 0.0
+    notice.scale = Vector2(0.88, 0.88)
+    notice.pivot_offset = Vector2(190, 17)
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(notice, "modulate:a", 1.0, 0.08)
+    tween.tween_property(notice, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.set_parallel(false)
+    tween.tween_interval(0.38)
+    tween.tween_property(notice, "modulate:a", 0.0, 0.22)
+    tween.tween_callback(notice.queue_free)
+
 func set_health(value):
     health = clampi(value, 0, 100)
     if is_instance_valid(health_bar_fill):
