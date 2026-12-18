@@ -125,6 +125,33 @@ func play_character_event_sound(frequency: float, duration: float, bright: bool 
 	sound.finished.connect(sound.queue_free)
 
 
+func play_fall_death_sound():
+	var rate = 22050
+	var duration = 0.48
+	var count = int(rate * duration)
+	var bytes = PackedByteArray()
+	bytes.resize(count * 2)
+	for i in range(count):
+		var t = float(i) / rate
+		var progress = float(i) / count
+		var frequency = lerpf(125.0, 42.0, progress)
+		var fade = (1.0 - progress) * minf(1.0, t / 0.012)
+		var wave = sin(TAU * frequency * t) * 0.62
+		wave += sin(TAU * frequency * 1.7 * t) * 0.18
+		bytes.encode_s16(i * 2, int(clamp(wave * fade * 0.48, -1.0, 1.0) * 32767.0))
+	var stream = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	var sound = AudioStreamPlayer.new()
+	sound.stream = stream
+	sound.volume_db = -3.0
+	add_child(sound)
+	sound.play()
+	sound.finished.connect(sound.queue_free)
+
+
 func play_countdown_beep(number: int):
 	var frequency = 660.0 if number == 0 else 440.0 + float(3 - number) * 90.0
 	var rate = 22050
