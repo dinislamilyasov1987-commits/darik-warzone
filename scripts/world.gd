@@ -954,6 +954,9 @@ func create_player():
 		player.selected_uniform = clampi(int(loadout.get_value("loadout", "uniform", 0)), 0, 2)
 		player.selected_helmet = clampi(int(loadout.get_value("loadout", "helmet", 0)), 0, 2)
 		player.selected_pack = clampi(int(loadout.get_value("loadout", "pack", 0)), 0, 2)
+		player.selected_gloves = clampi(int(loadout.get_value("loadout", "gloves", 0)), 0, 2)
+		player.selected_vest = clampi(int(loadout.get_value("loadout", "vest", 0)), 0, 2)
+		player.selected_camo = clampi(int(loadout.get_value("loadout", "camo", 0)), 0, 2)
 
 	var camera = Camera3D.new()
 	camera.name = "Camera3D"
@@ -1157,6 +1160,13 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 			uniform = Color(0.12, 0.14, 0.15)
 			dark = Color(0.045, 0.055, 0.06)
 			helmet = Color(0.09, 0.11, 0.12)
+	match int(body.get("selected_camo")):
+		1:
+			uniform = Color(0.48, 0.39, 0.25)
+			dark = Color(0.20, 0.17, 0.12)
+		2:
+			uniform = Color(0.25, 0.28, 0.29)
+			dark = Color(0.10, 0.12, 0.13)
 	var skin = Color(0.72, 0.52, 0.38)
 
 	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.78, 0.90, 0.47), uniform)
@@ -1168,6 +1178,13 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_ellipsoid_part(soldier, "RightDeltoid", Vector3(0.40, 0.39, 0.005), Vector3(0.34, 0.34, 0.36), uniform)
 	add_ellipsoid_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.70, 0.70, 0.23), dark)
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
+	var vest_style := int(body.get("selected_vest"))
+	if vest_style == 0:
+		add_box_part(soldier, "LightVestPanel", Vector3(0, 0.24, -0.385), Vector3(0.38, 0.30, 0.045), Color(0.17, 0.21, 0.15))
+	elif vest_style == 2:
+		add_ellipsoid_part(soldier, "HeavyVestShoulderLeft", Vector3(-0.43, 0.43, -0.08), Vector3(0.35, 0.34, 0.36), dark)
+		add_ellipsoid_part(soldier, "HeavyVestShoulderRight", Vector3(0.43, 0.43, -0.08), Vector3(0.35, 0.34, 0.36), dark)
+		add_box_part(soldier, "HeavyChestPlate", Vector3(0, 0.30, -0.405), Vector3(0.50, 0.40, 0.055), Color(0.055, 0.075, 0.06))
 	# Layered tactical clothing: collar, neck gaiter and reinforced side armor.
 	add_ellipsoid_part(soldier, "Neck", Vector3(0, 0.70, 0), Vector3(0.20, 0.25, 0.22), skin)
 	add_ellipsoid_part(soldier, "NeckGaiter", Vector3(0, 0.70, -0.105), Vector3(0.23, 0.19, 0.18), dark)
@@ -1239,6 +1256,15 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 
 	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
 	create_arm(soldier, "RightArm", 1.0, uniform, dark)
+	var glove_color := Color(0.045, 0.055, 0.04)
+	if int(body.get("selected_gloves")) == 1:
+		glove_color = Color(0.025, 0.035, 0.03)
+	elif int(body.get("selected_gloves")) == 2:
+		glove_color = Color(0.30, 0.25, 0.18)
+	for glove_path in ["LeftArm/ElbowPivot/GlovePalm", "LeftArm/ElbowPivot/GloveThumb", "RightArm/ElbowPivot/GlovePalm", "RightArm/ElbowPivot/GloveThumb"]:
+		var glove_mesh = soldier.get_node_or_null(glove_path)
+		if glove_mesh and glove_mesh.material_override is StandardMaterial3D:
+			glove_mesh.material_override.albedo_color = glove_color
 	# Clear team identifiers on both sleeves, visible on every player and bot.
 	add_box_part(soldier, "LeftTeamPatch", Vector3(-0.48, 0.43, -0.205), Vector3(0.16, 0.13, 0.045), team_color)
 	add_box_part(soldier, "RightTeamPatch", Vector3(0.48, 0.43, -0.205), Vector3(0.16, 0.13, 0.045), team_color)
