@@ -711,9 +711,14 @@ func create_arm(soldier: Node3D, arm_name: String, side: float, uniform: Color, 
 		0.12,
 		dark
 	)
+	# Layered sleeve, elbow protection and tactical glove details.
+	add_ellipsoid_part(pivot, "ElbowPad", Vector3(-side * 0.08, -0.31, -0.245), Vector3(0.25, 0.20, 0.12), dark)
+	add_box_part(pivot, "ForearmGuard", Vector3(-side * 0.08, -0.39, -0.255), Vector3(0.22, 0.16, 0.075), Color(0.11, 0.14, 0.10))
+	add_box_part(pivot, "WristCuff", Vector3(-side * 0.08, -0.46, -0.27), Vector3(0.20, 0.07, 0.09), Color(0.045, 0.06, 0.045))
+	add_ellipsoid_part(pivot, "GlovePalm", Vector3(-side * 0.08, -0.49, -0.34), Vector3(0.18, 0.13, 0.13), Color(0.045, 0.055, 0.04))
 
 
-func create_soldier(body: CharacterBody3D, _team_color: Color):
+func create_soldier(body: CharacterBody3D, team_color: Color):
 	var soldier = Node3D.new()
 	soldier.name = "PlayerVisual"
 	body.add_child(soldier)
@@ -735,7 +740,12 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.86, 0.94, 0.50), uniform)
 	add_ellipsoid_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.70, 0.70, 0.23), dark)
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
+	# Layered tactical clothing: collar, neck gaiter and reinforced side armor.
 	add_ellipsoid_part(soldier, "Neck", Vector3(0, 0.70, 0), Vector3(0.20, 0.25, 0.22), skin)
+	add_ellipsoid_part(soldier, "NeckGaiter", Vector3(0, 0.70, -0.105), Vector3(0.23, 0.19, 0.18), dark)
+	add_box_part(soldier, "UniformCollar", Vector3(0, 0.59, -0.20), Vector3(0.38, 0.10, 0.12), uniform)
+	add_ellipsoid_part(soldier, "LeftSideArmor", Vector3(-0.34, 0.15, -0.12), Vector3(0.15, 0.38, 0.20), dark)
+	add_ellipsoid_part(soldier, "RightSideArmor", Vector3(0.34, 0.15, -0.12), Vector3(0.15, 0.38, 0.20), dark)
 	for pouch_x in [-0.22, 0.0, 0.22]:
 		add_ellipsoid_part(soldier, "RoundedChestPouch", Vector3(pouch_x, 0.02, -0.38), Vector3(0.17, 0.19, 0.10), Color(0.12, 0.17, 0.11))
 	add_box_part(soldier, "Belt", Vector3(0, -0.20, -0.23), Vector3(0.68, 0.12, 0.10), dark)
@@ -764,6 +774,12 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 
 	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
 	create_arm(soldier, "RightArm", 1.0, uniform, dark)
+	# Clear team identifiers on both sleeves, visible on every player and bot.
+	add_box_part(soldier, "LeftTeamPatch", Vector3(-0.48, 0.43, -0.205), Vector3(0.16, 0.13, 0.045), team_color)
+	add_box_part(soldier, "RightTeamPatch", Vector3(0.48, 0.43, -0.205), Vector3(0.16, 0.13, 0.045), team_color)
+	add_box_part(soldier, "ChestIDPatch", Vector3(0, 0.48, -0.405), Vector3(0.23, 0.09, 0.025), Color(0.20, 0.23, 0.18))
+	add_box_part(soldier, "LeftUtilityStrap", Vector3(-0.34, -0.19, -0.25), Vector3(0.10, 0.23, 0.08), dark)
+	add_box_part(soldier, "RightUtilityStrap", Vector3(0.34, -0.19, -0.25), Vector3(0.10, 0.23, 0.08), dark)
 	create_rifle(soldier)
 	create_machete(soldier)
 
