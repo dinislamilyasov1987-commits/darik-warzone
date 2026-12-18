@@ -24,6 +24,7 @@ var countdown_label: Label
 var end_screen_shown := false
 var end_overlay: ColorRect
 var hud_animation_time := 0.0
+var health_warning_phase := 0.0
 var crosshair_gap := 0.0
 
 func _ready():
@@ -567,6 +568,15 @@ func _process(delta):
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
         update_armor_display()
+        if health <= 25 and health > 0:
+            health_warning_phase += delta * 5.5
+            var warning_strength := 0.5 + absf(sin(health_warning_phase)) * 0.5
+            health_percent.add_theme_color_override("font_color", Color(1.0, 0.22, 0.16).lerp(Color(1.0, 0.78, 0.68), warning_strength * 0.45))
+            health_bar_fill.modulate = Color(1.0, 0.55, 0.48, 0.72 + warning_strength * 0.28)
+        else:
+            health_warning_phase = 0.0
+            health_percent.add_theme_color_override("font_color", Color.WHITE)
+            health_bar_fill.modulate = Color.WHITE
         var show_third_person_dot = not player_ref.first_person
         var hide_center_crosshair = player_ref.first_person and player_ref.aiming
         for mark in crosshair_parts:
