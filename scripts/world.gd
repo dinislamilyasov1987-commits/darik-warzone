@@ -1246,8 +1246,13 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		add_ellipsoid_part(knee_pivot, "KneePad", Vector3(0, -0.02, -0.19), Vector3(0.31, 0.23, 0.14), Color(0.16, 0.19, 0.13))
 		add_ellipsoid_part(knee_pivot, "ShinMesh", Vector3(0, -0.22, 0), Vector3(0.29, 0.43, 0.34), uniform)
 		add_ellipsoid_part(knee_pivot, "AnkleGuard", Vector3(0, -0.39, -0.06), Vector3(0.36, 0.16, 0.35), Color(0.09, 0.12, 0.08))
-		add_ellipsoid_part(knee_pivot, "BootMesh", Vector3(0, -0.43, -0.10), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
-		add_box_part(knee_pivot, "BootToe", Vector3(0, -0.45, -0.30), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
+		var foot_pivot = Node3D.new()
+		foot_pivot.name = ("Left" if side < 0.0 else "Right") + "FootPivot"
+		foot_pivot.position = Vector3(0, -0.35, -0.06)
+		knee_pivot.add_child(foot_pivot)
+		add_ellipsoid_part(foot_pivot, "BootMesh", Vector3(0, -0.08, -0.04), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
+		add_box_part(foot_pivot, "BootToe", Vector3(0, -0.10, -0.24), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
+		add_box_part(foot_pivot, "BootSole", Vector3(0, -0.19, -0.04), Vector3(0.34, 0.055, 0.43), Color(0.025, 0.03, 0.025))
 
 
 func create_rifle(soldier: Node3D):
