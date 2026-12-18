@@ -19,12 +19,14 @@ func _ready():
     score_label.position = Vector2(25, 20)
     score_label.add_theme_font_size_override("font_size", 28)
     score_label.add_theme_color_override("font_color", Color.WHITE)
+    score_label.visible = false
     add_child(score_label)
 
     health_label = Label.new()
     health_label.position = Vector2(25, 65)
     health_label.add_theme_font_size_override("font_size", 24)
     health_label.add_theme_color_override("font_color", Color.LIGHT_GREEN)
+    health_label.visible = false
     add_child(health_label)
 
     match_label = Label.new()
