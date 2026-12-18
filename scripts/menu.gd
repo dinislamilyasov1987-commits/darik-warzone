@@ -3,12 +3,16 @@ extends Control
 var selected_weapon := 0
 var selected_sight := 0
 var selected_uniform := 0
+var selected_helmet := 0
+var selected_pack := 0
 var status_label: Label
 var player_name_input: LineEdit
 var player_name := "Игрок"
 var weapon_buttons: Array[Button] = []
 var sight_buttons: Array[Button] = []
 var uniform_buttons: Array[Button] = []
+var helm_buttons: Array[Button] = []
+var pack_buttons: Array[Button] = []
 
 const PANEL := Color(0.055, 0.075, 0.075, 0.96)
 const MUTED := Color(0.62, 0.68, 0.64)
@@ -26,6 +30,8 @@ func _load_loadout():
 		selected_weapon = clampi(int(config.get_value("loadout", "weapon", 0)), 0, 2)
 		selected_sight = clampi(int(config.get_value("loadout", "sight", 0)), 0, 2)
 		selected_uniform = clampi(int(config.get_value("loadout", "uniform", 0)), 0, 2)
+		selected_helmet = clampi(int(config.get_value("loadout", "helmet", 0)), 0, 2)
+		selected_pack = clampi(int(config.get_value("loadout", "pack", 0)), 0, 2)
 
 
 func _load_player_name() -> void:
@@ -134,7 +140,7 @@ func _build_menu():
 	operator_tag.add_theme_color_override("font_color", ACCENT)
 	soldier_panel.add_child(operator_tag)
 
-	var content = _panel(Vector2(455, 135), Vector2(770, 470))
+	var content = _panel(Vector2(455, 135), Vector2(770, 500))
 	add_child(content)
 	var loadout_title = Label.new()
 	loadout_title.text = "КОМПЛЕКТ БОЙЦА"
@@ -150,6 +156,10 @@ func _build_menu():
 	sight_buttons = _add_choices(content, ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"], 268, selected_sight, "sight")
 	_add_section(content, "03  /  ФОРМА", 368)
 	uniform_buttons = _add_choices(content, ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"], 411, selected_uniform, "uniform")
+	_add_section(content, "04  /  ШЛЕМ", 470)
+	helm_buttons = _add_choices(content, ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"], 505, selected_helmet, "helmet")
+	_add_section(content, "05  /  РЮКЗАК", 548)
+	pack_buttons = _add_choices(content, ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"], 580, selected_pack, "pack")
 
 	var online_button = Button.new()
 	online_button.text = "🌐  СЕТЕВАЯ ИГРА"
@@ -345,6 +355,12 @@ func _select_option(category: String, index: int):
 		"uniform":
 			selected_uniform = index
 			_update_choice_styles(uniform_buttons, selected_uniform)
+		"helmet":
+			selected_helmet = index
+			_update_choice_styles(helm_buttons, selected_helmet)
+		"pack":
+			selected_pack = index
+			_update_choice_styles(pack_buttons, selected_pack)
 	_save_loadout()
 	if status_label:
 		status_label.text = "ВЫБРАНО: " + _selection_name(category, index)
@@ -353,7 +369,9 @@ func _selection_name(category: String, index: int) -> String:
 	var choices = {
 		"weapon": ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТА"],
 		"sight": ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"],
-		"uniform": ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"]
+		"uniform": ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"],
+		"helmet": ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"],
+		"pack": ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"]
 	}
 	return choices[category][index]
 
@@ -362,6 +380,8 @@ func _save_loadout():
 	config.set_value("loadout", "weapon", selected_weapon)
 	config.set_value("loadout", "sight", selected_sight)
 	config.set_value("loadout", "uniform", selected_uniform)
+	config.set_value("loadout", "helmet", selected_helmet)
+	config.set_value("loadout", "pack", selected_pack)
 	config.save("user://loadout.cfg")
 
 
