@@ -89,10 +89,11 @@ func create_joystick():
 func create_look_pad():
     look_pad = Panel.new()
     look_pad.name = "RightTurnPad"
-    look_pad.position = Vector2(get_viewport().size.x - 220, get_viewport().size.y * 0.5 - 300)
-    look_pad.size = Vector2(202, 290)
+    var screen_size = get_viewport().get_visible_rect().size
+    look_pad.position = Vector2(maxf(250.0, screen_size.x - 390.0), maxf(70.0, screen_size.y * 0.22))
+    look_pad.size = Vector2(350, 330)
     var style = StyleBoxFlat.new()
-    style.bg_color = Color(0.06, 0.12, 0.18, 0.30)
+    style.bg_color = Color(0.04, 0.18, 0.25, 0.48)
     style.corner_radius_top_left = 60
     style.corner_radius_top_right = 60
     style.corner_radius_bottom_left = 60
@@ -101,20 +102,20 @@ func create_look_pad():
     style.border_width_top = 2
     style.border_width_right = 2
     style.border_width_bottom = 2
-    style.border_color = Color.WHITE
+    style.border_color = Color(0.25, 0.85, 1.0, 1.0)
     look_pad.add_theme_stylebox_override("panel", style)
     var label = Label.new()
-    label.text = "ПОВОРОТ"
+    label.text = "ПОВОРОТ КАМЕРЫ\nВЕДИ ПАЛЬЦЕМ"
     label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     label.add_theme_color_override("font_color", Color(0.8, 0.92, 1.0, 0.9))
-    label.add_theme_font_size_override("font_size", 15)
+    label.add_theme_font_size_override("font_size", 20)
     look_pad.add_child(label)
-    look_pad.z_index = 5
+    look_pad.z_index = 90
     look_pad.visible = true
     add_child(look_pad)
-    _register_layout_item("look", look_pad, Vector2(get_viewport().size.x - 220, get_viewport().size.y * 0.5 - 300))
+    _register_layout_item("look", look_pad, look_pad.position)
 
 func make_button(label_text: String, width: float, height: float, right: float, bottom: float, color: Color):
     var button = Button.new()
