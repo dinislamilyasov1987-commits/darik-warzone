@@ -23,6 +23,7 @@ var ammo_label
 var countdown_label: Label
 var end_screen_shown := false
 var end_overlay: ColorRect
+var hud_animation_time := 0.0
 
 func _ready():
     score_label = Label.new()
@@ -560,7 +561,8 @@ func create_health_bar():
     vest_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
     vest_bg.add_child(vest_bar_fill)
 
-func _process(_delta):
+func _process(delta):
+    hud_animation_time += delta
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
         update_armor_display()
@@ -578,7 +580,19 @@ func _process(_delta):
         elif player_ref.reloading:
             ammo_label.text = weapon_name + "  |  ПЕРЕЗАРЯДКА..."
         else:
-            ammo_label.text = weapon_name + "  |  %d / %d" % [player_ref.ammo_by_weapon[weapon_index], player_ref.max_ammo_by_weapon[weapon_index]]
+            var current_ammo: int = int(player_ref.ammo_by_weapon[weapon_index])
+            var max_ammo: int = int(player_ref.max_ammo_by_weapon[weapon_index])
+            ammo_label.text = weapon_name + "  |  %d / %d" % [current_ammo, max_ammo]
+            if current_ammo <= 6:
+                ammo_label.add_theme_color_override("font_color", Color(1.0, 0.28, 0.22))
+                var pulse := 1.0 + absf(sin(hud_animation_time * 5.0)) * 0.07
+                ammo_label.scale = Vector2.ONE * pulse
+            else:
+                ammo_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+                ammo_label.scale = Vector2.ONE
+        if weapon_index == 2 or player_ref.reloading:
+            ammo_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+            ammo_label.scale = Vector2.ONE
 
 func create_crosshair():
     var pieces = [Vector2(-2, -15), Vector2(-2, 9), Vector2(-15, -2), Vector2(9, -2), Vector2(-2, -2)]
