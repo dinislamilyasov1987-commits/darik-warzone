@@ -20,23 +20,26 @@ var joystick_base
 var joystick_knob
 var look_touch = -1
 var look_pad: Panel
+var layout_items: Dictionary = {}
+var layout_defaults: Dictionary = {}
+var layout_edit_mode = false
+var dragged_item: Control = null
+var dragged_touch = -1
+var layout_panel: Panel
+var layout_button: Button
 
 func _ready():
     create_joystick()
     create_look_pad()
     create_buttons()
+    create_layout_menu()
+    _load_layout()
 
 func create_joystick():
     joystick_base = Panel.new()
     joystick_base.name = "ModernJoystickBase"
-    joystick_base.anchor_left = 0.0
-    joystick_base.anchor_top = 1.0
-    joystick_base.anchor_right = 0.0
-    joystick_base.anchor_bottom = 1.0
-    joystick_base.offset_left = 28
-    joystick_base.offset_top = -188
-    joystick_base.offset_right = 178
-    joystick_base.offset_bottom = -38
+    joystick_base.position = Vector2(28, get_viewport().size.y - 188)
+    joystick_base.size = Vector2(150, 150)
     var base_style = StyleBoxFlat.new()
     base_style.bg_color = Color(0.06, 0.10, 0.15, 0.62)
     base_style.corner_radius_top_left = 75
@@ -68,19 +71,14 @@ func create_joystick():
     knob_style.border_color = Color(0.75, 0.93, 1.0, 0.95)
     joystick_knob.add_theme_stylebox_override("panel", knob_style)
     joystick_base.add_child(joystick_knob)
-    joystick_center = Vector2(103, -113)
+    joystick_center = joystick_base.position + joystick_base.size * 0.5
+    _register_layout_item("joystick", joystick_base, Vector2(28, get_viewport().size.y - 188))
 
 func create_look_pad():
     look_pad = Panel.new()
     look_pad.name = "RightTurnPad"
-    look_pad.anchor_left = 1.0
-    look_pad.anchor_right = 1.0
-    look_pad.anchor_top = 0.5
-    look_pad.anchor_bottom = 0.5
-    look_pad.offset_left = -220
-    look_pad.offset_right = -18
-    look_pad.offset_top = -300
-    look_pad.offset_bottom = -10
+    look_pad.position = Vector2(get_viewport().size.x - 220, get_viewport().size.y * 0.5 - 300)
+    look_pad.size = Vector2(202, 290)
     var style = StyleBoxFlat.new()
     style.bg_color = Color(0.06, 0.12, 0.18, 0.30)
     style.corner_radius_top_left = 60
@@ -102,19 +100,13 @@ func create_look_pad():
     label.add_theme_font_size_override("font_size", 15)
     look_pad.add_child(label)
     add_child(look_pad)
+    _register_layout_item("look", look_pad, Vector2(get_viewport().size.x - 220, get_viewport().size.y * 0.5 - 300))
 
 func make_button(label_text: String, width: float, height: float, right: float, bottom: float, color: Color):
     var button = Button.new()
     button.text = label_text
     button.size = Vector2(width, height)
-    button.anchor_left = 1.0
-    button.anchor_right = 1.0
-    button.anchor_top = 1.0
-    button.anchor_bottom = 1.0
-    button.offset_left = -right - width
-    button.offset_right = -right
-    button.offset_top = -bottom - height
-    button.offset_bottom = -bottom
+    button.position = Vector2(get_viewport().size.x - right - width, get_viewport().size.y - bottom - height)
     var style = StyleBoxFlat.new()
     style.bg_color = color
     style.corner_radius_top_left = 18
@@ -132,36 +124,152 @@ func make_button(label_text: String, width: float, height: float, right: float, 
     button.add_theme_color_override("font_color", Color.WHITE)
     button.add_theme_font_size_override("font_size", 16)
     add_child(button)
+    _register_layout_item(label_text, button, button.position)
     return button
 
 func create_buttons():
     var fire_button = make_button("ОГОНЬ", 104, 72, 26, 34, Color(0.65, 0.12, 0.12, 0.9))
-    fire_button.button_down.connect(func(): fire_pressed.emit())
-    fire_button.button_up.connect(func(): fire_released.emit())
+    fire_button.button_down.connect(func(): if not layout_edit_mode: fire_pressed.emit())
+    fire_button.button_up.connect(func(): if not layout_edit_mode: fire_released.emit())
 
     var jump_button = make_button("ПРЫЖОК", 92, 58, 145, 38, Color(0.12, 0.35, 0.62, 0.9))
-    jump_button.pressed.connect(func(): jump_pressed.emit())
+    jump_button.pressed.connect(func(): if not layout_edit_mode: jump_pressed.emit())
 
     var grenade_button = make_button("ГРАНАТА", 104, 58, 26, 122, Color(0.30, 0.42, 0.12, 0.95))
-    grenade_button.pressed.connect(func(): grenade_pressed.emit())
+    grenade_button.pressed.connect(func(): if not layout_edit_mode: grenade_pressed.emit())
 
     var weapon_button = make_button("ОРУЖИЕ", 104, 52, 145, 112, Color(0.12, 0.32, 0.42, 0.95))
-    weapon_button.pressed.connect(func(): weapon_pressed.emit())
+    weapon_button.pressed.connect(func(): if not layout_edit_mode: weapon_pressed.emit())
 
     var camera_button = make_button("1P / 3P", 112, 48, 26, 210, Color(0.25, 0.25, 0.42, 0.95))
-    camera_button.pressed.connect(func(): camera_pressed.emit())
+    camera_button.pressed.connect(func(): if not layout_edit_mode: camera_pressed.emit())
 
     var aim_button = make_button("ПРИЦЕЛ", 104, 52, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
-    aim_button.pressed.connect(func(): aim_pressed.emit())
+    aim_button.pressed.connect(func(): if not layout_edit_mode: aim_pressed.emit())
 
     var slide_button = make_button("ПОДКАТ", 104, 52, 145, 250, Color(0.12, 0.48, 0.52, 0.95))
-    slide_button.pressed.connect(func(): slide_pressed.emit())
+    slide_button.pressed.connect(func(): if not layout_edit_mode: slide_pressed.emit())
 
     var reload_button = make_button("ПЕРЕЗАРЯДКА", 124, 48, 26, 282, Color(0.38, 0.32, 0.12, 0.95))
     reload_button.add_theme_font_size_override("font_size", 13)
-    reload_button.pressed.connect(func(): reload_pressed.emit())
+    reload_button.pressed.connect(func(): if not layout_edit_mode: reload_pressed.emit())
+
+
+func _register_layout_item(key: String, control: Control, default_position: Vector2):
+    layout_items[key] = control
+    layout_defaults[key] = default_position
+
+func create_layout_menu():
+    layout_button = Button.new()
+    layout_button.text = "⚙ РАСКЛАДКА"
+    layout_button.position = Vector2(18, 18)
+    layout_button.size = Vector2(150, 44)
+    layout_button.add_theme_font_size_override("font_size", 14)
+    add_child(layout_button)
+    layout_button.pressed.connect(_toggle_layout_editor)
+
+    layout_panel = Panel.new()
+    layout_panel.position = Vector2(180, 18)
+    layout_panel.size = Vector2(470, 58)
+    layout_panel.visible = false
+    var panel_style = StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.035, 0.055, 0.065, 0.94)
+    panel_style.border_color = Color(0.35, 0.68, 0.78, 0.9)
+    panel_style.set_border_width_all(2)
+    layout_panel.add_theme_stylebox_override("panel", panel_style)
+    add_child(layout_panel)
+
+    var hint = Label.new()
+    hint.text = "ПЕРЕТАЩИ КНОПКИ ПАЛЬЦЕМ"
+    hint.position = Vector2(12, 16)
+    hint.size = Vector2(230, 28)
+    hint.add_theme_font_size_override("font_size", 14)
+    hint.add_theme_color_override("font_color", Color(0.85, 0.93, 0.96))
+    layout_panel.add_child(hint)
+
+    var save_button = Button.new()
+    save_button.text = "СОХРАНИТЬ"
+    save_button.position = Vector2(245, 8)
+    save_button.size = Vector2(105, 42)
+    layout_panel.add_child(save_button)
+    save_button.pressed.connect(_save_layout)
+
+    var reset_button = Button.new()
+    reset_button.text = "СБРОС"
+    reset_button.position = Vector2(355, 8)
+    reset_button.size = Vector2(75, 42)
+    layout_panel.add_child(reset_button)
+    reset_button.pressed.connect(_reset_layout)
+
+func _toggle_layout_editor():
+    layout_edit_mode = not layout_edit_mode
+    layout_panel.visible = layout_edit_mode
+    layout_button.text = "ГОТОВО" if layout_edit_mode else "⚙ РАСКЛАДКА"
+    if not layout_edit_mode:
+        dragged_item = null
+        dragged_touch = -1
+    for control in layout_items.values():
+        control.modulate = Color(1.0, 0.88, 0.55, 1.0) if layout_edit_mode else Color.WHITE
+
+func _save_layout():
+    var config = ConfigFile.new()
+    var viewport_size = get_viewport().get_visible_rect().size
+    for key in layout_items:
+        var control: Control = layout_items[key]
+        config.set_value("layout", key, Vector2(control.position.x / viewport_size.x, control.position.y / viewport_size.y))
+    config.save("user://controls_layout.cfg")
+    layout_edit_mode = false
+    layout_panel.visible = false
+    layout_button.text = "⚙ РАСКЛАДКА"
+    for control in layout_items.values():
+        control.modulate = Color.WHITE
+
+func _load_layout():
+    var config = ConfigFile.new()
+    if config.load("user://controls_layout.cfg") != OK:
+        return
+    var viewport_size = get_viewport().get_visible_rect().size
+    for key in layout_items:
+        if config.has_section_key("layout", key):
+            var normalized: Vector2 = config.get_value("layout", key)
+            var control: Control = layout_items[key]
+            control.position = Vector2(normalized.x * viewport_size.x, normalized.y * viewport_size.y)
+    _update_joystick_center()
+
+func _reset_layout():
+    for key in layout_items:
+        var control: Control = layout_items[key]
+        control.position = layout_defaults[key]
+    _update_joystick_center()
+    var config = ConfigFile.new()
+    config.save("user://controls_layout.cfg")
+
+func _update_joystick_center():
+    if is_instance_valid(joystick_base):
+        joystick_center = joystick_base.position + joystick_base.size * 0.5
 
 func _input(event):
+    if layout_edit_mode:
+        if event is InputEventScreenTouch:
+            if event.pressed:
+                if dragged_touch == -1:
+                    for key in layout_items:
+                        var control: Control = layout_items[key]
+                        if control.get_global_rect().has_point(event.position):
+                            dragged_item = control
+                            dragged_touch = event.index
+                            break
+            elif event.index == dragged_touch:
+                dragged_item = null
+                dragged_touch = -1
+        elif event is InputEventScreenDrag and event.index == dragged_touch and is_instance_valid(dragged_item):
+            var viewport_size = get_viewport().get_visible_rect().size
+            var next_pos = event.position - dragged_item.size * 0.5
+            next_pos.x = clampf(next_pos.x, 0.0, viewport_size.x - dragged_item.size.x)
+            next_pos.y = clampf(next_pos.y, 0.0, viewport_size.y - dragged_item.size.y)
+            dragged_item.position = next_pos
+            _update_joystick_center()
+        return
     if event is InputEventScreenTouch:
         if event.pressed:
             if joystick_base.get_global_rect().has_point(event.position) and not joystick_active:
@@ -185,7 +293,7 @@ func _input(event):
             look_input.emit(event.relative)
 
 func update_joystick(screen_position):
-    var center_on_screen = Vector2(103, get_viewport().size.y - 113)
+    var center_on_screen = joystick_base.position + joystick_base.size * 0.5
     var direction = (screen_position - center_on_screen).limit_length(joystick_radius)
     joystick_knob.position = Vector2(43, 43) + direction
     move_input.emit(direction / joystick_radius)
