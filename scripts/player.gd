@@ -508,6 +508,8 @@ func explode_grenade(grenade):
     create_grenade_blast(grenade.global_position)
     create_smoke(grenade.global_position)
     play_effect_sound(52.0, 0.55)
+    play_effect_sound(88.0, 0.32)
+    play_effect_sound(145.0, 0.16)
     var query = PhysicsShapeQueryParameters3D.new()
     var sphere = SphereShape3D.new()
     sphere.radius = 4.0
