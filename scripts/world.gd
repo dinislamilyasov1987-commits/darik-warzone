@@ -1170,6 +1170,17 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	var skin = Color(0.72, 0.52, 0.38)
 
 	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.78, 0.90, 0.47), uniform)
+	var camo_style := int(body.get("selected_camo"))
+	var camo_patch := Color(0.25, 0.30, 0.16) if camo_style == 0 else (Color(0.64, 0.53, 0.34) if camo_style == 1 else Color(0.38, 0.41, 0.42))
+	var camo_shadow := Color(0.08, 0.13, 0.08) if camo_style == 0 else (Color(0.30, 0.25, 0.17) if camo_style == 1 else Color(0.13, 0.16, 0.17))
+	for patch_data in [
+		[Vector3(-0.22, 0.43, -0.235), Vector3(0.16, 0.10, 0.025), camo_patch],
+		[Vector3(0.18, 0.25, -0.235), Vector3(0.13, 0.08, 0.025), camo_shadow],
+		[Vector3(-0.10, 0.02, -0.215), Vector3(0.18, 0.07, 0.025), camo_shadow],
+		[Vector3(0.24, -0.12, -0.19), Vector3(0.11, 0.09, 0.025), camo_patch],
+		[Vector3(-0.28, -0.22, -0.17), Vector3(0.10, 0.07, 0.025), camo_patch]
+	]:
+		add_ellipsoid_part(soldier, "CamoPattern", patch_data[0], patch_data[1], patch_data[2])
 	# Anatomical layers under the tactical vest: chest, waist and pelvis.
 	add_ellipsoid_part(soldier, "UpperChestShape", Vector3(0, 0.39, -0.015), Vector3(0.76, 0.48, 0.47), uniform)
 	add_ellipsoid_part(soldier, "AbdomenShape", Vector3(0, -0.015, -0.005), Vector3(0.62, 0.42, 0.43), uniform)
