@@ -555,6 +555,25 @@ func create_enterable_building() -> void:
 	add_box_part(building, "WindowFrameLeft", Vector3(-4.0, 1.95, -0.75), Vector3(0.10, 0.85, 1.55), trim)
 	add_box_part(building, "WindowFrameRight", Vector3(4.0, 1.95, -0.75), Vector3(0.10, 0.85, 1.55), trim)
 
+	# Ground-floor cover, storage shelves and a small control desk.
+	_add_building_prop(building, "SupplyCrateA", Vector3(-2.75, 0.48, 0.55), Vector3(1.0, 0.96, 0.95), Color(0.27, 0.31, 0.23))
+	_add_building_prop(building, "SupplyCrateB", Vector3(-2.55, 0.48, -0.75), Vector3(0.85, 0.96, 0.85), Color(0.32, 0.29, 0.20))
+	_add_building_prop(building, "ControlDesk", Vector3(1.15, 0.58, -2.55), Vector3(1.8, 1.16, 0.72), Color(0.16, 0.20, 0.20))
+	_add_building_prop(building, "StorageCabinet", Vector3(3.35, 0.85, -2.55), Vector3(0.55, 1.7, 0.75), Color(0.24, 0.27, 0.26))
+	add_box_part(building, "DeskScreen", Vector3(1.15, 1.22, -2.78), Vector3(0.72, 0.42, 0.06), Color(0.07, 0.22, 0.25))
+	add_box_part(building, "DeskScreenGlow", Vector3(1.15, 1.22, -2.815), Vector3(0.58, 0.28, 0.012), Color(0.10, 0.48, 0.52))
+
+	# Raised open mezzanine on the front half, with walkable steps.
+	_add_building_prop(building, "UpperFloorPlatform", Vector3(2.05, 1.62, 1.48), Vector3(3.9, 0.22, 3.55), dark_concrete)
+	for step_index in range(8):
+		var step_y: float = 0.20 + float(step_index) * 0.19
+		var step_z: float = 2.92 - float(step_index) * 0.34
+		_add_building_prop(building, "StairStep" + str(step_index + 1), Vector3(2.95, step_y, step_z), Vector3(0.92, 0.22, 0.48), Color(0.28, 0.31, 0.30))
+	add_box_part(building, "UpperRailLeft", Vector3(2.42, 1.95, 1.45), Vector3(0.09, 0.62, 3.25), trim)
+	add_box_part(building, "UpperRailBack", Vector3(2.95, 1.95, -0.24), Vector3(1.85, 0.62, 0.09), trim)
+	_add_building_prop(building, "UpperAmmoCrate", Vector3(3.15, 2.12, 1.25), Vector3(0.78, 0.78, 0.78), Color(0.25, 0.30, 0.22))
+	_add_building_prop(building, "UpperStorageBox", Vector3(1.05, 2.00, 2.35), Vector3(0.9, 0.54, 0.72), Color(0.34, 0.29, 0.19))
+
 	var lamp := OmniLight3D.new()
 	lamp.name = "InteriorLamp"
 	lamp.position = Vector3(0.0, 2.55, 0.0)
@@ -562,6 +581,27 @@ func create_enterable_building() -> void:
 	lamp.light_energy = 0.65
 	lamp.omni_range = 6.0
 	building.add_child(lamp)
+
+
+func _add_building_prop(parent: Node3D, prop_name: String, local_pos: Vector3, prop_size: Vector3, prop_color: Color) -> void:
+	var prop := StaticBody3D.new()
+	prop.name = prop_name
+	prop.position = local_pos
+	parent.add_child(prop)
+	var mesh := BoxMesh.new()
+	mesh.size = prop_size
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = prop_color
+	material.roughness = 0.88
+	visual.material_override = material
+	prop.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = prop_size
+	collision.shape = shape
+	prop.add_child(collision)
 
 
 func _add_building_wall(parent: Node3D, wall_name: String, local_pos: Vector3, wall_size: Vector3, wall_color: Color) -> void:
