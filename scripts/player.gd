@@ -39,6 +39,8 @@ var ammo_by_weapon = [30, 8, 0]
 var max_ammo_by_weapon = [30, 8, 0]
 var reloading = false
 var reload_magazine: MeshInstance3D
+var first_person_sight: Node3D
+var aim_blend = 0.0
 
 @onready var camera = $Camera3D
 
@@ -85,6 +87,42 @@ func create_first_person_weapon():
     reload_magazine.position = Vector3(0.0, -0.15, 0.08)
     reload_magazine.material_override = mat
     first_person_weapon.add_child(reload_magazine)
+
+    first_person_sight = Node3D.new()
+    first_person_sight.name = "CollimatorSight"
+    first_person_weapon.add_child(first_person_sight)
+    var sight_mount = MeshInstance3D.new()
+    var mount_mesh = BoxMesh.new()
+    mount_mesh.size = Vector3(0.09, 0.055, 0.12)
+    sight_mount.mesh = mount_mesh
+    sight_mount.position = Vector3(0.0, 0.095, -0.045)
+    sight_mount.material_override = mat
+    first_person_sight.add_child(sight_mount)
+    var sight_ring = MeshInstance3D.new()
+    var ring_mesh = TorusMesh.new()
+    ring_mesh.inner_radius = 0.043
+    ring_mesh.outer_radius = 0.052
+    sight_ring.mesh = ring_mesh
+    sight_ring.position = Vector3(0.0, 0.155, -0.105)
+    var ring_mat = StandardMaterial3D.new()
+    ring_mat.albedo_color = Color(0.12, 0.15, 0.13)
+    ring_mat.metallic = 0.75
+    ring_mat.roughness = 0.28
+    sight_ring.material_override = ring_mat
+    first_person_sight.add_child(sight_ring)
+    var sight_dot = MeshInstance3D.new()
+    var dot_mesh = SphereMesh.new()
+    dot_mesh.radius = 0.007
+    dot_mesh.height = 0.014
+    sight_dot.mesh = dot_mesh
+    sight_dot.position = Vector3(0.0, 0.155, -0.155)
+    var dot_mat = StandardMaterial3D.new()
+    dot_mat.albedo_color = Color(1.0, 0.12, 0.08)
+    dot_mat.emission_enabled = true
+    dot_mat.emission = Color(1.0, 0.04, 0.02)
+    dot_mat.emission_energy_multiplier = 1.8
+    sight_dot.material_override = dot_mat
+    first_person_sight.add_child(sight_dot)
     first_person_weapon.visible = first_person
 
 func create_first_person_melee():
@@ -119,10 +157,14 @@ func _process(delta):
     if view_moving:
         weapon_bob_phase += delta * 9.0 * clampf(view_speed / SPEED, 0.5, 1.4)
     weapon_recoil = move_toward(weapon_recoil, 0.0, delta * 0.8)
+    aim_blend = move_toward(aim_blend, 1.0 if aiming and first_person else 0.0, delta * 6.0)
     if first_person_weapon:
-        var bob_x = sin(weapon_bob_phase * 0.5) * 0.018 if view_moving else 0.0
-        var bob_y = absf(sin(weapon_bob_phase)) * 0.022 if view_moving else 0.0
-        first_person_weapon.position = Vector3(0.30 + bob_x, -0.28 + bob_y, -0.62 + weapon_recoil)
+        var bob_x = sin(weapon_bob_phase * 0.5) * 0.018 if view_moving and aim_blend < 0.1 else 0.0
+        var bob_y = absf(sin(weapon_bob_phase)) * 0.022 if view_moving and aim_blend < 0.1 else 0.0
+        var weapon_x = lerpf(0.30, 0.0, aim_blend)
+        var weapon_y = lerpf(-0.28, -0.16, aim_blend)
+        var weapon_z = lerpf(-0.62, -0.48, aim_blend)
+        first_person_weapon.position = Vector3(weapon_x + bob_x, weapon_y + bob_y, weapon_z + weapon_recoil)
         first_person_weapon.rotation.x = -weapon_recoil * 0.8
     var visual = get_node_or_null("PlayerVisual")
     if not visual:
@@ -242,7 +284,7 @@ func apply_look(delta: Vector2):
 
 
 func update_camera():
-    camera.fov = 52.0 if aiming else 75.0
+    camera.fov = (42.0 if first_person else 52.0) if aiming else 75.0
     var low = 0.35 if sliding else 0.0
     if first_person:
         camera.position = Vector3(0.0, 1.48 - low, 0.05)
@@ -289,6 +331,8 @@ func update_weapon():
         first_person_weapon.visible = first_person and weapon_index != 2
     if first_person_melee:
         first_person_melee.visible = first_person and weapon_index == 2
+    if first_person_sight:
+        first_person_sight.visible = weapon_index == 0
     if weapon_body_mesh and weapon_barrel_mesh:
         var shotgun = weapon_index == 1
         weapon_body_mesh.mesh.size = Vector3(0.16, 0.16, 0.55) if shotgun else Vector3(0.12, 0.13, 0.48)
