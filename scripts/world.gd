@@ -382,7 +382,39 @@ func create_rifle(soldier: Node3D):
 	add_box_part(rifle, "RifleStock", Vector3(0, 0, -0.43), Vector3(0.14, 0.14, 0.34), dark_metal)
 	add_box_part(rifle, "RifleGrip", Vector3(0, -0.17, 0.16), Vector3(0.12, 0.28, 0.14), dark_metal)
 	add_box_part(rifle, "RifleHandguard", Vector3(0, 0, 0.42), Vector3(0.15, 0.14, 0.28), dark_metal)
-	add_box_part(rifle, "RifleSight", Vector3(0, 0.12, 0.05), Vector3(0.07, 0.08, 0.12), dark_metal)
+	# Small cosmetic collimator mounted on top of the rifle.
+	var optic = Node3D.new()
+	optic.name = "RifleCollimator"
+	optic.position = Vector3(0, 0.16, 0.02)
+	rifle.add_child(optic)
+	add_box_part(optic, "OpticMount", Vector3(0, -0.025, 0), Vector3(0.10, 0.06, 0.14), dark_metal)
+	var optic_ring = MeshInstance3D.new()
+	optic_ring.name = "OpticRing"
+	var optic_ring_mesh = TorusMesh.new()
+	optic_ring_mesh.inner_radius = 0.045
+	optic_ring_mesh.outer_radius = 0.055
+	optic_ring.mesh = optic_ring_mesh
+	optic_ring.position = Vector3(0, 0.055, -0.015)
+	var optic_material = StandardMaterial3D.new()
+	optic_material.albedo_color = Color(0.12, 0.15, 0.13)
+	optic_material.metallic = 0.75
+	optic_material.roughness = 0.28
+	optic_ring.material_override = optic_material
+	optic.add_child(optic_ring)
+	var optic_dot = MeshInstance3D.new()
+	optic_dot.name = "OpticCenterDot"
+	var optic_dot_mesh = SphereMesh.new()
+	optic_dot_mesh.radius = 0.007
+	optic_dot_mesh.height = 0.014
+	optic_dot.mesh = optic_dot_mesh
+	optic_dot.position = Vector3(0, 0.055, -0.065)
+	var optic_dot_material = StandardMaterial3D.new()
+	optic_dot_material.albedo_color = Color(1.0, 0.12, 0.08)
+	optic_dot_material.emission_enabled = true
+	optic_dot_material.emission = Color(1.0, 0.04, 0.02)
+	optic_dot_material.emission_energy_multiplier = 1.8
+	optic_dot.material_override = optic_dot_material
+	optic.add_child(optic_dot)
 	add_box_part(rifle, "RifleMagazine", Vector3(0, -0.17, 0.12), Vector3(0.12, 0.25, 0.16), dark_metal)
 
 	var barrel = MeshInstance3D.new()
