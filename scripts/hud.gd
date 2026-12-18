@@ -138,14 +138,14 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     add_child(end_overlay)
 
     var panel = PanelContainer.new()
-    panel.anchor_left = 0.5
-    panel.anchor_top = 0.5
-    panel.anchor_right = 0.5
-    panel.anchor_bottom = 0.5
-    panel.offset_left = -420
-    panel.offset_top = -300
-    panel.offset_right = 420
-    panel.offset_bottom = 300
+    panel.anchor_left = 0.04
+    panel.anchor_top = 0.04
+    panel.anchor_right = 0.96
+    panel.anchor_bottom = 0.96
+    panel.offset_left = 0
+    panel.offset_top = 0
+    panel.offset_right = 0
+    panel.offset_bottom = 0
     var style = StyleBoxFlat.new()
     style.bg_color = Color(0.055, 0.075, 0.095, 0.98)
     style.border_color = Color(0.35, 0.48, 0.58, 1.0)
@@ -184,10 +184,18 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     score.add_theme_color_override("font_color", Color(0.75, 0.86, 1.0))
     layout.add_child(score)
 
+    var results_scroll = ScrollContainer.new()
+    results_scroll.name = "ResultsScroll"
+    results_scroll.custom_minimum_size = Vector2(0, 150)
+    results_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    results_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    results_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    layout.add_child(results_scroll)
+
     var teams_row = HBoxContainer.new()
     teams_row.add_theme_constant_override("separation", 18)
-    teams_row.custom_minimum_size = Vector2(0, 250)
-    layout.add_child(teams_row)
+    teams_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    results_scroll.add_child(teams_row)
 
     var blue_column = _create_result_team_column("СИНЯЯ КОМАНДА", Color(0.30, 0.65, 1.0))
     var red_column = _create_result_team_column("КРАСНАЯ КОМАНДА", Color(1.0, 0.38, 0.38))
