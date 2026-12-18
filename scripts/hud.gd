@@ -136,7 +136,7 @@ func show_combat_notice(nickname: String, message: String, head_count: int = 1) 
 
     var name_label := Label.new()
     name_label.text = nickname
-    name_label.add_theme_font_size_override("font_size", 14)
+    name_label.add_theme_font_size_override("font_size", 16)
     name_label.add_theme_color_override("font_color", Color(0.90, 0.94, 1.0))
     stack.add_child(name_label)
 
@@ -146,15 +146,15 @@ func show_combat_notice(nickname: String, message: String, head_count: int = 1) 
 
     var result_label := Label.new()
     result_label.text = message
-    result_label.add_theme_font_size_override("font_size", 18)
-    result_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
+    result_label.add_theme_font_size_override("font_size", 22)
+    result_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32))
     result_row.add_child(result_label)
 
     var shown_heads := clampi(head_count, 1, 3)
     for i in range(shown_heads):
         var head_icon := Label.new()
         head_icon.text = "☠"
-        head_icon.add_theme_font_size_override("font_size", 25)
+        head_icon.add_theme_font_size_override("font_size", 28)
         head_icon.add_theme_color_override("font_color", Color(1.0, 0.78, 0.28))
         result_row.add_child(head_icon)
 
