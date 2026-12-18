@@ -40,6 +40,8 @@ var weapon_recoil = 0.0
 var ammo_by_weapon = [30, 8, 0]
 var max_ammo_by_weapon = [30, 8, 0]
 var reloading = false
+var fire_held = false
+var fire_cooldown = 0.0
 var reload_magazine: MeshInstance3D
 var first_person_sight: Node3D
 var collimator_dot: MeshInstance3D
@@ -157,6 +159,9 @@ func create_first_person_melee():
     first_person_melee.visible = false
 
 func _process(delta):
+    fire_cooldown = maxf(fire_cooldown - delta, 0.0)
+    if fire_held and weapon_index == 0 and fire_cooldown <= 0.0:
+        fire_once()
     var view_speed = Vector2(velocity.x, velocity.z).length()
     var view_moving = view_speed > 0.25 and is_on_floor() and is_alive and not sliding
     if view_moving:
@@ -341,6 +346,7 @@ func toggle_camera():
     update_camera()
 
 func switch_weapon():
+    fire_held = false
     if reloading:
         return
     weapon_index = (weapon_index + 1) % weapon_names.size()
@@ -381,14 +387,28 @@ func mobile_shoot():
         return
     if weapon_index == 2:
         melee_attack()
-    else:
-        if ammo_by_weapon[weapon_index] <= 0:
-            reload_weapon()
-            return
-        ammo_by_weapon[weapon_index] -= 1
-        weapon.shoot(camera)
-        if first_person:
-            weapon_recoil = 0.12 if weapon_index == 1 else 0.075
+        return
+    if weapon_index == 0:
+        fire_held = true
+    fire_once()
+
+func mobile_fire_released():
+    fire_held = false
+
+func fire_once():
+    if not is_alive or reloading or fire_cooldown > 0.0:
+        return
+    if weapon_index == 2:
+        return
+    if ammo_by_weapon[weapon_index] <= 0:
+        fire_held = false
+        reload_weapon()
+        return
+    ammo_by_weapon[weapon_index] -= 1
+    weapon.shoot(camera)
+    fire_cooldown = weapon_rates[weapon_index]
+    if first_person:
+        weapon_recoil = 0.12 if weapon_index == 1 else 0.075
 
 func reload_weapon():
     if reloading or weapon_index == 2 or not is_alive:
