@@ -377,6 +377,51 @@ func create_scenery():
 			add_child(tuft)
 
 
+	# Low-poly shrubs add natural cover at the outer edges without cluttering combat lanes.
+	var shrub_mesh = SphereMesh.new()
+	shrub_mesh.radial_segments = 8
+	shrub_mesh.rings = 4
+	var shrub_material = StandardMaterial3D.new()
+	shrub_material.albedo_color = Color(0.13, 0.20, 0.12)
+	shrub_material.roughness = 1.0
+	var shrub_positions = [
+		Vector3(-22.0, 0.25, -16.0), Vector3(-23.0, 0.25, 2.0),
+		Vector3(-20.5, 0.25, 17.0), Vector3(-7.0, 0.25, 23.0),
+		Vector3(8.0, 0.25, 23.0), Vector3(21.5, 0.25, 16.0),
+		Vector3(23.0, 0.25, -3.0), Vector3(20.5, 0.25, -17.0)
+	]
+	for i in range(shrub_positions.size()):
+		for clump in range(3):
+			var shrub = MeshInstance3D.new()
+			shrub.name = "MapShrub" + str(i) + "_" + str(clump)
+			shrub.mesh = shrub_mesh
+			shrub.position = shrub_positions[i] + Vector3(float(clump - 1) * 0.48, float(clump % 2) * 0.08, float(clump % 2) * 0.28)
+			shrub.scale = Vector3(0.62, 0.48, 0.58) * (1.0 + float((i + clump) % 3) * 0.12)
+			shrub.material_override = shrub_material
+			add_child(shrub)
+
+	# Small weathered concrete fragments are decorative and stay outside main routes.
+	var debris_material = StandardMaterial3D.new()
+	debris_material.albedo_color = Color(0.31, 0.33, 0.31)
+	debris_material.roughness = 1.0
+	var debris_positions = [
+		Vector3(-22.5, -0.22, -7.0), Vector3(-21.0, -0.22, 8.5),
+		Vector3(-11.0, -0.22, 22.5), Vector3(11.0, -0.22, -22.5),
+		Vector3(22.0, -0.22, 7.0), Vector3(21.5, -0.22, -10.0)
+	]
+	for i in range(debris_positions.size()):
+		var debris = MeshInstance3D.new()
+		debris.name = "ConcreteDebris" + str(i)
+		var debris_mesh = BoxMesh.new()
+		debris_mesh.size = Vector3(0.45 + float(i % 2) * 0.25, 0.28, 0.38 + float(i % 3) * 0.12)
+		debris.mesh = debris_mesh
+		debris.position = debris_positions[i]
+		debris.rotation.y = float(i) * 0.63
+		debris.rotation.z = float(i % 2) * 0.16
+		debris.material_override = debris_material
+		add_child(debris)
+
+
 func _animate_scenery(delta: float):
 	scenery_time += delta
 	for tuft in animated_grass:
