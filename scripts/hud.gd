@@ -130,9 +130,9 @@ func show_combat_notice(nickname: String, message: String) -> void:
     style.bg_color = Color(0.015, 0.025, 0.04, 0.88)
     style.border_color = Color(1.0, 0.72, 0.20, 0.95)
     style.border_width_left = 4
-    style.set_border_width_top(1)
-    style.set_border_width_bottom(1)
-    style.set_border_width_right(1)
+    style.border_width_top = 1
+    style.border_width_bottom = 1
+    style.border_width_right = 1
     style.set_corner_radius_all(7)
     style.content_margin_left = 12
     style.content_margin_right = 10
