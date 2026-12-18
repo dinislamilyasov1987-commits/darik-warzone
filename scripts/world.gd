@@ -208,12 +208,21 @@ func create_enemy_visual(body: CharacterBody3D, team_color: Color):
 	add_box_part(soldier, "PlateCarrier", Vector3(0, 0.20, -0.22), Vector3(0.64, 0.62, 0.12), armor)
 	add_box_part(soldier, "ChestPlate", Vector3(0, 0.28, -0.30), Vector3(0.42, 0.30, 0.06), dark)
 	for side in [-1.0, 1.0]:
+		var side_name = "Left" if side < 0.0 else "Right"
 		add_box_part(soldier, "ShoulderPad", Vector3(side * 0.43, 0.45, 0), Vector3(0.25, 0.25, 0.34), armor)
-		add_box_part(soldier, "Arm", Vector3(side * 0.43, 0.05, -0.08), Vector3(0.22, 0.55, 0.24), team_color)
-		add_box_part(soldier, "Forearm", Vector3(side * 0.43, -0.20, -0.16), Vector3(0.20, 0.30, 0.22), dark)
-		add_box_part(soldier, "Leg", Vector3(side * 0.21, -0.65, 0), Vector3(0.29, 0.78, 0.32), dark)
-		add_box_part(soldier, "KneePad", Vector3(side * 0.21, -0.78, -0.18), Vector3(0.30, 0.22, 0.12), armor)
-		add_box_part(soldier, "Boot", Vector3(side * 0.21, -1.05, -0.07), Vector3(0.33, 0.18, 0.42), dark)
+		var arm_pivot = Node3D.new()
+		arm_pivot.name = side_name + "ArmPivot"
+		arm_pivot.position = Vector3(side * 0.43, 0.45, -0.04)
+		soldier.add_child(arm_pivot)
+		add_box_part(arm_pivot, "Arm", Vector3(0, -0.25, -0.04), Vector3(0.22, 0.55, 0.24), team_color)
+		add_box_part(arm_pivot, "Forearm", Vector3(0, -0.52, -0.12), Vector3(0.20, 0.30, 0.22), dark)
+		var leg_pivot = Node3D.new()
+		leg_pivot.name = side_name + "LegPivot"
+		leg_pivot.position = Vector3(side * 0.21, -0.25, 0)
+		soldier.add_child(leg_pivot)
+		add_box_part(leg_pivot, "Leg", Vector3(0, -0.40, 0), Vector3(0.29, 0.78, 0.32), dark)
+		add_box_part(leg_pivot, "KneePad", Vector3(0, -0.53, -0.18), Vector3(0.30, 0.22, 0.12), armor)
+		add_box_part(leg_pivot, "Boot", Vector3(0, -0.80, -0.07), Vector3(0.33, 0.18, 0.42), dark)
 	add_sphere_part(soldier, "Head", Vector3(0, 0.83, 0), 0.22, skin)
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.02, 0), 0.27, helmet)
 	add_box_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.22), Vector3(0.30, 0.08, 0.08), dark)
@@ -303,11 +312,13 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 	create_rifle(soldier)
 	create_machete(soldier)
 
-	add_box_part(soldier, "LeftLeg", Vector3(-0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
-	add_box_part(soldier, "RightLeg", Vector3(0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
-
-	add_box_part(soldier, "LeftBoot", Vector3(-0.23, -1.05, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
-	add_box_part(soldier, "RightBoot", Vector3(0.23, -1.05, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
+	for side in [-1.0, 1.0]:
+		var leg_pivot = Node3D.new()
+		leg_pivot.name = ("Left" if side < 0.0 else "Right") + "LegPivot"
+		leg_pivot.position = Vector3(side * 0.23, -0.25, 0)
+		soldier.add_child(leg_pivot)
+		add_box_part(leg_pivot, "LegMesh", Vector3(0, -0.40, 0), Vector3(0.3, 0.85, 0.34), dark)
+		add_box_part(leg_pivot, "BootMesh", Vector3(0, -0.80, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
 
 
 func create_rifle(soldier: Node3D):
