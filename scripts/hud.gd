@@ -11,6 +11,8 @@ var health_bar_bg
 var health_bar_fill
 var health_percent
 var crosshair_parts = []
+var third_person_dot: ColorRect
+var third_person_dot_outline: ColorRect
 var match_label
 var match_manager
 var ammo_label
@@ -118,6 +120,12 @@ func create_health_bar():
 func _process(_delta):
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
+        var show_third_person_dot = not player_ref.first_person
+        for mark in crosshair_parts:
+            mark.visible = not show_third_person_dot
+        if is_instance_valid(third_person_dot):
+            third_person_dot.visible = show_third_person_dot
+            third_person_dot_outline.visible = show_third_person_dot
         var weapon_index = player_ref.weapon_index
         var weapon_name = player_ref.weapon_names[weapon_index]
         if weapon_index == 2:
@@ -139,12 +147,34 @@ func create_crosshair():
         add_child(mark)
         crosshair_parts.append(mark)
 
+    third_person_dot_outline = ColorRect.new()
+    third_person_dot_outline.size = Vector2(10, 10)
+    third_person_dot_outline.color = Color(0.02, 0.025, 0.03, 0.95)
+    third_person_dot_outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(third_person_dot_outline)
+
+    third_person_dot = ColorRect.new()
+    third_person_dot.size = Vector2(4, 4)
+    third_person_dot.color = Color(1.0, 0.92, 0.55, 1.0)
+    third_person_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(third_person_dot)
+    third_person_dot.visible = false
+    third_person_dot_outline.visible = false
+    position_crosshair()
+
+func position_crosshair():
+    var center = get_viewport().get_visible_rect().size * 0.5
+    var pieces = [Vector2(-2, -15), Vector2(-2, 9), Vector2(-15, -2), Vector2(9, -2), Vector2(-2, -2)]
+    for i in range(crosshair_parts.size()):
+        crosshair_parts[i].position = center + pieces[i]
+    if is_instance_valid(third_person_dot_outline):
+        third_person_dot_outline.position = center - Vector2(5, 5)
+    if is_instance_valid(third_person_dot):
+        third_person_dot.position = center - Vector2(2, 2)
+
 func _notification(what):
     if what == NOTIFICATION_WM_SIZE_CHANGED:
-        var center = get_viewport().get_visible_rect().size * 0.5
-        var pieces = [Vector2(-2, -15), Vector2(-2, 9), Vector2(-15, -2), Vector2(9, -2), Vector2(-2, -2)]
-        for i in range(crosshair_parts.size()):
-            crosshair_parts[i].position = center + pieces[i]
+        position_crosshair()
 
 func update_hud():
     score_label.text = "BLUE  %d  :  %d  RED" % [blue_score, red_score]
