@@ -291,3 +291,7 @@ func _play_menu_music():
 	menu_music_player.volume_db = -25.0
 	add_child(menu_music_player)
 	menu_music_player.play()
+
+
+func _open_online_lobby():
+	get_tree().change_scene_to_file("res://scenes/online_lobby.tscn")
