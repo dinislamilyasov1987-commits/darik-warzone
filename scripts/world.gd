@@ -1295,6 +1295,18 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		var glove_mesh = soldier.get_node_or_null(glove_path)
 		if glove_mesh and glove_mesh.material_override is StandardMaterial3D:
 			glove_mesh.material_override.albedo_color = glove_color
+	# Reinforced gloves get raised knuckle guards; fingerless gloves expose the fingertips.
+	if int(body.get("selected_gloves")) == 1:
+		for side in [-1.0, 1.0]:
+			var glove_side := "Left" if side < 0.0 else "Right"
+			add_box_part(soldier, glove_side + "KnuckleGuard", Vector3(side * 0.38, 0.105, -0.405), Vector3(0.19, 0.075, 0.045), Color(0.16, 0.19, 0.15))
+			add_box_part(soldier, glove_side + "GloveRidge", Vector3(side * 0.38, 0.055, -0.405), Vector3(0.14, 0.025, 0.035), Color(0.25, 0.28, 0.21))
+	elif int(body.get("selected_gloves")) == 2:
+		for side in [-1.0, 1.0]:
+			var glove_side := "Left" if side < 0.0 else "Right"
+			for finger_index in range(4):
+				var finger_x := side * 0.38 + (float(finger_index) - 1.5) * 0.045
+				add_ellipsoid_part(soldier, glove_side + "ExposedFingertip" + str(finger_index), Vector3(finger_x, 0.015, -0.405), Vector3(0.045, 0.075, 0.045), Color(0.62, 0.43, 0.32))
 	# Clear team identifiers on both sleeves, visible on every player and bot.
 	add_box_part(soldier, "LeftTeamPatch", Vector3(-0.48, 0.43, -0.205), Vector3(0.16, 0.13, 0.045), team_color)
 	add_box_part(soldier, "RightTeamPatch", Vector3(0.48, 0.43, -0.205), Vector3(0.16, 0.13, 0.045), team_color)
