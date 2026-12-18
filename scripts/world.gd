@@ -367,25 +367,25 @@ func create_enemy_visual(body: CharacterBody3D, team_color: Color):
 	var dark = Color(0.07, 0.08, 0.09)
 	var helmet = Color(0.16, 0.17, 0.18)
 	var skin = Color(0.62, 0.43, 0.32)
-	add_box_part(soldier, "Torso", Vector3(0, 0.18, 0), Vector3(0.78, 0.86, 0.40), team_color)
-	add_box_part(soldier, "PlateCarrier", Vector3(0, 0.20, -0.22), Vector3(0.64, 0.62, 0.12), armor)
-	add_box_part(soldier, "ChestPlate", Vector3(0, 0.28, -0.30), Vector3(0.42, 0.30, 0.06), dark)
+	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.18, 0), Vector3(0.78, 0.90, 0.48), team_color)
+	add_ellipsoid_part(soldier, "PlateCarrier", Vector3(0, 0.20, -0.22), Vector3(0.67, 0.68, 0.22), armor)
+	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.28, -0.34), Vector3(0.46, 0.34, 0.10), dark)
 	for side in [-1.0, 1.0]:
 		var side_name = "Left" if side < 0.0 else "Right"
-		add_box_part(soldier, "ShoulderPad", Vector3(side * 0.43, 0.45, 0), Vector3(0.25, 0.25, 0.34), armor)
+		add_ellipsoid_part(soldier, "ShoulderPad", Vector3(side * 0.43, 0.45, 0), Vector3(0.32, 0.30, 0.38), armor)
 		var arm_pivot = Node3D.new()
 		arm_pivot.name = side_name + "ArmPivot"
 		arm_pivot.position = Vector3(side * 0.43, 0.45, -0.04)
 		soldier.add_child(arm_pivot)
-		add_box_part(arm_pivot, "Arm", Vector3(0, -0.25, -0.04), Vector3(0.22, 0.55, 0.24), team_color)
-		add_box_part(arm_pivot, "Forearm", Vector3(0, -0.52, -0.12), Vector3(0.20, 0.30, 0.22), dark)
+		add_ellipsoid_part(arm_pivot, "Arm", Vector3(0, -0.25, -0.04), Vector3(0.25, 0.58, 0.27), team_color)
+		add_ellipsoid_part(arm_pivot, "Forearm", Vector3(0, -0.52, -0.12), Vector3(0.23, 0.34, 0.25), dark)
 		var leg_pivot = Node3D.new()
 		leg_pivot.name = side_name + "LegPivot"
 		leg_pivot.position = Vector3(side * 0.21, -0.25, 0)
 		soldier.add_child(leg_pivot)
-		add_box_part(leg_pivot, "Leg", Vector3(0, -0.40, 0), Vector3(0.29, 0.78, 0.32), dark)
-		add_box_part(leg_pivot, "KneePad", Vector3(0, -0.53, -0.18), Vector3(0.30, 0.22, 0.12), armor)
-		add_box_part(leg_pivot, "Boot", Vector3(0, -0.80, -0.07), Vector3(0.33, 0.18, 0.42), dark)
+		add_ellipsoid_part(leg_pivot, "Leg", Vector3(0, -0.40, 0), Vector3(0.33, 0.82, 0.36), dark)
+		add_ellipsoid_part(leg_pivot, "KneePad", Vector3(0, -0.53, -0.20), Vector3(0.32, 0.24, 0.16), armor)
+		add_ellipsoid_part(leg_pivot, "Boot", Vector3(0, -0.80, -0.10), Vector3(0.36, 0.22, 0.48), dark)
 	add_sphere_part(soldier, "Head", Vector3(0, 0.83, 0), 0.22, skin)
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.02, 0), 0.27, helmet)
 	add_box_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.22), Vector3(0.30, 0.08, 0.08), dark)
@@ -408,6 +408,25 @@ func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3
 	material.metallic = 0.08
 	part.material_override = material
 
+	parent.add_child(part)
+
+
+func add_ellipsoid_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color):
+	var part = MeshInstance3D.new()
+	part.name = part_name
+	var mesh = SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	mesh.radial_segments = 16
+	mesh.rings = 12
+	part.mesh = mesh
+	part.position = pos
+	part.scale = size
+	var material = StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.78
+	material.metallic = 0.04
+	part.material_override = material
 	parent.add_child(part)
 
 
@@ -461,13 +480,13 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 	var skin = Color(0.72, 0.52, 0.38)
 	var helmet = Color(0.12, 0.19, 0.12)
 
-	add_box_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.85, 0.9, 0.42), uniform)
-	add_box_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.65, 0.65, 0.12), dark)
-	add_box_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.31), Vector3(0.42, 0.32, 0.06), Color(0.10, 0.14, 0.10))
+	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.86, 0.94, 0.50), uniform)
+	add_ellipsoid_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.70, 0.70, 0.23), dark)
+	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
 	add_box_part(soldier, "Belt", Vector3(0, -0.20, -0.23), Vector3(0.68, 0.12, 0.10), dark)
 	add_box_part(soldier, "Backpack", Vector3(0, 0.22, 0.28), Vector3(0.42, 0.54, 0.20), dark)
-	add_box_part(soldier, "LeftShoulderPad", Vector3(-0.43, 0.43, 0), Vector3(0.25, 0.22, 0.32), dark)
-	add_box_part(soldier, "RightShoulderPad", Vector3(0.43, 0.43, 0), Vector3(0.25, 0.22, 0.32), dark)
+	add_ellipsoid_part(soldier, "LeftShoulderPad", Vector3(-0.43, 0.43, 0), Vector3(0.32, 0.28, 0.37), dark)
+	add_ellipsoid_part(soldier, "RightShoulderPad", Vector3(0.43, 0.43, 0), Vector3(0.32, 0.28, 0.37), dark)
 	# Tactical vest details: front pouches, straps, radio and utility belt.
 	for pouch_x in [-0.22, 0.0, 0.22]:
 		add_box_part(soldier, "VestPouch", Vector3(pouch_x, 0.02, -0.315), Vector3(0.17, 0.19, 0.075), Color(0.12, 0.17, 0.11))
@@ -495,10 +514,10 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 		leg_pivot.name = ("Left" if side < 0.0 else "Right") + "LegPivot"
 		leg_pivot.position = Vector3(side * 0.23, -0.25, 0)
 		soldier.add_child(leg_pivot)
-		add_box_part(leg_pivot, "LegMesh", Vector3(0, -0.40, 0), Vector3(0.3, 0.85, 0.34), dark)
+		add_ellipsoid_part(leg_pivot, "LegMesh", Vector3(0, -0.40, 0), Vector3(0.34, 0.90, 0.38), dark)
 		add_box_part(leg_pivot, "ThighPocket", Vector3(0, -0.27, -0.19), Vector3(0.25, 0.27, 0.10), Color(0.13, 0.17, 0.11))
-		add_box_part(leg_pivot, "KneePad", Vector3(0, -0.55, -0.19), Vector3(0.29, 0.20, 0.10), Color(0.16, 0.19, 0.13))
-		add_box_part(leg_pivot, "BootMesh", Vector3(0, -0.80, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
+		add_ellipsoid_part(leg_pivot, "KneePad", Vector3(0, -0.55, -0.21), Vector3(0.31, 0.23, 0.14), Color(0.16, 0.19, 0.13))
+		add_ellipsoid_part(leg_pivot, "BootMesh", Vector3(0, -0.80, -0.10), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
 		add_box_part(leg_pivot, "BootToe", Vector3(0, -0.82, -0.30), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
 
 
