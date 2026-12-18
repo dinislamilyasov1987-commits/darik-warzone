@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+# Keep mobile controls above the 3D world and HUD.
+
 signal move_input(direction: Vector2)
 signal fire_pressed
 signal fire_released
@@ -29,6 +31,9 @@ var layout_panel: Panel
 var layout_button: Button
 
 func _ready():
+    layer = 20
+    visible = true
+    show()
     create_joystick()
     create_look_pad()
     create_buttons()
@@ -57,6 +62,8 @@ func create_joystick():
     base_style.border_width_bottom = 2
     base_style.border_color = Color(0.25, 0.75, 1.0, 0.75)
     joystick_base.add_theme_stylebox_override("panel", base_style)
+    joystick_base.z_index = 10
+    joystick_base.visible = true
     add_child(joystick_base)
 
     joystick_knob = Panel.new()
@@ -104,6 +111,8 @@ func create_look_pad():
     label.add_theme_color_override("font_color", Color(0.8, 0.92, 1.0, 0.9))
     label.add_theme_font_size_override("font_size", 15)
     look_pad.add_child(label)
+    look_pad.z_index = 5
+    look_pad.visible = true
     add_child(look_pad)
     _register_layout_item("look", look_pad, Vector2(get_viewport().size.x - 220, get_viewport().size.y * 0.5 - 300))
 
@@ -128,6 +137,10 @@ func make_button(label_text: String, width: float, height: float, right: float, 
     button.add_theme_stylebox_override("pressed", style)
     button.add_theme_color_override("font_color", Color.WHITE)
     button.add_theme_font_size_override("font_size", 16)
+    button.visible = true
+    button.show()
+    button.z_index = 20
+    button.focus_mode = Control.FOCUS_NONE
     add_child(button)
     _register_layout_item(label_text, button, button.position)
     return button
