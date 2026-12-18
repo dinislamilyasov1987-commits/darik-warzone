@@ -104,6 +104,7 @@ func create_first_person_weapon():
     ring_mesh.outer_radius = 0.052
     sight_ring.mesh = ring_mesh
     sight_ring.position = Vector3(0.0, 0.155, -0.105)
+    sight_ring.rotation.x = PI / 2.0
     var ring_mat = StandardMaterial3D.new()
     ring_mat.albedo_color = Color(0.12, 0.15, 0.13)
     ring_mat.metallic = 0.75
