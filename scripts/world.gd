@@ -210,12 +210,24 @@ func create_environment():
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.65, 0.7, 0.8)
 	environment.ambient_light_energy = 0.8
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.05
+	environment.tonemap_white = 1.15
+	environment.ssao_enabled = true
+	environment.ssao_radius = 1.2
+	environment.ssao_intensity = 1.1
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.35
+	environment.glow_strength = 0.55
 	env.environment = environment
 	add_child(env)
 
 	var light = DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-50, -30, 0)
 	light.light_energy = 1.2
+	light.shadow_enabled = true
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	light.shadow_bias = 0.04
 	add_child(light)
 
 
@@ -392,7 +404,8 @@ func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3
 
 	var material = StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.9
+	material.roughness = 0.72
+	material.metallic = 0.08
 	part.material_override = material
 
 	parent.add_child(part)
@@ -455,9 +468,22 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 	add_box_part(soldier, "Backpack", Vector3(0, 0.22, 0.28), Vector3(0.42, 0.54, 0.20), dark)
 	add_box_part(soldier, "LeftShoulderPad", Vector3(-0.43, 0.43, 0), Vector3(0.25, 0.22, 0.32), dark)
 	add_box_part(soldier, "RightShoulderPad", Vector3(0.43, 0.43, 0), Vector3(0.25, 0.22, 0.32), dark)
+	# Tactical vest details: front pouches, straps, radio and utility belt.
+	for pouch_x in [-0.22, 0.0, 0.22]:
+		add_box_part(soldier, "VestPouch", Vector3(pouch_x, 0.02, -0.315), Vector3(0.17, 0.19, 0.075), Color(0.12, 0.17, 0.11))
+		add_box_part(soldier, "PouchFlap", Vector3(pouch_x, 0.115, -0.36), Vector3(0.16, 0.035, 0.018), Color(0.20, 0.24, 0.16))
+	add_box_part(soldier, "LeftVestStrap", Vector3(-0.25, 0.42, -0.30), Vector3(0.075, 0.48, 0.035), Color(0.17, 0.20, 0.13))
+	add_box_part(soldier, "RightVestStrap", Vector3(0.25, 0.42, -0.30), Vector3(0.075, 0.48, 0.035), Color(0.17, 0.20, 0.13))
+	add_box_part(soldier, "ShoulderRadio", Vector3(-0.34, 0.56, -0.16), Vector3(0.13, 0.22, 0.10), Color(0.035, 0.045, 0.035))
+	add_box_part(soldier, "RadioAntenna", Vector3(-0.36, 0.72, -0.16), Vector3(0.018, 0.18, 0.018), Color(0.025, 0.03, 0.025))
+	add_box_part(soldier, "BeltBuckle", Vector3(0, -0.20, -0.295), Vector3(0.16, 0.09, 0.035), Color(0.30, 0.31, 0.25))
 
 	add_sphere_part(soldier, "Head", Vector3(0, 0.85, 0), 0.23, skin)
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.04, 0), 0.27, helmet)
+	add_box_part(soldier, "HelmetFrontMount", Vector3(0, 1.02, -0.255), Vector3(0.16, 0.07, 0.045), Color(0.045, 0.055, 0.04))
+	add_box_part(soldier, "EyeProtection", Vector3(0, 0.91, -0.205), Vector3(0.34, 0.075, 0.045), Color(0.035, 0.055, 0.05))
+	add_box_part(soldier, "HelmetLeftRail", Vector3(-0.245, 1.02, 0), Vector3(0.045, 0.10, 0.22), Color(0.045, 0.055, 0.04))
+	add_box_part(soldier, "HelmetRightRail", Vector3(0.245, 1.02, 0), Vector3(0.045, 0.10, 0.22), Color(0.045, 0.055, 0.04))
 
 	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
 	create_arm(soldier, "RightArm", 1.0, uniform, dark)
@@ -470,7 +496,10 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 		leg_pivot.position = Vector3(side * 0.23, -0.25, 0)
 		soldier.add_child(leg_pivot)
 		add_box_part(leg_pivot, "LegMesh", Vector3(0, -0.40, 0), Vector3(0.3, 0.85, 0.34), dark)
+		add_box_part(leg_pivot, "ThighPocket", Vector3(0, -0.27, -0.19), Vector3(0.25, 0.27, 0.10), Color(0.13, 0.17, 0.11))
+		add_box_part(leg_pivot, "KneePad", Vector3(0, -0.55, -0.19), Vector3(0.29, 0.20, 0.10), Color(0.16, 0.19, 0.13))
 		add_box_part(leg_pivot, "BootMesh", Vector3(0, -0.80, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
+		add_box_part(leg_pivot, "BootToe", Vector3(0, -0.82, -0.30), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
 
 
 func create_rifle(soldier: Node3D):
@@ -487,6 +516,9 @@ func create_rifle(soldier: Node3D):
 	add_box_part(rifle, "RifleStock", Vector3(0, 0, -0.43), Vector3(0.14, 0.14, 0.34), dark_metal)
 	add_box_part(rifle, "RifleGrip", Vector3(0, -0.17, 0.16), Vector3(0.12, 0.28, 0.14), dark_metal)
 	add_box_part(rifle, "RifleHandguard", Vector3(0, 0, 0.42), Vector3(0.15, 0.14, 0.28), dark_metal)
+	add_box_part(rifle, "TopRail", Vector3(0, 0.105, 0.20), Vector3(0.055, 0.035, 0.66), Color(0.025, 0.03, 0.025))
+	add_box_part(rifle, "FrontGrip", Vector3(0, -0.14, 0.43), Vector3(0.09, 0.22, 0.11), dark_metal)
+	add_box_part(rifle, "Muzzle", Vector3(0, 0, 0.99), Vector3(0.085, 0.085, 0.12), Color(0.025, 0.03, 0.025))
 	# Small cosmetic collimator mounted on top of the rifle.
 	var optic = Node3D.new()
 	optic.name = "RifleCollimator"
