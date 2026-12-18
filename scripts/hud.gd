@@ -206,12 +206,16 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     sorted_stats.sort_custom(func(a, b): return int(a.get("kills", 0)) > int(b.get("kills", 0)))
     for stat in sorted_stats:
         var team_column: VBoxContainer = blue_column if str(stat.get("team", "blue")) == "blue" else red_column
+        var group_name := "BotsList" if str(stat.get("kind", "player")) == "bot" else "PlayersList"
+        var group_list := team_column.get_node_or_null(group_name) as VBoxContainer
+        if group_list == null:
+            continue
         var row := Label.new()
         row.text = "%s     %d" % [str(stat.get("name", "Боец")), int(stat.get("kills", 0))]
         row.add_theme_font_size_override("font_size", 17)
         row.add_theme_color_override("font_color", Color(0.92, 0.94, 0.96))
         row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-        team_column.add_child(row)
+        group_list.add_child(row)
 
     var menu_button = Button.new()
     menu_button.text = "В ГЛАВНОЕ МЕНЮ"
@@ -232,13 +236,32 @@ func _create_result_team_column(column_title: String, title_color: Color) -> VBo
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 7)
     var heading := Label.new()
-    heading.text = column_title + "   /   ИГРОК — УБИЙСТВА"
-    heading.add_theme_font_size_override("font_size", 17)
+    heading.text = column_title
+    heading.add_theme_font_size_override("font_size", 18)
     heading.add_theme_color_override("font_color", title_color)
     heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     column.add_child(heading)
-    var separator := HSeparator.new()
-    column.add_child(separator)
+    column.add_child(HSeparator.new())
+
+    var players_heading := Label.new()
+    players_heading.text = "РЕАЛЬНЫЕ ИГРОКИ"
+    players_heading.add_theme_font_size_override("font_size", 15)
+    players_heading.add_theme_color_override("font_color", Color(0.95, 0.88, 0.62))
+    column.add_child(players_heading)
+    var players_list := VBoxContainer.new()
+    players_list.name = "PlayersList"
+    players_list.add_theme_constant_override("separation", 4)
+    column.add_child(players_list)
+
+    var bots_heading := Label.new()
+    bots_heading.text = "БОТЫ"
+    bots_heading.add_theme_font_size_override("font_size", 15)
+    bots_heading.add_theme_color_override("font_color", Color(0.66, 0.75, 0.82))
+    column.add_child(bots_heading)
+    var bots_list := VBoxContainer.new()
+    bots_list.name = "BotsList"
+    bots_list.add_theme_constant_override("separation", 4)
+    column.add_child(bots_list)
     return column
 
 func _return_to_menu() -> void:
