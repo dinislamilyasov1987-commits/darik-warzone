@@ -3,6 +3,7 @@ extends CharacterBody3D
 var health = 100
 var speed = 3.0
 var team = "red"
+var bot_name := "Боец"
 var attack_timer = 0.0
 var spawn_position = Vector3.ZERO
 var respawn_queued = false
@@ -121,7 +122,7 @@ func _physics_process(delta):
         if fall_manager and fall_manager.has_method("play_fall_death_sound"):
             fall_manager.play_fall_death_sound()
         if fall_manager and fall_manager.has_method("respawn_bot"):
-            fall_manager.respawn_bot(team, spawn_position)
+            fall_manager.respawn_bot(team, spawn_position, bot_name)
         play_death_fall()
         return
     attack_timer = maxf(attack_timer - delta, 0.0)
@@ -165,7 +166,7 @@ func _physics_process(delta):
         velocity.x = 0
         velocity.z = 0
         if attack_timer <= 0.0 and target.has_method("take_damage"):
-            target.take_damage(8, team)
+            target.take_damage(8, team, bot_name)
             attack_timer = attack_interval
     if not is_on_floor():
         velocity.y -= 9.8 * delta
@@ -240,7 +241,7 @@ func find_target():
             nearest = candidate
     return nearest
 
-func take_damage(amount, attacker_team = "blue"):
+func take_damage(amount, attacker_team = "blue", attacker_name = "Игрок"):
     if attacker_team == team or respawn_queued:
         return
     health -= amount
@@ -260,7 +261,7 @@ func take_damage(amount, attacker_team = "blue"):
         respawn_queued = true
         var manager = get_parent()
         if manager and manager.has_method("register_kill"):
-            manager.register_kill(attacker_team)
+            manager.register_kill(attacker_team, attacker_name)
         if manager and manager.has_method("respawn_bot"):
             manager.respawn_bot(team, spawn_position)
         play_death_fall()
