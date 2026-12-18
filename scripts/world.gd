@@ -781,7 +781,7 @@ func request_network_players() -> void:
 	for peer_id in remote_players.keys():
 		var remote = remote_players[peer_id]
 		if is_instance_valid(remote):
-			rpc_id(requester, "sync_spawn_remote_player", int(peer_id), remote.global_position, str(remote.team))
+			rpc_id(requester, "sync_spawn_remote_player", int(peer_id), remote.global_position, str(remote.get_meta("network_team", "red")))
 	rpc_id(requester, "sync_spawn_remote_player", 1, player.global_position, "blue")
 
 
@@ -800,7 +800,7 @@ func _spawn_remote_player(peer_id: int, spawn: Vector3 = Vector3(18, 1, 0), team
 	remote.position = spawn
 	remote.set_meta("network_peer_id", peer_id)
 	remote.set_meta("target_position", spawn)
-	remote.team = team_name
+	remote.set_meta("network_team", team_name)
 	remote.add_to_group("blue_team" if team_name == "blue" else "red_team")
 	add_child(remote)
 	add_character_body(remote, Color(0.05, 0.25, 0.9) if team_name == "blue" else Color(0.85, 0.08, 0.08))
