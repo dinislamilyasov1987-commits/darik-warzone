@@ -37,6 +37,7 @@ var look_sensitivity := 1.0
 var button_scale := 1.0
 var controls_opacity := 0.92
 var left_handed := false
+var haptics_enabled := true
 
 func _ready():
     layer = 100
@@ -177,37 +178,37 @@ func make_button(label_text: String, width: float, height: float, right: float, 
 
 func create_buttons():
     var fire_button = make_button("●  ОГОНЬ", 112, 78, 26, 34, Color(0.65, 0.12, 0.12, 0.9))
-    fire_button.button_down.connect(func(): if not layout_edit_mode: fire_pressed.emit())
+    fire_button.button_down.connect(func(): if not layout_edit_mode: _vibrate_feedback(); fire_pressed.emit())
     fire_button.button_up.connect(func(): if not layout_edit_mode: fire_released.emit())
 
     var jump_button = make_button("↑  ПРЫЖОК", 104, 62, 145, 38, Color(0.12, 0.35, 0.62, 0.9))
-    jump_button.pressed.connect(func(): if not layout_edit_mode: jump_pressed.emit())
+    jump_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); jump_pressed.emit())
 
     var grenade_button = make_button("◉  ГРАНАТА", 112, 60, 26, 122, Color(0.30, 0.42, 0.12, 0.95))
-    grenade_button.pressed.connect(func(): if not layout_edit_mode: grenade_pressed.emit())
+    grenade_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); grenade_pressed.emit())
 
     var weapon_button = make_button("⇄  ОРУЖИЕ", 112, 56, 145, 112, Color(0.12, 0.32, 0.42, 0.95))
-    weapon_button.pressed.connect(func(): if not layout_edit_mode: weapon_pressed.emit())
+    weapon_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); weapon_pressed.emit())
 
     var camera_button = make_button("◉  КАМЕРА", 112, 52, 26, 210, Color(0.25, 0.25, 0.42, 0.95))
-    camera_button.pressed.connect(func(): if not layout_edit_mode: camera_pressed.emit())
+    camera_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); camera_pressed.emit())
 
     var aim_button = make_button("◎  ПРИЦЕЛ", 112, 56, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
-    aim_button.pressed.connect(func(): if not layout_edit_mode: aim_pressed.emit())
+    aim_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); aim_pressed.emit())
 
     var slide_button = make_button("↘  ПОДКАТ", 112, 56, 145, 250, Color(0.12, 0.48, 0.52, 0.95))
-    slide_button.pressed.connect(func(): if not layout_edit_mode: slide_pressed.emit())
+    slide_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); slide_pressed.emit())
 
     var crouch_button = make_button("↓  ПРИСЕСТЬ", 112, 54, 265, 112, Color(0.10, 0.28, 0.34, 0.82))
-    crouch_button.pressed.connect(func(): if not layout_edit_mode: crouch_pressed.emit())
+    crouch_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); crouch_pressed.emit())
 
     var leave_button = make_button("×  ВЫХОД", 112, 48, 26, 350, Color(0.38, 0.12, 0.14, 0.88))
     leave_button.add_theme_font_size_override("font_size", 13)
-    leave_button.pressed.connect(func(): if not layout_edit_mode: quit_match_pressed.emit())
+    leave_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); quit_match_pressed.emit())
 
     var reload_button = make_button("↻  ПЕРЕЗАРЯДКА", 132, 50, 26, 282, Color(0.38, 0.32, 0.12, 0.95))
     reload_button.add_theme_font_size_override("font_size", 13)
-    reload_button.pressed.connect(func(): if not layout_edit_mode: reload_pressed.emit())
+    reload_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); reload_pressed.emit())
 
 
 func _register_layout_item(key: String, control: Control, default_position: Vector2):
@@ -270,7 +271,7 @@ func create_settings_menu():
     settings_panel = Panel.new()
     settings_panel.name = "ControlsSettingsPanel"
     settings_panel.position = Vector2(18, 120)
-    settings_panel.size = Vector2(350, 286)
+    settings_panel.size = Vector2(350, 340)
     settings_panel.visible = false
     settings_panel.z_index = 220
     var panel_style = StyleBoxFlat.new()
@@ -303,6 +304,14 @@ func create_settings_menu():
     handed_button.pressed.connect(_toggle_handedness)
     _update_handed_button(handed_button)
 
+    var haptics_button = Button.new()
+    haptics_button.text = "ВИБРАЦИЯ: ВКЛ" if haptics_enabled else "ВИБРАЦИЯ: ВЫКЛ"
+    haptics_button.position = Vector2(14, 270)
+    haptics_button.size = Vector2(230, 46)
+    haptics_button.add_theme_font_size_override("font_size", 14)
+    settings_panel.add_child(haptics_button)
+    haptics_button.pressed.connect(_toggle_haptics.bind(haptics_button))
+
 func _add_settings_slider(caption: String, y: float, min_value: float, max_value: float, step_value: float, current: float, setting: String):
     var label = Label.new()
     label.text = caption
@@ -334,6 +343,7 @@ func _load_settings():
         button_scale = clampf(float(config.get_value("controls", "button_scale", 1.0)), 0.75, 1.3)
         controls_opacity = clampf(float(config.get_value("controls", "opacity", 0.92)), 0.35, 1.0)
         left_handed = bool(config.get_value("controls", "left_handed", false))
+        haptics_enabled = bool(config.get_value("controls", "haptics", true))
 
 func _save_settings():
     var config = ConfigFile.new()
@@ -342,6 +352,7 @@ func _save_settings():
     config.set_value("controls", "button_scale", button_scale)
     config.set_value("controls", "opacity", controls_opacity)
     config.set_value("controls", "left_handed", left_handed)
+    config.set_value("controls", "haptics", haptics_enabled)
     config.save("user://controls_layout.cfg")
 
 func _apply_control_appearance():
@@ -351,6 +362,19 @@ func _apply_control_appearance():
         if control is Button:
             control.scale = Vector2(button_scale, button_scale)
             control.pivot_offset = control.size * 0.5
+
+func _vibrate_feedback():
+    if not haptics_enabled:
+        return
+    if OS.has_feature("android") or OS.has_feature("ios"):
+        Input.vibrate_handheld(24)
+
+func _toggle_haptics(button: Button):
+    haptics_enabled = not haptics_enabled
+    button.text = "ВИБРАЦИЯ: ВКЛ" if haptics_enabled else "ВИБРАЦИЯ: ВЫКЛ"
+    if haptics_enabled:
+        _vibrate_feedback()
+    _save_settings()
 
 func _on_sensitivity_changed(value: float):
     look_sensitivity = value
