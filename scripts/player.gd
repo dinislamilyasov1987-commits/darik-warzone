@@ -493,20 +493,20 @@ func play_weapon_switch_animation():
 
     if first_person_weapon and weapon_index != 2:
         first_person_weapon.scale = Vector3.ONE * 0.78
-        weapon_switch_tween.tween_property(first_person_weapon, "scale", Vector3.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+        weapon_switch_tween.tween_property(first_person_weapon, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
     if first_person_melee and weapon_index == 2:
         first_person_melee.scale = Vector3.ONE * 0.72
-        weapon_switch_tween.tween_property(first_person_melee, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+        weapon_switch_tween.tween_property(first_person_melee, "scale", Vector3.ONE, 0.17).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
     var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
     var world_machete = get_node_or_null("PlayerVisual/VisibleMachete")
     if world_rifle and weapon_index != 2:
         var rifle_target_scale = Vector3(1.35, 1.15, 1.2) if weapon_index == 1 else Vector3.ONE
         world_rifle.scale = rifle_target_scale * 0.78
-        weapon_switch_tween.tween_property(world_rifle, "scale", rifle_target_scale, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+        weapon_switch_tween.tween_property(world_rifle, "scale", rifle_target_scale, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
     if world_machete and weapon_index == 2:
         world_machete.scale = Vector3.ONE * 0.72
-        weapon_switch_tween.tween_property(world_machete, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+        weapon_switch_tween.tween_property(world_machete, "scale", Vector3.ONE, 0.17).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
     play_effect_sound(520.0, 0.045)
 
 func update_weapon():
