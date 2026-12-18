@@ -184,6 +184,24 @@ func _build_menu():
 	online_button.pressed.connect(_open_online_lobby)
 	add_child(online_button)
 
+	var exit_button = Button.new()
+	exit_button.text = "ВЫХОД ИЗ ИГРЫ"
+	exit_button.position = Vector2(55, 660)
+	exit_button.size = Vector2(345, 48)
+	exit_button.add_theme_font_size_override("font_size", 17)
+	exit_button.add_theme_color_override("font_color", Color(0.96, 0.91, 0.88))
+	var exit_style := StyleBoxFlat.new()
+	exit_style.bg_color = Color(0.25, 0.10, 0.09)
+	exit_style.border_color = Color(0.58, 0.25, 0.20)
+	exit_style.set_border_width_all(1)
+	exit_style.set_corner_radius_all(5)
+	exit_button.add_theme_stylebox_override("normal", exit_style)
+	var exit_hover := exit_style.duplicate() as StyleBoxFlat
+	exit_hover.bg_color = Color(0.38, 0.13, 0.11)
+	exit_button.add_theme_stylebox_override("hover", exit_hover)
+	exit_button.pressed.connect(_show_exit_confirmation)
+	add_child(exit_button)
+
 	var nav = Label.new()
 	nav.text = "БОЕЦ     ОРУЖИЕ     ПРИЦЕЛЫ     ЭКИПИРОВКА"
 	nav.position = Vector2(470, 625)
@@ -492,3 +510,15 @@ func _play_menu_music():
 func _open_online_lobby():
 	_save_player_name()
 	get_tree().change_scene_to_file("res://scenes/online_lobby.tscn")
+
+
+func _show_exit_confirmation() -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "ВЫХОД ИЗ ИГРЫ"
+	dialog.dialog_text = "Вы действительно хотите закрыть игру?"
+	dialog.confirmed.connect(_quit_game)
+	add_child(dialog)
+	dialog.popup_centered()
+
+func _quit_game() -> void:
+	get_tree().quit()
