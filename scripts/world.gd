@@ -503,7 +503,7 @@ func create_industrial_details():
 	# Yellow-black warning paint near the two container approaches.
 	for side in [-1.0, 1.0]:
 		for stripe_index in range(3):
-			var stripe_x := side * (15.2 + float(stripe_index) * 0.42)
+			var stripe_x: float = float(side) * (15.2 + float(stripe_index) * 0.42)
 			add_box_part(self, "WarningStripe", Vector3(stripe_x, 0.014, side * 12.0), Vector3(0.20, 0.02, 1.8), Color(0.72, 0.52, 0.16))
 
 
