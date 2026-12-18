@@ -155,6 +155,9 @@ func _process(delta):
 
 func _physics_process(delta):
     var match_manager = get_parent()
+    if match_manager and not match_manager.match_started:
+        velocity = Vector3.ZERO
+        return
     if match_manager and match_manager.match_over:
         velocity = Vector3.ZERO
         return
