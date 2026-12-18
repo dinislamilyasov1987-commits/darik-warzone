@@ -1223,6 +1223,11 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	for pouch_x in [-0.22, 0.0, 0.22]:
 		add_box_part(soldier, "VestPouch", Vector3(pouch_x, 0.02, -0.315), Vector3(0.17, 0.19, 0.075), Color(0.12, 0.17, 0.11))
 		add_box_part(soldier, "PouchFlap", Vector3(pouch_x, 0.115, -0.36), Vector3(0.16, 0.035, 0.018), Color(0.20, 0.24, 0.16))
+	# Extra MOLLE-style webbing and pouch buckles add readable fabric detail to the vest.
+	for strap_y in [0.43, 0.34, 0.25]:
+		add_box_part(soldier, "VestWebbing", Vector3(0, strap_y, -0.397), Vector3(0.53, 0.025, 0.018), Color(0.22, 0.25, 0.17))
+	for pouch_x in [-0.22, 0.0, 0.22]:
+		add_box_part(soldier, "PouchBuckle", Vector3(pouch_x, 0.105, -0.382), Vector3(0.055, 0.035, 0.018), Color(0.42, 0.39, 0.27))
 	add_box_part(soldier, "LeftVestStrap", Vector3(-0.25, 0.42, -0.30), Vector3(0.075, 0.48, 0.035), Color(0.17, 0.20, 0.13))
 	add_box_part(soldier, "RightVestStrap", Vector3(0.25, 0.42, -0.30), Vector3(0.075, 0.48, 0.035), Color(0.17, 0.20, 0.13))
 	add_box_part(soldier, "ShoulderRadio", Vector3(-0.34, 0.56, -0.16), Vector3(0.13, 0.22, 0.10), Color(0.035, 0.045, 0.035))
