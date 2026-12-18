@@ -104,6 +104,14 @@ func _build_menu():
 	_add_section(content, "03  /  ФОРМА", 368)
 	uniform_buttons = _add_choices(content, ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"], 411, selected_uniform, "uniform")
 
+	var online_button = Button.new()
+	online_button.text = "🌐  СЕТЕВАЯ ИГРА"
+	online_button.position = Vector2(55, 580)
+	online_button.size = Vector2(345, 48)
+	online_button.add_theme_font_size_override("font_size", 19)
+	online_button.pressed.connect(_open_online_lobby)
+	add_child(online_button)
+
 	var nav = Label.new()
 	nav.text = "БОЕЦ     ОРУЖИЕ     ПРИЦЕЛЫ     ЭКИПИРОВКА"
 	nav.position = Vector2(470, 625)
