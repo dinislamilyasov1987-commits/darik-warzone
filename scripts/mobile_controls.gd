@@ -356,16 +356,18 @@ func _load_settings():
         haptics_enabled = bool(config.get_value("controls", "haptics", true))
         aim_assist_enabled = bool(config.get_value("controls", "aim_assist", true))
 
-func _save_settings():
-    var config = ConfigFile.new()
+func _save_settings() -> void:
+    var config: ConfigFile = ConfigFile.new()
     config.load("user://controls_layout.cfg")
-    config.set_value("controls", "sensitivity", look_sensitivity)
-    config.set_value("controls", "button_scale", button_scale)
-    config.set_value("controls", "opacity", controls_opacity)
-    config.set_value("controls", "left_handed", left_handed)
-    config.set_value("controls", "haptics", haptics_enabled)
-    config.set_value("controls", "aim_assist", aim_assist_enabled)
-    config.save("user://controls_layout.cfg")
+    config.set_value("controls", "sensitivity", float(look_sensitivity))
+    config.set_value("controls", "button_scale", float(button_scale))
+    config.set_value("controls", "opacity", float(controls_opacity))
+    config.set_value("controls", "left_handed", bool(left_handed))
+    config.set_value("controls", "haptics", bool(haptics_enabled))
+    config.set_value("controls", "aim_assist", bool(aim_assist_enabled))
+    var save_error: Error = config.save("user://controls_layout.cfg")
+    if save_error != OK:
+        push_warning("Не удалось сохранить настройки управления: " + str(save_error))
 
 func _apply_control_appearance():
     for key in layout_items:
