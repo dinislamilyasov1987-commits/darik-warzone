@@ -115,44 +115,64 @@ func set_player(value: Node):
     player_ref = value
 
 
-func show_combat_notice(nickname: String, message: String) -> void:
+func show_combat_notice(nickname: String, message: String, head_count: int = 1) -> void:
     var old_notice = get_node_or_null("CombatNotice")
     if old_notice:
         old_notice.free()
     var panel := PanelContainer.new()
     panel.name = "CombatNotice"
     panel.position = Vector2(-330.0, 155.0)
-    panel.size = Vector2(300.0, 72.0)
-    panel.custom_minimum_size = Vector2(300.0, 72.0)
+    panel.size = Vector2(310.0, 76.0)
+    panel.custom_minimum_size = Vector2(310.0, 76.0)
     panel.z_index = 100
     panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.015, 0.025, 0.04, 0.88)
+    style.bg_color = Color(0.015, 0.025, 0.04, 0.90)
     style.border_color = Color(1.0, 0.72, 0.20, 0.95)
     style.border_width_left = 4
     style.border_width_top = 1
     style.border_width_bottom = 1
     style.border_width_right = 1
     style.set_corner_radius_all(7)
-    style.content_margin_left = 12
+    style.content_margin_left = 11
     style.content_margin_right = 10
-    style.content_margin_top = 6
-    style.content_margin_bottom = 6
+    style.content_margin_top = 5
+    style.content_margin_bottom = 5
     panel.add_theme_stylebox_override("panel", style)
     add_child(panel)
+
     var stack := VBoxContainer.new()
     stack.add_theme_constant_override("separation", 2)
     panel.add_child(stack)
+
+    var top_row := HBoxContainer.new()
+    top_row.add_theme_constant_override("separation", 7)
+    stack.add_child(top_row)
+
     var name_label := Label.new()
     name_label.text = nickname
-    name_label.add_theme_font_size_override("font_size", 13)
-    name_label.add_theme_color_override("font_color", Color(0.78, 0.85, 0.92))
-    stack.add_child(name_label)
+    name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    name_label.add_theme_font_size_override("font_size", 14)
+    name_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98))
+    top_row.add_child(name_label)
+
+    var heads_row := HBoxContainer.new()
+    heads_row.add_theme_constant_override("separation", 2)
+    top_row.add_child(heads_row)
+    var shown_heads := clampi(head_count, 1, 3)
+    for i in range(shown_heads):
+        var head_icon := Label.new()
+        head_icon.text = "☠"
+        head_icon.add_theme_font_size_override("font_size", 19)
+        head_icon.add_theme_color_override("font_color", Color(1.0, 0.78, 0.28))
+        heads_row.add_child(head_icon)
+
     var result_label := Label.new()
     result_label.text = message
-    result_label.add_theme_font_size_override("font_size", 19)
+    result_label.add_theme_font_size_override("font_size", 18)
     result_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
     stack.add_child(result_label)
+
     var tween := create_tween()
     tween.tween_property(panel, "position:x", 22.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
     tween.tween_interval(2.0)
