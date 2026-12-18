@@ -7,6 +7,9 @@ var attack_timer = 0.0
 var spawn_position = Vector3.ZERO
 var respawn_queued = false
 var gait_phase = 0.0
+var head_scan_time = 0.0
+var reload_cooldown = 5.0
+var reload_time = 0.0
 
 func _process(delta):
     var visual = get_node_or_null("EnemyVisual")
@@ -17,6 +20,33 @@ func _process(delta):
     if moving:
         gait_phase += delta * 8.0 * clampf(move_speed / maxf(speed, 0.1), 0.5, 1.4)
     var swing = sin(gait_phase) * 0.48 if moving else 0.0
+    head_scan_time += delta
+    var head = visual.get_node_or_null("Head")
+    var helmet = visual.get_node_or_null("Helmet")
+    var head_turn = sin(head_scan_time * 0.85) * 0.16
+    if head:
+        head.rotation.y = head_turn
+    if helmet:
+        helmet.rotation.y = head_turn
+    var rifle = visual.get_node_or_null("VisibleRifle")
+    reload_cooldown -= delta
+    if reload_cooldown <= 0.0 and reload_time <= 0.0 and not moving:
+        reload_time = 0.9
+        reload_cooldown = 6.5
+    if reload_time > 0.0:
+        reload_time = maxf(reload_time - delta, 0.0)
+    var reload_blend = 0.0
+    if reload_time > 0.0:
+        reload_blend = sin((1.0 - reload_time / 0.9) * PI)
+    if rifle:
+        rifle.rotation.x = -0.22 * reload_blend
+        rifle.position.y = 0.38 + 0.10 * reload_blend
+    var left_arm = visual.get_node_or_null("LeftArmPivot")
+    var right_arm = visual.get_node_or_null("RightArmPivot")
+    if left_arm:
+        left_arm.rotation.x = -0.18 * reload_blend
+    if right_arm:
+        right_arm.rotation.x = 0.28 * reload_blend
     var torso = visual.get_node_or_null("Torso")
     if torso:
         var side_speed = velocity.dot(global_transform.basis.x)
