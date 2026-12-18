@@ -7,6 +7,7 @@ signal grenade_pressed
 signal camera_pressed
 signal weapon_pressed
 signal aim_pressed
+signal slide_pressed
 signal look_input(delta: Vector2)
 
 var joystick_center = Vector2.ZERO
@@ -149,6 +150,9 @@ func create_buttons():
 
     var aim_button = make_button("ПРИЦЕЛ", 104, 52, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
     aim_button.pressed.connect(func(): aim_pressed.emit())
+
+    var slide_button = make_button("ПОДКАТ", 104, 52, 145, 250, Color(0.12, 0.48, 0.52, 0.95))
+    slide_button.pressed.connect(func(): slide_pressed.emit())
 
 func _input(event):
     if event is InputEventScreenTouch:
