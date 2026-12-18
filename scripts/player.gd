@@ -511,6 +511,8 @@ func _apply_aim_assist(delta: float):
     camera_yaw = lerp_angle(camera_yaw, desired_yaw, clampf(delta * 2.2, 0.0, 0.10))
     camera_pitch = lerpf(camera_pitch, desired_pitch, clampf(delta * 1.8, 0.0, 0.08))
     rotation.y = camera_yaw
+    if first_person:
+        camera.rotation.x = camera_pitch
 
 func toggle_aim():
     aiming = not aiming
