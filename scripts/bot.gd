@@ -58,9 +58,12 @@ func _process(delta):
         return
     var move_speed = Vector2(velocity.x, velocity.z).length()
     var moving = move_speed > 0.2
+    var running = move_speed > speed * 0.78
     if moving:
-        gait_phase += delta * 8.0 * clampf(move_speed / maxf(speed, 0.1), 0.5, 1.4)
-    var swing = sin(gait_phase) * 0.48 if moving else 0.0
+        var gait_rate = 11.0 if running else 7.0
+        gait_phase += delta * gait_rate * clampf(move_speed / maxf(speed, 0.1), 0.5, 1.4)
+    var gait_amount = 0.62 if running else 0.38
+    var swing = sin(gait_phase) * gait_amount if moving else 0.0
     head_scan_time += delta
     var head = visual.get_node_or_null("Head")
     var helmet = visual.get_node_or_null("Helmet")
@@ -99,8 +102,11 @@ func _process(delta):
         if leg:
             leg.rotation.x = swing * sign_value
         if arm:
-            arm.rotation.x = -swing * sign_value * 0.55
-    visual.position.y = 0.025 * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
+            var arm_swing = -swing * sign_value * (0.72 if running else 0.48)
+            var reload_pose = (-0.18 if side == "Left" else 0.28) * reload_blend
+            arm.rotation.x = arm_swing + reload_pose
+    var body_bob = 0.045 if running else 0.022
+    visual.position.y = body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
 
 func _physics_process(delta):
     var manager = get_parent()
@@ -245,6 +251,11 @@ func take_damage(amount, attacker_team = "blue"):
         var hit_tween = create_tween()
         hit_tween.tween_property(torso, "rotation:x", -0.16, 0.06)
         hit_tween.tween_property(torso, "rotation:x", 0.0, 0.16)
+    var hit_head = visual.get_node_or_null("Head") if visual else null
+    if hit_head and health > 0:
+        var head_tween = create_tween()
+        head_tween.tween_property(hit_head, "rotation:z", 0.12, 0.05)
+        head_tween.tween_property(hit_head, "rotation:z", 0.0, 0.14)
     if health <= 0:
         respawn_queued = true
         var manager = get_parent()
