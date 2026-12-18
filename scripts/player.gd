@@ -35,6 +35,10 @@ var step_timer = 0.0
 var gait_phase = 0.0
 var weapon_bob_phase = 0.0
 var weapon_recoil = 0.0
+var ammo_by_weapon = [30, 8, 0]
+var max_ammo_by_weapon = [30, 8, 0]
+var reloading = false
+var reload_magazine: MeshInstance3D
 
 @onready var camera = $Camera3D
 
@@ -73,6 +77,14 @@ func create_first_person_weapon():
     barrel_mesh.position.z = -0.38
     barrel_mesh.material_override = mat
     first_person_weapon.add_child(barrel_mesh)
+    reload_magazine = MeshInstance3D.new()
+    reload_magazine.name = "Magazine"
+    var magazine_mesh = BoxMesh.new()
+    magazine_mesh.size = Vector3(0.075, 0.22, 0.10)
+    reload_magazine.mesh = magazine_mesh
+    reload_magazine.position = Vector3(0.0, -0.15, 0.08)
+    reload_magazine.material_override = mat
+    first_person_weapon.add_child(reload_magazine)
     first_person_weapon.visible = first_person
 
 func create_first_person_melee():
@@ -261,6 +273,8 @@ func toggle_camera():
     update_camera()
 
 func switch_weapon():
+    if reloading:
+        return
     weapon_index = (weapon_index + 1) % weapon_names.size()
     update_weapon()
 
@@ -293,14 +307,39 @@ func mobile_shoot():
     var match_manager = get_parent()
     if match_manager and match_manager.match_over:
         return
-    if not is_alive:
+    if not is_alive or reloading:
         return
     if weapon_index == 2:
         melee_attack()
     else:
+        if ammo_by_weapon[weapon_index] <= 0:
+            reload_weapon()
+            return
+        ammo_by_weapon[weapon_index] -= 1
         weapon.shoot(camera)
         if first_person:
             weapon_recoil = 0.12 if weapon_index == 1 else 0.075
+
+func reload_weapon():
+    if reloading or weapon_index == 2 or not is_alive:
+        return
+    if ammo_by_weapon[weapon_index] >= max_ammo_by_weapon[weapon_index]:
+        return
+    reloading = true
+    if first_person and first_person_weapon:
+        var tween = create_tween()
+        tween.tween_property(first_person_weapon, "rotation:z", -0.45, 0.22)
+        tween.parallel().tween_property(first_person_weapon, "position:y", -0.48, 0.22)
+        if reload_magazine:
+            tween.tween_property(reload_magazine, "position:y", -0.42, 0.18)
+            tween.tween_property(reload_magazine, "position:y", -0.15, 0.22)
+        tween.tween_property(first_person_weapon, "rotation:z", 0.0, 0.20)
+        tween.parallel().tween_property(first_person_weapon, "position:y", -0.28, 0.20)
+    await get_tree().create_timer(0.85 if weapon_index == 0 else 1.15).timeout
+    if not is_inside_tree():
+        return
+    ammo_by_weapon[weapon_index] = max_ammo_by_weapon[weapon_index]
+    reloading = false
 
 func melee_attack():
     if first_person_melee:
