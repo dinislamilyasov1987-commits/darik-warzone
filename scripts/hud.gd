@@ -24,6 +24,7 @@ var countdown_label: Label
 var end_screen_shown := false
 var end_overlay: ColorRect
 var hud_animation_time := 0.0
+var crosshair_gap := 0.0
 
 func _ready():
     score_label = Label.new()
@@ -570,6 +571,21 @@ func _process(delta):
         var hide_center_crosshair = player_ref.first_person and player_ref.aiming
         for mark in crosshair_parts:
             mark.visible = not show_third_person_dot and not hide_center_crosshair
+        var horizontal_speed := Vector2(player_ref.velocity.x, player_ref.velocity.z).length()
+        var target_gap := clampf(horizontal_speed * 1.15, 0.0, 10.0)
+        if player_ref.aiming:
+            target_gap *= 0.35
+        crosshair_gap = lerpf(crosshair_gap, target_gap, clampf(delta * 10.0, 0.0, 1.0))
+        var screen_center := get_viewport().get_visible_rect().size * 0.5
+        var crosshair_offsets := [
+            Vector2(-2, -15 - crosshair_gap),
+            Vector2(-2, 9 + crosshair_gap),
+            Vector2(-15 - crosshair_gap, -2),
+            Vector2(9 + crosshair_gap, -2),
+            Vector2(-2, -2)
+        ]
+        for i in range(crosshair_parts.size()):
+            crosshair_parts[i].position = screen_center + crosshair_offsets[i]
         if is_instance_valid(third_person_dot):
             third_person_dot.visible = show_third_person_dot
             third_person_dot_outline.visible = show_third_person_dot
