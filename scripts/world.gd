@@ -423,6 +423,9 @@ func create_player():
 	player.position = Vector3(-18, 1, 0)
 	player.spawn_position = Vector3(-18, 1, 0)
 	player.team = "blue"
+	var player_config := ConfigFile.new()
+	if player_config.load("user://player.cfg") == OK:
+		player.player_name = str(player_config.get_value("player", "name", "Игрок"))
 	player.add_to_group("blue_team")
 	var loadout = ConfigFile.new()
 	if loadout.load("user://loadout.cfg") == OK:
