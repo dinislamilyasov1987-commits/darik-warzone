@@ -20,28 +20,53 @@ func shoot(camera):
     create_muzzle_flash(muzzle, compact_flash)
     create_tracer(muzzle, hit_point)
     play_shot_sound()
+    var shooter = get_parent()
+    var killed_by_shot := 0
+    var first_target = null
     if result:
-        var target = result.collider
-        if target and target.has_method("take_damage"):
-            var head = target.get_node_or_null("EnemyVisual/Head")
-            if not head:
-                head = target.get_node_or_null("PlayerVisual/Head")
-            var is_headshot := false
-            if head:
-                var head_distance: float = result.position.distance_to(head.global_position)
-                is_headshot = head_distance <= 0.43
-            else:
-                var local_hit_y: float = target.to_local(result.position).y
-                is_headshot = local_hit_y >= 0.68
-            target.take_damage(damage * 2 if is_headshot else damage, get_parent().team, str(get_parent().get("player_name")))
-            var shooter = get_parent()
-            if shooter and shooter.has_method("report_shot_result"):
-                shooter.report_shot_result(is_headshot)
-            show_hit_marker(is_headshot)
-            if is_headshot:
-                show_headshot_popup()
+        first_target = result.collider
+        if first_target and first_target.has_method("take_damage"):
+            if _apply_shot_hit(result, shooter, 1.0):
+                killed_by_shot += 1
+            var second_origin: Vector3 = result.position + (-camera.global_transform.basis.z * 0.08)
+            var second_query = PhysicsRayQueryParameters3D.create(second_origin, end)
+            second_query.exclude = [shooter.get_rid(), first_target.get_rid()]
+            var second_result = get_world_3d().direct_space_state.intersect_ray(second_query)
+            if second_result:
+                var second_target = second_result.collider
+                if second_target and second_target != first_target and second_target.has_method("take_damage"):
+                    if _apply_shot_hit(second_result, shooter, 0.55):
+                        killed_by_shot += 1
+    if killed_by_shot >= 2 and shooter:
+        var scene = get_tree().current_scene
+        var hud = scene.get_node_or_null("HUD") if scene else null
+        if hud and hud.has_method("show_combat_notice"):
+            hud.show_combat_notice(str(shooter.get("player_name")), "МУЛЬТИКИЛЛ ×2", 2)
     await get_tree().create_timer(fire_rate).timeout
     can_shoot = true
+
+
+func _apply_shot_hit(hit: Dictionary, shooter: Node, damage_scale: float) -> bool:
+    var target = hit.collider
+    if not target or not target.has_method("take_damage"):
+        return false
+    var head = target.get_node_or_null("EnemyVisual/Head")
+    if not head:
+        head = target.get_node_or_null("PlayerVisual/Head")
+    var hit_zone := "body"
+    if head and hit.position.distance_to(head.global_position) <= 0.43:
+        hit_zone = "head"
+    else:
+        var local_hit_y: float = target.to_local(hit.position).y
+        if local_hit_y >= 0.65:
+            hit_zone = "chest"
+        elif local_hit_y <= 0.35:
+            hit_zone = "legs"
+    var multiplier := 2.0 if hit_zone == "head" else (1.0 if hit_zone == "chest" else (0.65 if hit_zone == "legs" else 0.85))
+    var dealt_damage: float = float(damage) * multiplier * damage_scale
+    var was_kill: bool = target.take_damage(dealt_damage, str(shooter.get("team")), str(shooter.get("player_name")), hit_zone, shooter)
+    show_hit_marker(hit_zone == "head")
+    return was_kill
 
 func get_muzzle_position(camera: Camera3D) -> Vector3:
     var owner = get_parent()
