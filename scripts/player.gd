@@ -465,7 +465,7 @@ func melee_attack():
     if result:
         var target = result.collider
         if target and target.has_method("take_damage"):
-            target.take_damage(weapon_damage[2], team)
+            target.take_damage(weapon_damage[2], team, player_name)
     play_effect_sound(240.0, 0.09)
 
 func mobile_jump_pressed():
@@ -474,7 +474,7 @@ func mobile_jump_pressed():
 func mobile_slide_pressed():
     slide_requested = true
 
-func take_damage(amount, attacker_team = "red"):
+func take_damage(amount, attacker_team = "red", attacker_name = "Противник"):
     if not is_alive or attacker_team == team:
         return
     health = clampi(health - amount, 0, 100)
@@ -497,7 +497,7 @@ func take_damage(amount, attacker_team = "red"):
         velocity = Vector3.ZERO
         var manager = get_parent()
         if manager and manager.has_method("register_kill"):
-            manager.register_kill(attacker_team)
+            manager.register_kill(attacker_team, attacker_name)
         play_death_fall()
         respawn_player()
 
@@ -620,7 +620,7 @@ func explode_grenade(grenade):
     for hit in hits:
         var target = hit.collider
         if target and target.has_method("take_damage"):
-            target.take_damage(100, team)
+            target.take_damage(100, team, player_name)
     grenade.queue_free()
 
 func create_grenade_blast(pos: Vector3):
