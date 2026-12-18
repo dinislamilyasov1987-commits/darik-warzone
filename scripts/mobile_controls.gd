@@ -6,6 +6,7 @@ signal jump_pressed
 signal grenade_pressed
 signal camera_pressed
 signal weapon_pressed
+signal aim_pressed
 
 var joystick_center = Vector2.ZERO
 var joystick_active = false
@@ -108,6 +109,9 @@ func create_buttons():
 
     var camera_button = make_button("1P / 3P", 112, 48, 26, 210, Color(0.25, 0.25, 0.42, 0.95))
     camera_button.pressed.connect(func(): camera_pressed.emit())
+
+    var aim_button = make_button("ПРИЦЕЛ", 104, 52, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
+    aim_button.pressed.connect(func(): aim_pressed.emit())
 
 func _input(event):
     if event is InputEventScreenTouch:
