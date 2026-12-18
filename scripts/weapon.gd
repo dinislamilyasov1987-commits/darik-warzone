@@ -127,19 +127,36 @@ func show_headshot_marker():
 
 
 func show_hit_marker(is_headshot: bool = false):
-    var layer = CanvasLayer.new()
+    var layer := CanvasLayer.new()
     layer.name = "HitMarker"
     get_tree().current_scene.add_child(layer)
-    var marker = Label.new()
+
+    var marker := Label.new()
     marker.text = "✕"
     marker.add_theme_font_size_override("font_size", 34 if is_headshot else 27)
     marker.add_theme_color_override("font_color", Color(1.0, 0.72, 0.18, 1.0) if is_headshot else Color.WHITE)
-    marker.position = get_viewport().get_visible_rect().size * 0.5 + Vector2(-11.0, -22.0)
+    marker.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+    marker.add_theme_constant_override("shadow_offset_x", 2)
+    marker.add_theme_constant_override("shadow_offset_y", 2)
+    marker.position = get_viewport().get_visible_rect().size * 0.5 + Vector2(-18.0, -27.0)
+    marker.size = Vector2(36.0, 40.0)
+    marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    marker.pivot_offset = marker.size * 0.5
     marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    marker.modulate.a = 0.0
+    marker.scale = Vector2(0.55, 0.55)
     layer.add_child(marker)
-    await get_tree().create_timer(0.18 if is_headshot else 0.12).timeout
-    if is_instance_valid(layer):
-        layer.queue_free()
+
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(marker, "modulate:a", 1.0, 0.045)
+    tween.tween_property(marker, "scale", Vector2(1.18, 1.18) if is_headshot else Vector2.ONE, 0.075).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.set_parallel(false)
+    tween.tween_property(marker, "scale", Vector2.ONE, 0.055).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    tween.tween_interval(0.07 if is_headshot else 0.035)
+    tween.tween_property(marker, "modulate:a", 0.0, 0.10)
+    tween.tween_callback(layer.queue_free)
 
 func show_headshot_popup():
     var layer = CanvasLayer.new()
