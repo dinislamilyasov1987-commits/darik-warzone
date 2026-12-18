@@ -200,6 +200,14 @@ func _process(delta):
 	if hud:
 		hud.set_match_state(blue_score, red_score, match_time_left, match_over, get_player_stats())
 
+func _is_bot_in_team(team_name: String, nickname: String) -> bool:
+	var group_name := "blue_team" if team_name == "blue" else "red_team"
+	for actor in get_tree().get_nodes_in_group(group_name):
+		if actor.get("bot_name") != null and str(actor.get("bot_name")) == nickname:
+			return true
+	return false
+
+
 func register_kill(team_name: String, attacker_name: String = "Боец") -> void:
 	if match_over:
 		return
@@ -210,33 +218,36 @@ func register_kill(team_name: String, attacker_name: String = "Боец") -> voi
 	var clean_name := attacker_name.strip_edges()
 	if clean_name.is_empty():
 		clean_name = "Боец"
-	var stat_key := team_name + "|" + clean_name
+	var is_bot := _is_bot_in_team(team_name, clean_name)
+	var kind := "bot" if is_bot else "player"
+	var stat_key := team_name + "|" + kind + "|" + clean_name
 	if not player_stats.has(stat_key):
-		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kills": 0}
+		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kind": kind, "kills": 0}
 	player_stats[stat_key]["kills"] = int(player_stats[stat_key]["kills"]) + 1
 
-func _ensure_player_stat(team_name: String, nickname: String) -> void:
+
+func _ensure_player_stat(team_name: String, nickname: String, kind: String = "player") -> void:
 	var clean_name := nickname.strip_edges()
 	if clean_name.is_empty():
 		clean_name = "Боец"
-	var stat_key := team_name + "|" + clean_name
+	var stat_key := team_name + "|" + kind + "|" + clean_name
 	if not player_stats.has(stat_key):
-		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kills": 0}
+		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kind": kind, "kills": 0}
 
 
 func get_player_stats() -> Array:
 	if is_instance_valid(player):
-		_ensure_player_stat("blue", str(player.player_name))
+		_ensure_player_stat("blue", str(player.player_name), "player")
 	for actor in get_tree().get_nodes_in_group("blue_team"):
 		if actor != player and actor.get("bot_name") != null:
-			_ensure_player_stat("blue", str(actor.get("bot_name")))
+			_ensure_player_stat("blue", str(actor.get("bot_name")), "bot")
 	for actor in get_tree().get_nodes_in_group("red_team"):
 		if actor.get("bot_name") != null:
-			_ensure_player_stat("red", str(actor.get("bot_name")))
+			_ensure_player_stat("red", str(actor.get("bot_name")), "bot")
 	for peer_id in remote_players.keys():
 		var remote = remote_players[peer_id]
 		if is_instance_valid(remote):
-			_ensure_player_stat(str(remote.get_meta("network_team", "red")), str(remote.get_meta("network_name", "Игрок %d" % int(peer_id))))
+			_ensure_player_stat(str(remote.get_meta("network_team", "red")), str(remote.get_meta("network_name", "Игрок %d" % int(peer_id))), "player")
 	var result: Array = []
 	for stat in player_stats.values():
 		result.append(stat.duplicate(true))
