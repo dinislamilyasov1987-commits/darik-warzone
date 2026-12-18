@@ -27,18 +27,30 @@ func shoot(camera):
 func create_muzzle_flash(camera):
     var flash = MeshInstance3D.new()
     var mesh = SphereMesh.new()
-    mesh.radius = 0.09
-    mesh.height = 0.18
+    mesh.radius = 0.14
+    mesh.height = 0.28
     flash.mesh = mesh
     var mat = StandardMaterial3D.new()
-    mat.albedo_color = Color(1.0, 0.62, 0.12)
+    mat.albedo_color = Color(1.0, 0.72, 0.18)
     mat.emission_enabled = true
-    mat.emission = Color(1.0, 0.35, 0.04)
-    mat.emission_energy_multiplier = 4.0
+    mat.emission = Color(1.0, 0.42, 0.06)
+    mat.emission_energy_multiplier = 7.0
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     flash.material_override = mat
     get_tree().current_scene.add_child(flash)
-    flash.global_position = camera.global_position + (-camera.global_transform.basis.z * 1.0)
-    await get_tree().create_timer(0.07).timeout
+    var owner = get_parent()
+    if owner and owner.get("first_person"):
+        flash.global_position = camera.global_position + (-camera.global_transform.basis.z * 0.85)
+    elif owner:
+        flash.global_position = owner.global_position + Vector3.UP * 1.22 + (-owner.global_transform.basis.z * 0.92) + owner.global_transform.basis.x * 0.24
+    else:
+        flash.global_position = camera.global_position + (-camera.global_transform.basis.z * 0.85)
+    var light = OmniLight3D.new()
+    light.light_color = Color(1.0, 0.55, 0.16)
+    light.light_energy = 3.5
+    light.omni_range = 3.5
+    flash.add_child(light)
+    await get_tree().create_timer(0.10).timeout
     if is_instance_valid(flash):
         flash.queue_free()
 
@@ -64,15 +76,17 @@ func create_tracer(start: Vector3, finish: Vector3):
 
 func play_shot_sound():
     var rate = 22050
-    var duration = 0.12
+    var duration = 0.20
     var count = int(rate * duration)
     var bytes = PackedByteArray()
     bytes.resize(count * 2)
     for i in range(count):
         var t = float(i) / rate
         var fade = 1.0 - float(i) / count
-        var wave = sin(TAU * 110.0 * t) * 0.55 + sin(TAU * 63.0 * t) * 0.45
-        bytes.encode_s16(i * 2, int(clamp(wave * fade * 0.75, -1.0, 1.0) * 32767.0))
+        var low = sin(TAU * (95.0 - 35.0 * t) * t) * 0.55
+        var noise = randf_range(-1.0, 1.0) * 0.45
+        var wave = (low + noise) * fade
+        bytes.encode_s16(i * 2, int(clamp(wave * 0.85, -1.0, 1.0) * 32767.0))
     var stream = AudioStreamWAV.new()
     stream.format = AudioStreamWAV.FORMAT_16_BITS
     stream.mix_rate = rate
@@ -80,6 +94,7 @@ func play_shot_sound():
     stream.data = bytes
     var sound = AudioStreamPlayer.new()
     sound.stream = stream
+    sound.volume_db = 3.0
     get_tree().current_scene.add_child(sound)
-    sound.play()
     sound.finished.connect(sound.queue_free)
+    sound.play()
