@@ -116,24 +116,30 @@ func show_headshot_popup():
     layer.name = "HeadshotPopup"
     get_tree().current_scene.add_child(layer)
     var label = Label.new()
-    label.text = "HEADSHOT!"
-    label.add_theme_font_size_override("font_size", 25)
-    label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.18, 1.0))
-    label.add_theme_color_override("font_shadow_color", Color(0.02, 0.02, 0.02, 1.0))
-    label.add_theme_constant_override("shadow_offset_x", 2)
-    label.add_theme_constant_override("shadow_offset_y", 2)
+    label.text = "★  HEADSHOT!  ★"
+    label.add_theme_font_size_override("font_size", 30)
+    label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.22, 1.0))
+    label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 1.0))
+    label.add_theme_constant_override("shadow_offset_x", 3)
+    label.add_theme_constant_override("shadow_offset_y", 3)
+    label.add_theme_constant_override("outline_size", 3)
+    label.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.015, 1.0))
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    label.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 90.0, get_viewport().get_visible_rect().size.y * 0.5 + 38.0)
-    label.size = Vector2(180.0, 38.0)
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 155.0, get_viewport().get_visible_rect().size.y * 0.5 + 42.0)
+    label.size = Vector2(310.0, 48.0)
     label.modulate.a = 0.0
+    label.scale = Vector2(0.82, 0.82)
+    label.pivot_offset = label.size * 0.5
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     layer.add_child(label)
     var tween = create_tween()
-    tween.tween_property(label, "modulate:a", 1.0, 0.08)
-    tween.tween_interval(0.32)
-    tween.tween_property(label, "modulate:a", 0.0, 0.22)
+    tween.set_parallel(true)
+    tween.tween_property(label, "modulate:a", 1.0, 0.10)
+    tween.tween_property(label, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.chain().tween_interval(0.45)
+    tween.tween_property(label, "modulate:a", 0.0, 0.25)
     tween.tween_callback(layer.queue_free)
-
 
 func create_tracer(start: Vector3, finish: Vector3):
     var length = start.distance_to(finish)
