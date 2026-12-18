@@ -9,6 +9,7 @@ signal weapon_pressed
 signal aim_pressed
 signal slide_pressed
 signal look_input(delta: Vector2)
+signal turn_input(delta: Vector2)
 
 var joystick_center = Vector2.ZERO
 var joystick_active = false
@@ -18,10 +19,13 @@ var joystick_base
 var joystick_knob
 var look_touch = -1
 var look_pad: Panel
+var turn_pad: Panel
+var turn_touch = -1
 
 func _ready():
     create_joystick()
     create_look_pad()
+    create_turn_pad()
     create_buttons()
 
 func create_joystick():
@@ -101,6 +105,39 @@ func create_look_pad():
     look_pad.add_child(label)
     add_child(look_pad)
 
+func create_turn_pad():
+    turn_pad = Panel.new()
+    turn_pad.name = "LeftTurnPad"
+    turn_pad.anchor_left = 0.0
+    turn_pad.anchor_right = 0.0
+    turn_pad.anchor_top = 0.5
+    turn_pad.anchor_bottom = 0.5
+    turn_pad.offset_left = 22
+    turn_pad.offset_right = 142
+    turn_pad.offset_top = -60
+    turn_pad.offset_bottom = 60
+    var style = StyleBoxFlat.new()
+    style.bg_color = Color(0.06, 0.12, 0.18, 0.30)
+    style.corner_radius_top_left = 60
+    style.corner_radius_top_right = 60
+    style.corner_radius_bottom_left = 60
+    style.corner_radius_bottom_right = 60
+    style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
+    style.border_color = Color(0.25, 0.75, 1.0, 0.65)
+    turn_pad.add_theme_stylebox_override("panel", style)
+    var label = Label.new()
+    label.text = "ПОВОРОТ"
+    label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.add_theme_color_override("font_color", Color(0.8, 0.92, 1.0, 0.9))
+    label.add_theme_font_size_override("font_size", 13)
+    turn_pad.add_child(label)
+    add_child(turn_pad)
+
 func make_button(label_text: String, width: float, height: float, right: float, bottom: float, color: Color):
     var button = Button.new()
     button.text = label_text
@@ -157,7 +194,9 @@ func create_buttons():
 func _input(event):
     if event is InputEventScreenTouch:
         if event.pressed:
-            if event.position.x < get_viewport().size.x * 0.48 and event.position.y > get_viewport().size.y * 0.55 and not joystick_active:
+            if turn_pad.get_global_rect().has_point(event.position) and turn_touch == -1:
+                turn_touch = event.index
+            elif joystick_base.get_global_rect().has_point(event.position) and not joystick_active:
                 joystick_active = true
                 joystick_touch = event.index
                 update_joystick(event.position)
@@ -171,11 +210,15 @@ func _input(event):
                 move_input.emit(Vector2.ZERO)
             if event.index == look_touch:
                 look_touch = -1
+            if event.index == turn_touch:
+                turn_touch = -1
     elif event is InputEventScreenDrag:
         if event.index == joystick_touch:
             update_joystick(event.position)
         elif event.index == look_touch:
             look_input.emit(event.relative)
+        elif event.index == turn_touch:
+            turn_input.emit(event.relative)
 
 func update_joystick(screen_position):
     var center_on_screen = Vector2(103, get_viewport().size.y - 113)
