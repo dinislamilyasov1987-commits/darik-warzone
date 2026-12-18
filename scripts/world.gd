@@ -329,21 +329,21 @@ func create_environment():
 
 
 func _update_day_cycle() -> void:
-    if map_environment == null or map_sky_material == null or map_sun_light == null:
-        return
+	if map_environment == null or map_sky_material == null or map_sun_light == null:
+		return
 
-    # Keep the map in bright daytime; disable the evening/night transition.
-    map_sky_material.sky_top_color = Color(0.20, 0.38, 0.58)
-    map_sky_material.sky_horizon_color = Color(0.72, 0.80, 0.86)
-    map_sky_material.ground_bottom_color = Color(0.12, 0.15, 0.14)
-    map_sky_material.ground_horizon_color = Color(0.38, 0.43, 0.42)
+	# Keep the map in bright daytime; disable the evening/night transition.
+	map_sky_material.sky_top_color = Color(0.20, 0.38, 0.58)
+	map_sky_material.sky_horizon_color = Color(0.72, 0.80, 0.86)
+	map_sky_material.ground_bottom_color = Color(0.12, 0.15, 0.14)
+	map_sky_material.ground_horizon_color = Color(0.38, 0.43, 0.42)
 
-    map_environment.ambient_light_color = Color(0.78, 0.82, 0.88)
-    map_environment.ambient_light_energy = 1.0
-    map_environment.fog_enabled = false
+	map_environment.ambient_light_color = Color(0.78, 0.82, 0.88)
+	map_environment.ambient_light_energy = 1.0
+	map_environment.fog_enabled = false
 
-    map_sun_light.light_color = Color(1.0, 0.91, 0.78)
-    map_sun_light.light_energy = 1.2
+	map_sun_light.light_color = Color(1.0, 0.91, 0.78)
+	map_sun_light.light_energy = 1.2
 
 
 func create_ground():
