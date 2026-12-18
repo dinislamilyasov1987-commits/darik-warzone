@@ -198,7 +198,7 @@ func _process(delta):
         # Keep the rifle aligned forward while the soldier model is in its slide pose.
         var slide_rifle = visual.get_node_or_null("VisibleRifle")
         if slide_rifle:
-            slide_rifle.rotation.x = -PI / 2.0
+            slide_rifle.rotation.x = PI / 2.0
         var slide_left_arm = visual.get_node_or_null("LeftArm")
         var slide_right_arm = visual.get_node_or_null("RightArm")
         if slide_left_arm:
