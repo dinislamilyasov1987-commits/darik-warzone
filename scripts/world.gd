@@ -243,9 +243,40 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 
 	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
 	create_arm(soldier, "RightArm", 1.0, uniform, dark)
+	create_rifle(soldier)
 
 	add_box_part(soldier, "LeftLeg", Vector3(-0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
 	add_box_part(soldier, "RightLeg", Vector3(0.23, -0.65, 0), Vector3(0.3, 0.85, 0.34), dark)
 
 	add_box_part(soldier, "LeftBoot", Vector3(-0.23, -1.05, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
 	add_box_part(soldier, "RightBoot", Vector3(0.23, -1.05, -0.08), Vector3(0.34, 0.2, 0.48), Color(0.04, 0.05, 0.04))
+
+
+func create_rifle(soldier: Node3D):
+	var rifle = Node3D.new()
+	rifle.name = "VisibleRifle"
+	rifle.position = Vector3(0, 0.32, 0.48)
+	soldier.add_child(rifle)
+
+	var metal = Color(0.08, 0.09, 0.08)
+	var dark_metal = Color(0.035, 0.04, 0.035)
+
+	add_box_part(rifle, "RifleBody", Vector3(0, 0, 0), Vector3(0.18, 0.17, 0.62), metal)
+	add_box_part(rifle, "RifleStock", Vector3(0, 0, -0.43), Vector3(0.14, 0.14, 0.34), dark_metal)
+	add_box_part(rifle, "RifleGrip", Vector3(0, -0.17, 0.16), Vector3(0.12, 0.28, 0.14), dark_metal)
+	add_box_part(rifle, "RifleHandguard", Vector3(0, 0, 0.42), Vector3(0.15, 0.14, 0.28), dark_metal)
+	add_box_part(rifle, "RifleSight", Vector3(0, 0.12, 0.05), Vector3(0.07, 0.08, 0.12), dark_metal)
+
+	var barrel = MeshInstance3D.new()
+	barrel.name = "RifleBarrel"
+	var barrel_mesh = CylinderMesh.new()
+	barrel_mesh.top_radius = 0.035
+	barrel_mesh.bottom_radius = 0.035
+	barrel_mesh.height = 0.48
+	barrel.mesh = barrel_mesh
+	barrel.rotation.x = PI / 2.0
+	barrel.position = Vector3(0, 0, 0.76)
+	var barrel_material = StandardMaterial3D.new()
+	barrel_material.albedo_color = dark_metal
+	barrel.material_override = barrel_material
+	rifle.add_child(barrel)
