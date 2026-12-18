@@ -101,7 +101,7 @@ func create_look_pad():
     style.border_width_top = 2
     style.border_width_right = 2
     style.border_width_bottom = 2
-    style.border_color = Color(0.25, 0.75, 1.0, 0.65)
+    style.border_color = Color.WHITE
     look_pad.add_theme_stylebox_override("panel", style)
     var label = Label.new()
     label.text = "ПОВОРОТ"
