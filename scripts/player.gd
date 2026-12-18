@@ -32,6 +32,7 @@ var first_person_melee
 var weapon_body_mesh
 var weapon_barrel_mesh
 var step_timer = 0.0
+var gait_phase = 0.0
 
 @onready var camera = $Camera3D
 
@@ -97,6 +98,29 @@ func create_first_person_melee():
     blade.material_override = blade_mat
     first_person_melee.add_child(blade)
     first_person_melee.visible = false
+
+func _process(delta):
+    var visual = get_node_or_null("PlayerVisual")
+    if not visual:
+        return
+    var move_speed = Vector2(velocity.x, velocity.z).length()
+    var moving = move_speed > 0.25 and is_on_floor() and not sliding and is_alive
+    if moving:
+        gait_phase += delta * 9.0 * clampf(move_speed / SPEED, 0.5, 1.4)
+    var swing = sin(gait_phase) * 0.48 if moving else 0.0
+    var left_leg = visual.get_node_or_null("LeftLegPivot")
+    var right_leg = visual.get_node_or_null("RightLegPivot")
+    var left_arm = visual.get_node_or_null("LeftArm")
+    var right_arm = visual.get_node_or_null("RightArm")
+    if left_leg:
+        left_leg.rotation.x = swing
+    if right_leg:
+        right_leg.rotation.x = -swing
+    if left_arm:
+        left_arm.rotation.x = -swing * 0.45
+    if right_arm:
+        right_arm.rotation.x = swing * 0.45
+    visual.position.y = 0.025 * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
 
 func _physics_process(delta):
     var match_manager = get_parent()
