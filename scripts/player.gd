@@ -48,6 +48,8 @@ var reload_magazine: MeshInstance3D
 var first_person_sight: Node3D
 var collimator_dot: MeshInstance3D
 var aim_blend = 0.0
+var headshot_streak := 0
+var headshot_streak_timer := 0.0
 
 @onready var camera = $Camera3D
 
@@ -162,6 +164,9 @@ func create_first_person_melee():
 
 func _process(delta):
     fire_cooldown = maxf(fire_cooldown - delta, 0.0)
+    headshot_streak_timer = maxf(headshot_streak_timer - delta, 0.0)
+    if headshot_streak_timer <= 0.0:
+        headshot_streak = 0
     if fire_held and weapon_index != 2 and fire_cooldown <= 0.0:
         fire_once()
     var view_speed = Vector2(velocity.x, velocity.z).length()
@@ -190,6 +195,18 @@ func _process(delta):
         return
     if sliding:
         visual.position.y = -0.38
+        # Keep the rifle aligned forward while the soldier model is in its slide pose.
+        var slide_rifle = visual.get_node_or_null("VisibleRifle")
+        if slide_rifle:
+            slide_rifle.rotation.x = -PI / 2.0
+        var slide_left_arm = visual.get_node_or_null("LeftArm")
+        var slide_right_arm = visual.get_node_or_null("RightArm")
+        if slide_left_arm:
+            slide_left_arm.rotation.x = -0.28
+            slide_left_arm.rotation.z = -0.10
+        if slide_right_arm:
+            slide_right_arm.rotation.x = -0.28
+            slide_right_arm.rotation.z = 0.10
         return
     var move_speed = Vector2(velocity.x, velocity.z).length()
     var moving = move_speed > 0.25 and is_on_floor() and not sliding and is_alive
@@ -502,6 +519,24 @@ func mobile_slide_pressed():
 
 func mobile_crouch_pressed():
     toggle_crouch()
+
+
+func report_shot_result(is_headshot: bool) -> void:
+    if not is_headshot:
+        headshot_streak = 0
+        headshot_streak_timer = 0.0
+        return
+    if headshot_streak_timer > 0.0:
+        headshot_streak += 1
+    else:
+        headshot_streak = 1
+    headshot_streak_timer = 2.5
+    var notice_text := "ПОДКАТ • В ГОЛОВУ" if sliding else "В ГОЛОВУ"
+    if headshot_streak >= 3:
+        notice_text = "МОЗГОЛОМ ×%d" % headshot_streak
+    var hud = get_parent().get_node_or_null("HUD") if get_parent() else null
+    if hud and hud.has_method("show_combat_notice"):
+        hud.show_combat_notice(player_name, notice_text)
 
 func take_damage(amount, attacker_team = "red", attacker_name = "Противник"):
     if not is_alive or attacker_team == team:
