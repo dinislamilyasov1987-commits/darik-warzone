@@ -303,11 +303,16 @@ func create_environment():
 	environment.tonemap_exposure = 1.05
 	environment.tonemap_white = 1.15
 	environment.ssao_enabled = true
-	environment.ssao_radius = 1.2
-	environment.ssao_intensity = 1.1
+	environment.ssao_radius = 1.35
+	environment.ssao_intensity = 1.25
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.35
-	environment.glow_strength = 0.55
+	environment.glow_strength = 0.62
+	environment.glow_bloom = 0.08
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.02
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.12
 
 	# Light distance haze adds depth without hiding nearby scenery.
 	environment.fog_enabled = true
@@ -374,11 +379,41 @@ func create_ground():
 
 	var visual = MeshInstance3D.new()
 	visual.mesh = mesh
-	var material = StandardMaterial3D.new()
-	material.albedo_color = Color(0.25, 0.32, 0.25)
-	material.roughness = 0.96
-	material.metallic = 0.0
-	visual.material_override = material
+	var ground_shader := Shader.new()
+	ground_shader.code = """
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+float hash_noise(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float value_noise(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 local_uv = fract(p);
+	local_uv = local_uv * local_uv * (3.0 - 2.0 * local_uv);
+	float a = hash_noise(cell);
+	float b = hash_noise(cell + vec2(1.0, 0.0));
+	float c = hash_noise(cell + vec2(0.0, 1.0));
+	float d = hash_noise(cell + vec2(1.0, 1.0));
+	return mix(mix(a, b, local_uv.x), mix(c, d, local_uv.x), local_uv.y);
+}
+
+void fragment() {
+	vec2 detail_uv = UV * 52.0;
+	float broad = value_noise(detail_uv * 0.16);
+	float grain = value_noise(detail_uv * 2.8);
+	float fine_grain = hash_noise(floor(detail_uv * 18.0));
+	float variation = (broad - 0.5) * 0.16 + (grain - 0.5) * 0.075 + (fine_grain - 0.5) * 0.025;
+	vec3 earth = vec3(0.235, 0.285, 0.225);
+	ALBEDO = clamp(earth + vec3(variation, variation * 1.02, variation * 0.82), vec3(0.0), vec3(1.0));
+	ROUGHNESS = 0.94;
+	METALLIC = 0.0;
+}
+"""
+	var ground_material := ShaderMaterial.new()
+	ground_material.shader = ground_shader
+	visual.material_override = ground_material
 	ground.add_child(visual)
 
 	var collision = CollisionShape3D.new()
