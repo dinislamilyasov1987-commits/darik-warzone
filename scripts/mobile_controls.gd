@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal move_input(direction: Vector2)
 signal fire_pressed
+signal fire_released
 signal jump_pressed
 signal grenade_pressed
 signal camera_pressed
@@ -135,7 +136,8 @@ func make_button(label_text: String, width: float, height: float, right: float, 
 
 func create_buttons():
     var fire_button = make_button("ОГОНЬ", 104, 72, 26, 34, Color(0.65, 0.12, 0.12, 0.9))
-    fire_button.pressed.connect(func(): fire_pressed.emit())
+    fire_button.button_down.connect(func(): fire_pressed.emit())
+    fire_button.button_up.connect(func(): fire_released.emit())
 
     var jump_button = make_button("ПРЫЖОК", 92, 58, 145, 38, Color(0.12, 0.35, 0.62, 0.9))
     jump_button.pressed.connect(func(): jump_pressed.emit())
