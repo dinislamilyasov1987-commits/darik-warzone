@@ -16,6 +16,7 @@ var third_person_dot_outline: ColorRect
 var match_label
 var match_manager
 var ammo_label
+var countdown_label: Label
 
 func _ready():
     score_label = Label.new()
@@ -62,9 +63,32 @@ func _ready():
     ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(ammo_label)
 
+    countdown_label = Label.new()
+    countdown_label.anchor_left = 0.5
+    countdown_label.anchor_right = 0.5
+    countdown_label.anchor_top = 0.5
+    countdown_label.anchor_bottom = 0.5
+    countdown_label.offset_left = -240
+    countdown_label.offset_right = 240
+    countdown_label.offset_top = -90
+    countdown_label.offset_bottom = 20
+    countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    countdown_label.add_theme_font_size_override("font_size", 76)
+    countdown_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28))
+    countdown_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
+    countdown_label.add_theme_constant_override("shadow_offset_x", 4)
+    countdown_label.add_theme_constant_override("shadow_offset_y", 4)
+    countdown_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(countdown_label)
+
     create_health_bar()
     create_crosshair()
     update_hud()
+
+func set_countdown(message: String):
+    if is_instance_valid(countdown_label):
+        countdown_label.text = message
 
 func set_player(value: Node):
     player_ref = value
