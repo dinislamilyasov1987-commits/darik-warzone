@@ -20,7 +20,7 @@ func shoot(camera):
     if result:
         var target = result.collider
         if target and target.has_method("take_damage"):
-            target.take_damage(damage)
+            target.take_damage(damage, get_parent().team)
     await get_tree().create_timer(fire_rate).timeout
     can_shoot = true
 
