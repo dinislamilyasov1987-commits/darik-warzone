@@ -145,8 +145,9 @@ func _process(_delta):
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
         var show_third_person_dot = not player_ref.first_person
+        var hide_center_crosshair = player_ref.first_person and player_ref.aiming
         for mark in crosshair_parts:
-            mark.visible = not show_third_person_dot
+            mark.visible = not show_third_person_dot and not hide_center_crosshair
         if is_instance_valid(third_person_dot):
             third_person_dot.visible = show_third_person_dot
             third_person_dot_outline.visible = show_third_person_dot
