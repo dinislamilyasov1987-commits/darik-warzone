@@ -383,24 +383,23 @@ func _open_control_editor():
 var menu_music_player: AudioStreamPlayer
 
 func _play_menu_music():
-	var sample_rate := 22050
-	var duration := 16.0
+	var sample_rate := 11025
+	var duration := 8.0
 	var frame_count := int(sample_rate * duration)
 	var bytes := PackedByteArray()
 	bytes.resize(frame_count * 2)
 	var melody := [
-		[392.0, 0.0], [493.88, 2.0], [587.33, 4.0], [493.88, 6.0],
-		[440.0, 8.0], [523.25, 10.0], [659.25, 12.0], [523.25, 14.0]
+		[392.0, 0.0], [493.88, 2.0], [587.33, 4.0], [493.88, 6.0]
 	]
 	for i in range(frame_count):
 		var t := float(i) / sample_rate
-		var section := fmod(t, 16.0)
+		var section := fmod(t, 8.0)
 		var chord_root := 110.0
-		if section >= 4.0 and section < 8.0:
+		if section >= 2.0 and section < 4.0:
 			chord_root = 130.81
-		elif section >= 8.0 and section < 12.0:
+		elif section >= 4.0 and section < 6.0:
 			chord_root = 146.83
-		elif section >= 12.0:
+		elif section >= 6.0:
 			chord_root = 98.0
 		var pad := sin(TAU * chord_root * t) * 0.25
 		pad += sin(TAU * chord_root * 1.5 * t) * 0.13
