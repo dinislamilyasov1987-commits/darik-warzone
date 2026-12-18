@@ -322,6 +322,7 @@ func create_enemy_visual(body: CharacterBody3D, team_color: Color):
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.02, 0), 0.27, helmet)
 	add_box_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.22), Vector3(0.30, 0.08, 0.08), dark)
 	add_box_part(soldier, "Backpack", Vector3(0, 0.25, 0.28), Vector3(0.42, 0.52, 0.20), dark)
+	create_rifle(soldier)
 
 
 func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color):
