@@ -12,6 +12,8 @@ var animated_grass: Array[Node3D] = []
 var scenery_time = 0.0
 var network_sync_timer := 0.0
 var remote_players: Dictionary = {}
+var player_stats: Dictionary = {}
+var bot_name_counters := {"blue": 0, "red": 0}
 
 
 func play_intro_christmas_music():
@@ -196,21 +198,34 @@ func _process(delta):
 		match_over = true
 	var hud = get_node_or_null("HUD")
 	if hud:
-		hud.set_match_state(blue_score, red_score, match_time_left, match_over)
+		hud.set_match_state(blue_score, red_score, match_time_left, match_over, get_player_stats())
 
-func register_kill(team_name: String):
+func register_kill(team_name: String, attacker_name: String = "Боец") -> void:
 	if match_over:
 		return
 	if team_name == "blue":
 		blue_score += 1
 	else:
 		red_score += 1
+	var clean_name := attacker_name.strip_edges()
+	if clean_name.is_empty():
+		clean_name = "Боец"
+	var stat_key := team_name + "|" + clean_name
+	if not player_stats.has(stat_key):
+		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kills": 0}
+	player_stats[stat_key]["kills"] = int(player_stats[stat_key]["kills"]) + 1
 
-func respawn_bot(team_name: String, spawn: Vector3):
+func get_player_stats() -> Array:
+	var result: Array = []
+	for stat in player_stats.values():
+		result.append(stat.duplicate(true))
+	return result
+
+func respawn_bot(team_name: String, spawn: Vector3, bot_name: String = ""):
 	await get_tree().create_timer(3.0).timeout
 	if match_over or not is_inside_tree():
 		return
-	spawn_bot(team_name, spawn)
+	spawn_bot(team_name, spawn, bot_name)
 	play_character_event_sound(620.0, 0.22, true)
 
 func create_bases():
@@ -470,10 +485,12 @@ func create_allies():
 	for i in range(2):
 		spawn_bot("blue", Vector3(-16, 1, -3 + i * 6))
 
-func spawn_bot(team_name: String, spawn: Vector3):
+func spawn_bot(team_name: String, spawn: Vector3, preserved_name: String = ""):
+	bot_name_counters[team_name] = int(bot_name_counters.get(team_name, 0)) + 1
 	var bot = CharacterBody3D.new()
 	bot.name = ("Blue_" if team_name == "blue" else "Enemy_") + str(randi() % 100000)
 	bot.set_script(load("res://scripts/bot.gd"))
+	bot.bot_name = preserved_name if not preserved_name.is_empty() else (("Синий боец " if team_name == "blue" else "Красный боец ") + str(bot_name_counters[team_name]))
 	bot.team = team_name
 	bot.spawn_position = spawn
 	bot.position = spawn
