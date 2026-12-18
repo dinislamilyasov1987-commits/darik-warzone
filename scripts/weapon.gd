@@ -28,7 +28,7 @@ func shoot(camera):
                 head = target.get_node_or_null("PlayerVisual/Head")
             var is_headshot := false
             if head:
-                var head_distance := result.position.distance_to(head.global_position)
+                var head_distance: float = result.position.distance_to(head.global_position)
                 is_headshot = head_distance <= 0.43
             else:
                 var local_hit_y := target.to_local(result.position).y
