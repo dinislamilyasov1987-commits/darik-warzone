@@ -278,7 +278,7 @@ func create_arm(soldier: Node3D, arm_name: String, side: float, uniform: Color, 
 	)
 
 
-func create_soldier(body: CharacterBody3D, team_color: Color):
+func create_soldier(body: CharacterBody3D, _team_color: Color):
 	var soldier = Node3D.new()
 	soldier.name = "PlayerVisual"
 	body.add_child(soldier)
