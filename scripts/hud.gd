@@ -13,6 +13,7 @@ var health_percent
 var crosshair_parts = []
 var match_label
 var match_manager
+var ammo_label
 
 func _ready():
     score_label = Label.new()
@@ -40,6 +41,24 @@ func _ready():
     match_label.add_theme_font_size_override("font_size", 25)
     match_label.add_theme_color_override("font_color", Color.WHITE)
     add_child(match_label)
+
+    ammo_label = Label.new()
+    ammo_label.anchor_left = 1.0
+    ammo_label.anchor_right = 1.0
+    ammo_label.anchor_top = 1.0
+    ammo_label.anchor_bottom = 1.0
+    ammo_label.offset_left = -245
+    ammo_label.offset_right = -24
+    ammo_label.offset_top = -82
+    ammo_label.offset_bottom = -42
+    ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    ammo_label.add_theme_font_size_override("font_size", 25)
+    ammo_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+    ammo_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+    ammo_label.add_theme_constant_override("shadow_offset_x", 2)
+    ammo_label.add_theme_constant_override("shadow_offset_y", 2)
+    ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(ammo_label)
 
     create_health_bar()
     create_crosshair()
@@ -99,6 +118,14 @@ func create_health_bar():
 func _process(_delta):
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
+        var weapon_index = player_ref.weapon_index
+        var weapon_name = player_ref.weapon_names[weapon_index]
+        if weapon_index == 2:
+            ammo_label.text = weapon_name + "  |  БЛИЖНИЙ БОЙ"
+        elif player_ref.reloading:
+            ammo_label.text = weapon_name + "  |  ПЕРЕЗАРЯДКА..."
+        else:
+            ammo_label.text = weapon_name + "  |  %d / %d" % [player_ref.ammo_by_weapon[weapon_index], player_ref.max_ammo_by_weapon[weapon_index]]
 
 func create_crosshair():
     var pieces = [Vector2(-2, -15), Vector2(-2, 9), Vector2(-15, -2), Vector2(9, -2), Vector2(-2, -2)]
