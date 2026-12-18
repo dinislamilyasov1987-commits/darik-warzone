@@ -6,6 +6,26 @@ var team = "red"
 var attack_timer = 0.0
 var spawn_position = Vector3.ZERO
 var respawn_queued = false
+var gait_phase = 0.0
+
+func _process(delta):
+    var visual = get_node_or_null("EnemyVisual")
+    if not visual:
+        return
+    var move_speed = Vector2(velocity.x, velocity.z).length()
+    var moving = move_speed > 0.2
+    if moving:
+        gait_phase += delta * 8.0 * clampf(move_speed / maxf(speed, 0.1), 0.5, 1.4)
+    var swing = sin(gait_phase) * 0.48 if moving else 0.0
+    for side in ["Left", "Right"]:
+        var sign_value = 1.0 if side == "Left" else -1.0
+        var leg = visual.get_node_or_null(side + "LegPivot")
+        var arm = visual.get_node_or_null(side + "ArmPivot")
+        if leg:
+            leg.rotation.x = swing * sign_value
+        if arm:
+            arm.rotation.x = -swing * sign_value * 0.55
+    visual.position.y = 0.025 * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
 
 func _physics_process(delta):
     var manager = get_parent()
