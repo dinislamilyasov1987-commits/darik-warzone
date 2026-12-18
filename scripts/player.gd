@@ -238,6 +238,8 @@ func _process(delta):
     var right_knee = visual.get_node_or_null("RightKneePivot")
     var left_arm = visual.get_node_or_null("LeftArm")
     var right_arm = visual.get_node_or_null("RightArm")
+    var left_elbow = visual.get_node_or_null("LeftArm/ElbowPivot")
+    var right_elbow = visual.get_node_or_null("RightArm/ElbowPivot")
     if left_leg:
         left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, delta * 12.0)
     if right_leg:
@@ -266,6 +268,13 @@ func _process(delta):
         right_target_x = lerpf(right_target_x, -0.58, reload_pose)
         right_arm.rotation.x = lerpf(right_arm.rotation.x, right_target_x, delta * 12.0)
         right_arm.rotation.z = lerpf(right_arm.rotation.z, lerpf(0.08, 0.16, reload_pose), delta * 10.0)
+    var elbow_bend: float = 0.12 + (0.30 if running else 0.0)
+    elbow_bend = lerpf(elbow_bend, 0.34, aim_arm_blend)
+    elbow_bend = lerpf(elbow_bend, 0.48, reload_pose)
+    if left_elbow:
+        left_elbow.rotation.x = lerpf(left_elbow.rotation.x, elbow_bend, delta * 10.0)
+    if right_elbow:
+        right_elbow.rotation.x = lerpf(right_elbow.rotation.x, elbow_bend * 0.82, delta * 10.0)
     var body_bob = 0.045 if running else 0.022
     visual.position.y = -0.20 if crouched else (body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08))
 
