@@ -340,13 +340,16 @@ func reload_weapon():
         var world_magazine = world_rifle.get_node_or_null("RifleMagazine") if world_rifle else null
         if world_rifle:
             var reload_tween = create_tween()
-            reload_tween.tween_property(world_rifle, "rotation:z", -0.32, 0.22)
-            reload_tween.parallel().tween_property(world_rifle, "position:y", 0.30, 0.22)
+            reload_tween.tween_property(world_rifle, "rotation:x", -0.48, 0.24)
+            reload_tween.parallel().tween_property(world_rifle, "rotation:z", -0.18, 0.24)
+            reload_tween.parallel().tween_property(world_rifle, "position:y", 0.58, 0.24)
             if world_magazine:
                 reload_tween.tween_property(world_magazine, "position:y", -0.42, 0.20)
                 reload_tween.tween_property(world_magazine, "position:y", -0.17, 0.24)
-            reload_tween.tween_property(world_rifle, "rotation:z", 0.0, 0.22)
-            reload_tween.parallel().tween_property(world_rifle, "position:y", 0.38, 0.22)
+            reload_tween.tween_interval(0.10)
+            reload_tween.tween_property(world_rifle, "rotation:x", 0.0, 0.24)
+            reload_tween.parallel().tween_property(world_rifle, "rotation:z", 0.0, 0.24)
+            reload_tween.parallel().tween_property(world_rifle, "position:y", 0.38, 0.24)
     await get_tree().create_timer(0.85 if weapon_index == 0 else 1.15).timeout
     if not is_inside_tree():
         return
@@ -440,15 +443,51 @@ func throw_grenade():
     var grenade = RigidBody3D.new()
     grenade.name = "Grenade"
     grenade.position = camera.global_position + (-camera.global_transform.basis.z * 0.8)
-    var mesh_instance = MeshInstance3D.new()
-    var mesh = SphereMesh.new()
-    mesh.radius = 0.13
-    mesh.height = 0.26
-    mesh_instance.mesh = mesh
-    var material = StandardMaterial3D.new()
-    material.albedo_color = Color(0.18, 0.28, 0.12)
-    mesh_instance.material_override = material
-    grenade.add_child(mesh_instance)
+    var grenade_visual = Node3D.new()
+    grenade_visual.name = "GrenadeVisual"
+    grenade.add_child(grenade_visual)
+    var body_mesh = MeshInstance3D.new()
+    var body_shape = CylinderMesh.new()
+    body_shape.top_radius = 0.105
+    body_shape.bottom_radius = 0.12
+    body_shape.height = 0.22
+    body_mesh.mesh = body_shape
+    var body_mat = StandardMaterial3D.new()
+    body_mat.albedo_color = Color(0.16, 0.25, 0.11)
+    body_mat.metallic = 0.25
+    body_mat.roughness = 0.72
+    body_mesh.material_override = body_mat
+    grenade_visual.add_child(body_mesh)
+    var cap = MeshInstance3D.new()
+    var cap_shape = CylinderMesh.new()
+    cap_shape.top_radius = 0.055
+    cap_shape.bottom_radius = 0.075
+    cap_shape.height = 0.055
+    cap.mesh = cap_shape
+    cap.position.y = 0.135
+    var cap_mat = StandardMaterial3D.new()
+    cap_mat.albedo_color = Color(0.08, 0.10, 0.07)
+    cap.material_override = cap_mat
+    grenade_visual.add_child(cap)
+    var base = MeshInstance3D.new()
+    var base_shape = CylinderMesh.new()
+    base_shape.top_radius = 0.11
+    base_shape.bottom_radius = 0.11
+    base_shape.height = 0.035
+    base.mesh = base_shape
+    base.position.y = -0.12
+    base.material_override = cap_mat
+    grenade_visual.add_child(base)
+    for rib_index in range(5):
+        var rib = MeshInstance3D.new()
+        var rib_shape = BoxMesh.new()
+        rib_shape.size = Vector3(0.205, 0.018, 0.205)
+        rib.mesh = rib_shape
+        rib.position.y = -0.08 + float(rib_index) * 0.04
+        var rib_mat = StandardMaterial3D.new()
+        rib_mat.albedo_color = Color(0.10, 0.17, 0.08)
+        rib.material_override = rib_mat
+        grenade_visual.add_child(rib)
     var collision = CollisionShape3D.new()
     var shape = SphereShape3D.new()
     shape.radius = 0.13
@@ -555,22 +594,29 @@ func play_effect_sound(frequency: float, duration: float):
 func create_smoke(pos: Vector3):
     var smoke = GPUParticles3D.new()
     smoke.position = pos
-    smoke.amount = 40
-    smoke.lifetime = 1.6
+    smoke.amount = 28
+    smoke.lifetime = 2.4
     smoke.one_shot = true
-    smoke.explosiveness = 1.0
+    smoke.explosiveness = 0.82
     var particle = SphereMesh.new()
-    particle.radius = 0.16
-    particle.height = 0.32
+    particle.radius = 0.30
+    particle.height = 0.42
+    particle.radial_segments = 8
+    particle.rings = 4
+    var smoke_mat = StandardMaterial3D.new()
+    smoke_mat.albedo_color = Color(0.24, 0.25, 0.25, 0.22)
+    smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    smoke_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    particle.material = smoke_mat
     var material = ParticleProcessMaterial.new()
     material.direction = Vector3.UP
-    material.spread = 180.0
-    material.initial_velocity_min = 1.0
-    material.initial_velocity_max = 3.5
-    material.gravity = Vector3(0.0, 1.0, 0.0)
-    material.scale_min = 1.0
-    material.scale_max = 2.5
-    material.color = Color(0.22, 0.22, 0.22, 0.75)
+    material.spread = 42.0
+    material.initial_velocity_min = 0.35
+    material.initial_velocity_max = 1.25
+    material.gravity = Vector3(0.0, 0.35, 0.0)
+    material.scale_min = 2.2
+    material.scale_max = 4.0
+    material.color = Color(0.75, 0.76, 0.76, 0.45)
     smoke.process_material = material
     smoke.draw_pass_1 = particle
     get_tree().current_scene.add_child(smoke)
