@@ -43,6 +43,7 @@ var ammo_by_weapon = [30, 8, 0]
 var max_ammo_by_weapon = [30, 8, 0]
 var reloading = false
 var firing_pose_timer: float = 0.0
+var weapon_switch_tween: Tween
 var fire_held = false
 var fire_cooldown = 0.0
 var reload_magazine: MeshInstance3D
@@ -428,10 +429,35 @@ func toggle_camera():
 
 func switch_weapon():
     fire_held = false
-    if reloading:
+    if reloading or not is_alive:
         return
     weapon_index = (weapon_index + 1) % weapon_names.size()
     update_weapon()
+    play_weapon_switch_animation()
+
+func play_weapon_switch_animation():
+    if weapon_switch_tween and weapon_switch_tween.is_running():
+        weapon_switch_tween.kill()
+    weapon_switch_tween = create_tween()
+    weapon_switch_tween.set_parallel(true)
+
+    if first_person_weapon and weapon_index != 2:
+        first_person_weapon.scale = Vector3.ONE * 0.78
+        weapon_switch_tween.tween_property(first_person_weapon, "scale", Vector3.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    if first_person_melee and weapon_index == 2:
+        first_person_melee.scale = Vector3.ONE * 0.72
+        weapon_switch_tween.tween_property(first_person_melee, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+    var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
+    var world_machete = get_node_or_null("PlayerVisual/VisibleMachete")
+    if world_rifle and weapon_index != 2:
+        var rifle_target_scale = Vector3(1.35, 1.15, 1.2) if weapon_index == 1 else Vector3.ONE
+        world_rifle.scale = rifle_target_scale * 0.78
+        weapon_switch_tween.tween_property(world_rifle, "scale", rifle_target_scale, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    if world_machete and weapon_index == 2:
+        world_machete.scale = Vector3.ONE * 0.72
+        weapon_switch_tween.tween_property(world_machete, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    play_effect_sound(520.0, 0.045)
 
 func update_weapon():
     if weapon:
