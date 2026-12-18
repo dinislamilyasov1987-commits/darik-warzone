@@ -15,6 +15,7 @@ signal crouch_pressed
 signal quit_match_pressed
 signal reload_pressed
 signal look_input(delta: Vector2)
+signal aim_assist_changed(enabled: bool)
 
 var joystick_center = Vector2.ZERO
 var joystick_active = false
@@ -38,6 +39,7 @@ var button_scale := 1.0
 var controls_opacity := 0.92
 var left_handed := false
 var haptics_enabled := true
+var aim_assist_enabled := true
 
 func _ready():
     layer = 100
@@ -271,7 +273,7 @@ func create_settings_menu():
     settings_panel = Panel.new()
     settings_panel.name = "ControlsSettingsPanel"
     settings_panel.position = Vector2(18, 120)
-    settings_panel.size = Vector2(350, 340)
+    settings_panel.size = Vector2(350, 396)
     settings_panel.visible = false
     settings_panel.z_index = 220
     var panel_style = StyleBoxFlat.new()
@@ -312,6 +314,14 @@ func create_settings_menu():
     settings_panel.add_child(haptics_button)
     haptics_button.pressed.connect(_toggle_haptics.bind(haptics_button))
 
+    var assist_button = Button.new()
+    assist_button.text = "ПОМОЩЬ ПРИЦЕЛА: ВКЛ" if aim_assist_enabled else "ПОМОЩЬ ПРИЦЕЛА: ВЫКЛ"
+    assist_button.position = Vector2(14, 322)
+    assist_button.size = Vector2(260, 46)
+    assist_button.add_theme_font_size_override("font_size", 14)
+    settings_panel.add_child(assist_button)
+    assist_button.pressed.connect(_toggle_aim_assist.bind(assist_button))
+
 func _add_settings_slider(caption: String, y: float, min_value: float, max_value: float, step_value: float, current: float, setting: String):
     var label = Label.new()
     label.text = caption
@@ -344,6 +354,7 @@ func _load_settings():
         controls_opacity = clampf(float(config.get_value("controls", "opacity", 0.92)), 0.35, 1.0)
         left_handed = bool(config.get_value("controls", "left_handed", false))
         haptics_enabled = bool(config.get_value("controls", "haptics", true))
+        aim_assist_enabled = bool(config.get_value("controls", "aim_assist", true))
 
 func _save_settings():
     var config = ConfigFile.new()
@@ -353,6 +364,7 @@ func _save_settings():
     config.set_value("controls", "opacity", controls_opacity)
     config.set_value("controls", "left_handed", left_handed)
     config.set_value("controls", "haptics", haptics_enabled)
+    config.set_value("controls", "aim_assist", aim_assist_enabled)
     config.save("user://controls_layout.cfg")
 
 func _apply_control_appearance():
@@ -368,6 +380,12 @@ func _vibrate_feedback():
         return
     if OS.has_feature("android") or OS.has_feature("ios"):
         Input.vibrate_handheld(24)
+
+func _toggle_aim_assist(button: Button):
+    aim_assist_enabled = not aim_assist_enabled
+    button.text = "ПОМОЩЬ ПРИЦЕЛА: ВКЛ" if aim_assist_enabled else "ПОМОЩЬ ПРИЦЕЛА: ВЫКЛ"
+    aim_assist_changed.emit(aim_assist_enabled)
+    _save_settings()
 
 func _toggle_haptics(button: Button):
     haptics_enabled = not haptics_enabled
