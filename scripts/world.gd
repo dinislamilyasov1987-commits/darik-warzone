@@ -68,6 +68,7 @@ func _ready():
 	create_scenery()
 	create_distant_hills()
 	create_cover()
+	create_industrial_details()
 	create_bases()
 	create_player()
 	create_bots()
@@ -474,6 +475,103 @@ func create_distant_hills():
 		hill_material.roughness = 1.0
 		hill.material_override = hill_material
 		add_child(hill)
+
+
+func create_industrial_details():
+	# Industrial combat zone: containers and crates sit on the outer flanks,
+	# keeping the central sightlines and both team spawn areas open.
+	create_container(Vector3(-18.0, 0.0, -12.0), Color(0.20, 0.27, 0.29), Color(0.78, 0.48, 0.12), "A-07")
+	create_container(Vector3(18.0, 0.0, 12.0), Color(0.31, 0.19, 0.16), Color(0.76, 0.16, 0.10), "B-12")
+
+	# Small stacks of supply crates create extra flank cover.
+	create_cover_piece(Vector3(-12.5, 0.62, 15.0), Vector3(1.45, 1.24, 1.35), Color(0.27, 0.30, 0.22))
+	create_cover_piece(Vector3(12.5, 0.62, -15.0), Vector3(1.45, 1.24, 1.35), Color(0.27, 0.30, 0.22))
+	for crate_data in [
+		[Vector3(-12.5, 1.28, 15.0), Vector3(0.92, 0.08, 1.40)],
+		[Vector3(12.5, 1.28, -15.0), Vector3(0.92, 0.08, 1.40)]
+	]:
+		add_box_part(self, "CrateTopStrap", crate_data[0], crate_data[1], Color(0.12, 0.15, 0.12))
+
+	# Weathered fuel drums are visual landmarks beside the outer cover.
+	create_barrel(Vector3(-21.0, 0.0, -10.0), Color(0.36, 0.25, 0.12))
+	create_barrel(Vector3(-15.0, 0.0, 17.0), Color(0.30, 0.32, 0.29))
+	create_barrel(Vector3(21.0, 0.0, 10.0), Color(0.36, 0.25, 0.12))
+	create_barrel(Vector3(15.0, 0.0, -17.0), Color(0.30, 0.32, 0.29))
+
+	# Faded lane markings make the central route read more clearly.
+	var road_material = Color(0.43, 0.43, 0.35)
+	for mark_index in range(7):
+		var mark_z := -15.0 + float(mark_index) * 5.0
+		add_box_part(self, "RoadDash" + str(mark_index), Vector3(0.0, 0.012, mark_z), Vector3(0.16, 0.018, 2.0), road_material)
+	# Yellow-black warning paint near the two container approaches.
+	for side in [-1.0, 1.0]:
+		for stripe_index in range(3):
+			var stripe_x := side * (15.2 + float(stripe_index) * 0.42)
+			add_box_part(self, "WarningStripe", Vector3(stripe_x, 0.014, side * 12.0), Vector3(0.20, 0.02, 1.8), Color(0.72, 0.52, 0.16))
+
+
+func create_container(pos: Vector3, container_color: Color, accent_color: Color, code: String) -> void:
+	var size := Vector3(4.6, 2.4, 1.9)
+	create_cover_piece(pos + Vector3(0.0, size.y * 0.5, 0.0), size, container_color)
+	var container := get_child(get_child_count() - 1) as StaticBody3D
+	container.name = "CargoContainer_" + code.replace("-", "_")
+
+	var rib_color := container_color.darkened(0.22)
+	for rib_index in range(11):
+		var rib_x := -2.05 + float(rib_index) * 0.41
+		add_box_part(container, "VerticalRib", Vector3(rib_x, 0.0, -0.965), Vector3(0.055, 2.18, 0.045), rib_color)
+		add_box_part(container, "VerticalRibBack", Vector3(rib_x, 0.0, 0.965), Vector3(0.055, 2.18, 0.045), rib_color)
+
+	# Reinforced corner posts and a simple identification panel.
+	for corner_x in [-2.18, 2.18]:
+		for corner_z in [-0.98, 0.98]:
+			add_box_part(container, "CornerPost", Vector3(corner_x, 0.0, corner_z), Vector3(0.13, 2.35, 0.13), accent_color.darkened(0.28))
+	add_box_part(container, "ContainerIDPlate", Vector3(0.0, 0.58, -0.995), Vector3(0.72, 0.28, 0.035), accent_color)
+	add_box_part(container, "ContainerBottomRail", Vector3(0.0, -1.12, -0.99), Vector3(4.35, 0.10, 0.07), rib_color)
+	add_box_part(container, "ContainerTopRail", Vector3(0.0, 1.12, -0.99), Vector3(4.35, 0.10, 0.07), rib_color)
+
+
+func create_barrel(pos: Vector3, barrel_color: Color) -> void:
+	var body := StaticBody3D.new()
+	body.name = "IndustrialBarrel"
+	body.position = pos + Vector3(0.0, 0.48, 0.0)
+	add_child(body)
+
+	var barrel_mesh := CylinderMesh.new()
+	barrel_mesh.top_radius = 0.36
+	barrel_mesh.bottom_radius = 0.36
+	barrel_mesh.height = 0.96
+	barrel_mesh.radial_segments = 12
+	var visual := MeshInstance3D.new()
+	visual.mesh = barrel_mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = barrel_color
+	material.roughness = 0.88
+	visual.material_override = material
+	body.add_child(visual)
+
+	var cap_material := StandardMaterial3D.new()
+	cap_material.albedo_color = barrel_color.lightened(0.18)
+	cap_material.metallic = 0.35
+	cap_material.roughness = 0.55
+	for cap_y in [-0.38, 0.38]:
+		var cap := MeshInstance3D.new()
+		var cap_mesh := CylinderMesh.new()
+		cap_mesh.top_radius = 0.365
+		cap_mesh.bottom_radius = 0.365
+		cap_mesh.height = 0.045
+		cap_mesh.radial_segments = 12
+		cap.mesh = cap_mesh
+		cap.position.y = cap_y
+		cap.material_override = cap_material
+		body.add_child(cap)
+
+	var collision := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.36
+	shape.height = 0.96
+	collision.shape = shape
+	body.add_child(collision)
 
 
 func create_cover():
