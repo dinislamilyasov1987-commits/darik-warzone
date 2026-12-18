@@ -681,9 +681,7 @@ func explode_grenade(grenade):
         return
     create_grenade_blast(grenade.global_position)
     create_smoke(grenade.global_position)
-    play_effect_sound(52.0, 0.55)
-    play_effect_sound(88.0, 0.32)
-    play_effect_sound(145.0, 0.16)
+    play_grenade_explosion_sound()
     var query = PhysicsShapeQueryParameters3D.new()
     var sphere = SphereShape3D.new()
     sphere.radius = 4.0
@@ -691,11 +689,51 @@ func explode_grenade(grenade):
     query.transform = Transform3D(Basis.IDENTITY, grenade.global_position)
     query.exclude = [grenade.get_rid(), get_rid()]
     var hits = get_world_3d().direct_space_state.intersect_shape(query, 32)
+    var grenade_kills := 0
+    var counted_targets: Array[Node] = []
     for hit in hits:
         var target = hit.collider
-        if target and target.has_method("take_damage"):
+        if target and target.has_method("take_damage") and not counted_targets.has(target):
+            counted_targets.append(target)
+            var was_alive = bool(target.get("is_alive"))
             target.take_damage(100, team, player_name)
+            if was_alive and not bool(target.get("is_alive")):
+                grenade_kills += 1
+    if grenade_kills >= 3:
+        var hud = get_parent().get_node_or_null("HUD") if get_parent() else null
+        if hud and hud.has_method("show_combat_notice"):
+            hud.show_combat_notice(player_name, "МУЛЬТИКИЛЛ ×%d" % grenade_kills)
     grenade.queue_free()
+
+func play_grenade_explosion_sound() -> void:
+    var rate := 22050
+    var duration := 0.95
+    var count := int(rate * duration)
+    var bytes := PackedByteArray()
+    bytes.resize(count * 2)
+    for i in range(count):
+        var t := float(i) / rate
+        var progress := float(i) / float(count)
+        var decay := exp(-t * 4.8)
+        var bass := sin(TAU * (72.0 - 42.0 * progress) * t) * 0.72
+        var mid := sin(TAU * (118.0 - 68.0 * progress) * t) * 0.22
+        var noise := randf_range(-1.0, 1.0) * exp(-t * 13.0) * 0.58
+        var transient := noise if t < 0.24 else 0.0
+        var rumble := sin(TAU * 38.0 * t) * exp(-t * 2.8) * 0.24
+        var sample := (bass + mid) * decay + transient + rumble
+        bytes.encode_s16(i * 2, int(clamp(sample * 0.72, -1.0, 1.0) * 32767.0))
+    var stream := AudioStreamWAV.new()
+    stream.format = AudioStreamWAV.FORMAT_16_BITS
+    stream.mix_rate = rate
+    stream.stereo = false
+    stream.data = bytes
+    var sound := AudioStreamPlayer.new()
+    sound.stream = stream
+    sound.volume_db = 1.5
+    get_tree().current_scene.add_child(sound)
+    sound.finished.connect(sound.queue_free)
+    sound.play()
+
 
 func create_grenade_blast(pos: Vector3):
     var blast = Node3D.new()
