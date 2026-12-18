@@ -673,6 +673,53 @@ func update_armor_display() -> void:
         vest_label.text = "БРОНЯ  %d / 70" % int(ceil(vest_value))
 
 
+func show_damage_flash() -> void:
+    var old = get_node_or_null("DamageFlash")
+    if old:
+        old.queue_free()
+
+    var frame := Control.new()
+    frame.name = "DamageFlash"
+    frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    frame.modulate.a = 0.0
+    add_child(frame)
+
+    var edge_color := Color(0.85, 0.035, 0.025, 0.62)
+    var top := ColorRect.new()
+    top.anchor_right = 1.0
+    top.offset_bottom = 30.0
+    top.color = edge_color
+    frame.add_child(top)
+
+    var bottom := ColorRect.new()
+    bottom.anchor_left = 0.0
+    bottom.anchor_top = 1.0
+    bottom.anchor_right = 1.0
+    bottom.offset_top = -30.0
+    bottom.color = edge_color
+    frame.add_child(bottom)
+
+    var left := ColorRect.new()
+    left.anchor_bottom = 1.0
+    left.offset_right = 30.0
+    left.color = edge_color
+    frame.add_child(left)
+
+    var right := ColorRect.new()
+    right.anchor_left = 1.0
+    right.anchor_bottom = 1.0
+    right.offset_left = -30.0
+    right.color = edge_color
+    frame.add_child(right)
+
+    var tween := create_tween()
+    tween.tween_property(frame, "modulate:a", 0.85, 0.06)
+    tween.tween_interval(0.08)
+    tween.tween_property(frame, "modulate:a", 0.0, 0.32)
+    tween.tween_callback(frame.queue_free)
+
+
 func show_armor_hit(hit_zone: String, armor_left: float) -> void:
     var old = get_node_or_null("ArmorHitNotice")
     if old:
