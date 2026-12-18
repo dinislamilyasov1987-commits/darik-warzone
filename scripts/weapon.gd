@@ -125,16 +125,28 @@ func create_shell_casing(camera: Camera3D, compact: bool = false):
     casing_material.roughness = 0.3
     casing.material_override = casing_material
     get_tree().current_scene.add_child(casing)
+
     var basis := camera.global_transform.basis
     casing.global_position = camera.global_position + basis.x * 0.20 + basis.y * -0.12 + basis.z * -0.32
     casing.global_rotation = camera.global_rotation + Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
+
+    # Короткая дуга, отскок и затухание делают гильзу заметнее.
+    var side_distance := randf_range(0.32, 0.48) if compact else randf_range(0.42, 0.62)
+    var forward_distance := randf_range(-0.10, 0.08)
+    var start_position := casing.global_position
+    var middle_position := start_position + basis.x * side_distance + basis.y * randf_range(0.12, 0.22) + basis.z * forward_distance
+    var landing_position := middle_position + basis.x * randf_range(0.08, 0.16) + basis.y * -randf_range(0.18, 0.28)
+
     var tween := create_tween()
     tween.set_parallel(true)
-    var travel := basis.x * randf_range(0.35, 0.55) + basis.y * randf_range(-0.25, 0.12) + basis.z * randf_range(-0.12, 0.12)
-    tween.tween_property(casing, "global_position", casing.global_position + travel, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-    tween.tween_property(casing, "global_rotation", casing.global_rotation + Vector3(5.0, 4.0, 6.0), 0.38)
-    tween.chain().tween_property(casing_material, "albedo_color:a", 0.0, 0.18)
-    tween.chain().tween_callback(casing.queue_free)
+    tween.tween_property(casing, "global_position", middle_position, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.tween_property(casing, "global_rotation", casing.global_rotation + Vector3(3.0, 2.5, 4.0), 0.16)
+    tween.chain().set_parallel(true)
+    tween.tween_property(casing, "global_position", landing_position, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    tween.tween_property(casing, "global_rotation", casing.global_rotation + Vector3(5.0, 4.0, 6.0), 0.20)
+    tween.chain().tween_interval(0.28)
+    tween.tween_property(casing_material, "albedo_color:a", 0.0, 0.16)
+    tween.tween_callback(casing.queue_free)
 
 
 func show_headshot_marker():
