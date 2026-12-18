@@ -31,6 +31,12 @@ var dragged_item: Control = null
 var dragged_touch = -1
 var layout_panel: Panel
 var layout_button: Button
+var settings_button: Button
+var settings_panel: Panel
+var look_sensitivity := 1.0
+var button_scale := 1.0
+var controls_opacity := 0.92
+var left_handed := false
 
 func _ready():
     layer = 100
@@ -40,7 +46,10 @@ func _ready():
     create_look_pad()
     create_buttons()
     create_layout_menu()
+    create_settings_menu()
+    _load_settings()
     _load_layout()
+    _apply_control_appearance()
     var startup_config = ConfigFile.new()
     if startup_config.load("user://controls_layout.cfg") == OK and bool(startup_config.get_value("layout", "open_editor_on_start", false)):
         startup_config.set_value("layout", "open_editor_on_start", false)
@@ -213,11 +222,13 @@ func create_layout_menu():
     layout_button.add_theme_font_size_override("font_size", 14)
     add_child(layout_button)
     layout_button.pressed.connect(_toggle_layout_editor)
+    layout_button.z_index = 210
 
     layout_panel = Panel.new()
     layout_panel.position = Vector2(180, 18)
     layout_panel.size = Vector2(470, 58)
     layout_panel.visible = false
+    layout_panel.z_index = 210
     var panel_style = StyleBoxFlat.new()
     panel_style.bg_color = Color(0.035, 0.055, 0.065, 0.94)
     panel_style.border_color = Color(0.35, 0.68, 0.78, 0.9)
@@ -247,6 +258,130 @@ func create_layout_menu():
     layout_panel.add_child(reset_button)
     reset_button.pressed.connect(_reset_layout)
 
+func create_settings_menu():
+    settings_button = Button.new()
+    settings_button.text = "⚙ УПРАВЛЕНИЕ"
+    settings_button.position = Vector2(18, 68)
+    settings_button.size = Vector2(170, 44)
+    settings_button.z_index = 220
+    settings_button.add_theme_font_size_override("font_size", 14)
+    add_child(settings_button)
+
+    settings_panel = Panel.new()
+    settings_panel.name = "ControlsSettingsPanel"
+    settings_panel.position = Vector2(18, 120)
+    settings_panel.size = Vector2(350, 286)
+    settings_panel.visible = false
+    settings_panel.z_index = 220
+    var panel_style = StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.025, 0.045, 0.055, 0.97)
+    panel_style.border_color = Color(0.25, 0.75, 0.9, 0.9)
+    panel_style.set_border_width_all(2)
+    panel_style.set_corner_radius_all(12)
+    settings_panel.add_theme_stylebox_override("panel", panel_style)
+    add_child(settings_panel)
+    settings_button.pressed.connect(func(): settings_panel.visible = not settings_panel.visible)
+
+    var title = Label.new()
+    title.text = "НАСТРОЙКИ УПРАВЛЕНИЯ"
+    title.position = Vector2(14, 10)
+    title.size = Vector2(320, 28)
+    title.add_theme_font_size_override("font_size", 17)
+    title.add_theme_color_override("font_color", Color(0.55, 0.88, 1.0))
+    settings_panel.add_child(title)
+
+    _add_settings_slider("ЧУВСТВИТЕЛЬНОСТЬ КАМЕРЫ", 48, 0.5, 2.0, 0.1, look_sensitivity, "sensitivity")
+    _add_settings_slider("РАЗМЕР КНОПОК", 104, 0.75, 1.3, 0.05, button_scale, "size")
+    _add_settings_slider("ПРОЗРАЧНОСТЬ КНОПОК", 160, 0.35, 1.0, 0.05, controls_opacity, "opacity")
+
+    var handed_button = Button.new()
+    handed_button.text = "ЛЕВАЯ РАСКЛАДКА: ВЫКЛ"
+    handed_button.position = Vector2(14, 218)
+    handed_button.size = Vector2(230, 48)
+    handed_button.add_theme_font_size_override("font_size", 14)
+    settings_panel.add_child(handed_button)
+    handed_button.pressed.connect(_toggle_handedness)
+    _update_handed_button(handed_button)
+
+func _add_settings_slider(caption: String, y: float, min_value: float, max_value: float, step_value: float, current: float, setting: String):
+    var label = Label.new()
+    label.text = caption
+    label.position = Vector2(14, y)
+    label.size = Vector2(310, 20)
+    label.add_theme_font_size_override("font_size", 13)
+    label.add_theme_color_override("font_color", Color(0.82, 0.9, 0.94))
+    settings_panel.add_child(label)
+    var slider = HSlider.new()
+    slider.position = Vector2(14, y + 22)
+    slider.size = Vector2(310, 22)
+    slider.min_value = min_value
+    slider.max_value = max_value
+    slider.step = step_value
+    slider.value = current
+    settings_panel.add_child(slider)
+    match setting:
+        "sensitivity":
+            slider.value_changed.connect(_on_sensitivity_changed)
+        "size":
+            slider.value_changed.connect(_on_size_changed)
+        "opacity":
+            slider.value_changed.connect(_on_opacity_changed)
+
+func _load_settings():
+    var config = ConfigFile.new()
+    if config.load("user://controls_layout.cfg") == OK:
+        look_sensitivity = clampf(float(config.get_value("controls", "sensitivity", 1.0)), 0.5, 2.0)
+        button_scale = clampf(float(config.get_value("controls", "button_scale", 1.0)), 0.75, 1.3)
+        controls_opacity = clampf(float(config.get_value("controls", "opacity", 0.92)), 0.35, 1.0)
+        left_handed = bool(config.get_value("controls", "left_handed", false))
+
+func _save_settings():
+    var config = ConfigFile.new()
+    config.load("user://controls_layout.cfg")
+    config.set_value("controls", "sensitivity", look_sensitivity)
+    config.set_value("controls", "button_scale", button_scale)
+    config.set_value("controls", "opacity", controls_opacity)
+    config.set_value("controls", "left_handed", left_handed)
+    config.save("user://controls_layout.cfg")
+
+func _apply_control_appearance():
+    for key in layout_items:
+        var control: Control = layout_items[key]
+        control.modulate = Color(1.0, 1.0, 1.0, controls_opacity)
+        if control is Button:
+            control.scale = Vector2(button_scale, button_scale)
+            control.pivot_offset = control.size * 0.5
+
+func _on_sensitivity_changed(value: float):
+    look_sensitivity = value
+    _save_settings()
+
+func _on_size_changed(value: float):
+    button_scale = value
+    _apply_control_appearance()
+    _save_settings()
+
+func _on_opacity_changed(value: float):
+    controls_opacity = value
+    _apply_control_appearance()
+    _save_settings()
+
+func _update_handed_button(button: Button):
+    button.text = "ЛЕВАЯ РАСКЛАДКА: ВКЛ" if left_handed else "ЛЕВАЯ РАСКЛАДКА: ВЫКЛ"
+
+func _toggle_handedness():
+    left_handed = not left_handed
+    var viewport_size = get_viewport().get_visible_rect().size
+    for key in layout_items:
+        var control: Control = layout_items[key]
+        control.position.x = viewport_size.x - control.position.x - control.size.x
+    _update_joystick_center()
+    for child in settings_panel.get_children():
+        if child is Button and child.text.begins_with("ЛЕВАЯ РАСКЛАДКА"):
+            _update_handed_button(child)
+    _save_layout()
+    _save_settings()
+
 func _toggle_layout_editor():
     layout_edit_mode = not layout_edit_mode
     layout_panel.visible = layout_edit_mode
@@ -259,10 +394,18 @@ func _toggle_layout_editor():
 
 func _save_layout():
     var config = ConfigFile.new()
+    config.load("user://controls_layout.cfg")
     var viewport_size = get_viewport().get_visible_rect().size
     for key in layout_items:
         var control: Control = layout_items[key]
-        config.set_value("layout", key, Vector2(control.position.x / viewport_size.x, control.position.y / viewport_size.y))
+        var save_position = control.position
+        if left_handed:
+            save_position.x = viewport_size.x - control.position.x - control.size.x
+        config.set_value("layout", key, Vector2(save_position.x / viewport_size.x, save_position.y / viewport_size.y))
+    config.set_value("controls", "sensitivity", look_sensitivity)
+    config.set_value("controls", "button_scale", button_scale)
+    config.set_value("controls", "opacity", controls_opacity)
+    config.set_value("controls", "left_handed", left_handed)
     config.save("user://controls_layout.cfg")
     layout_edit_mode = false
     layout_panel.visible = false
@@ -280,15 +423,19 @@ func _load_layout():
             var normalized: Vector2 = config.get_value("layout", key)
             var control: Control = layout_items[key]
             control.position = Vector2(normalized.x * viewport_size.x, normalized.y * viewport_size.y)
+            if left_handed:
+                control.position.x = viewport_size.x - control.position.x - control.size.x
     _update_joystick_center()
 
 func _reset_layout():
+    var viewport_size = get_viewport().get_visible_rect().size
     for key in layout_items:
         var control: Control = layout_items[key]
         control.position = layout_defaults[key]
+        if left_handed:
+            control.position.x = viewport_size.x - control.position.x - control.size.x
     _update_joystick_center()
-    var config = ConfigFile.new()
-    config.save("user://controls_layout.cfg")
+    _save_layout()
 
 func _update_joystick_center():
     if is_instance_valid(joystick_base):
@@ -336,7 +483,7 @@ func _input(event):
         if event.index == joystick_touch:
             update_joystick(event.position)
         elif event.index == look_touch:
-            look_input.emit(event.relative)
+            look_input.emit(event.relative * look_sensitivity)
 
 func update_joystick(screen_position):
     var center_on_screen = joystick_base.position + joystick_base.size * 0.5
