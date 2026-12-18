@@ -8,6 +8,8 @@ var match_time_left = 300.0
 var match_over = false
 var match_started = false
 var intro_music_player: AudioStreamPlayer
+var animated_grass: Array[Node3D] = []
+var scenery_time = 0.0
 
 
 func play_intro_christmas_music():
@@ -60,6 +62,7 @@ func _ready():
 	create_environment()
 	create_ground()
 	create_scenery()
+	create_distant_hills()
 	create_cover()
 	create_bases()
 	create_player()
@@ -176,6 +179,7 @@ func play_countdown_beep(number: int):
 	sound.finished.connect(sound.queue_free)
 
 func _process(delta):
+	_animate_scenery(delta)
 	if not match_started or match_over:
 		return
 	match_time_left = maxf(match_time_left - delta, 0.0)
@@ -322,7 +326,50 @@ func create_scenery():
 			tuft.position = grass_positions[i] + Vector3(float(blade - 1) * 0.12, 0.17, float(blade % 2) * 0.08)
 			tuft.rotation.z = float(blade - 1) * 0.22
 			tuft.material_override = grass_material
+			tuft.set_meta("base_rotation", tuft.rotation.z)
+			tuft.set_meta("sway_phase", float(i) * 0.83 + float(blade) * 0.47)
+			animated_grass.append(tuft)
 			add_child(tuft)
+
+
+func _animate_scenery(delta: float):
+	scenery_time += delta
+	for tuft in animated_grass:
+		if is_instance_valid(tuft):
+			var base_rotation: float = float(tuft.get_meta("base_rotation", 0.0))
+			var phase: float = float(tuft.get_meta("sway_phase", 0.0))
+			tuft.rotation.z = base_rotation + sin(scenery_time * 1.5 + phase) * 0.075
+
+
+func create_distant_hills():
+	# Soft low-poly hills sit beyond the playable area and are visual-only.
+	var hill_colors = [
+		Color(0.20, 0.27, 0.27),
+		Color(0.24, 0.30, 0.29),
+		Color(0.18, 0.24, 0.25),
+		Color(0.28, 0.31, 0.29)
+	]
+	var hill_positions = [
+		Vector3(-29, -1.0, -31), Vector3(-15, -1.4, -35),
+		Vector3(2, -1.2, -36), Vector3(20, -1.0, -33),
+		Vector3(31, -1.3, -20), Vector3(-32, -1.2, 8),
+		Vector3(31, -1.1, 13)
+	]
+	for i in range(hill_positions.size()):
+		var hill = MeshInstance3D.new()
+		hill.name = "DistantHill" + str(i)
+		var hill_mesh = SphereMesh.new()
+		hill_mesh.radial_segments = 8
+		hill_mesh.rings = 4
+		hill.mesh = hill_mesh
+		hill.position = hill_positions[i]
+		hill.scale = Vector3(7.0 + float(i % 3) * 1.8, 3.2 + float(i % 2), 5.0)
+		hill.rotation.y = float(i) * 0.61
+		var hill_material = StandardMaterial3D.new()
+		hill_material.albedo_color = hill_colors[i % hill_colors.size()]
+		hill_material.roughness = 1.0
+		hill.material_override = hill_material
+		add_child(hill)
 
 
 func create_cover():
