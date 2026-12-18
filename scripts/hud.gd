@@ -215,7 +215,7 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     panel.scale = Vector2(0.96, 0.96)
 
     var layout = VBoxContainer.new()
-    layout.add_theme_constant_override("separation", 9)
+    layout.add_theme_constant_override("separation", 6)
     panel.add_child(layout)
 
     var top_line = Label.new()
@@ -290,8 +290,10 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
 
     var results_scroll = ScrollContainer.new()
     results_scroll.name = "ResultsScroll"
-    results_scroll.custom_minimum_size = Vector2(0, 120)
+    results_scroll.custom_minimum_size = Vector2(0, 0)
     results_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    results_scroll.size_flags_stretch_ratio = 1.0
+    results_scroll.clip_contents = true
     results_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     results_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     layout.add_child(results_scroll)
@@ -318,7 +320,7 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
 
     var menu_button = Button.new()
     menu_button.text = "В ГЛАВНОЕ МЕНЮ"
-    menu_button.custom_minimum_size = Vector2(0, 48)
+    menu_button.custom_minimum_size = Vector2(0, 44)
     menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     menu_button.add_theme_font_size_override("font_size", 17)
     _style_result_button(menu_button, Color(0.13, 0.19, 0.25), Color(0.24, 0.34, 0.43))
@@ -327,7 +329,7 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
 
     var replay_button = Button.new()
     replay_button.text = "▶   ИГРАТЬ СНОВА"
-    replay_button.custom_minimum_size = Vector2(0, 52)
+    replay_button.custom_minimum_size = Vector2(0, 46)
     replay_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     replay_button.add_theme_font_size_override("font_size", 19)
     _style_result_button(replay_button, Color(0.10, 0.34, 0.27), Color(0.16, 0.52, 0.39))
