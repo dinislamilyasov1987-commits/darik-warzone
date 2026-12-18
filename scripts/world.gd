@@ -1334,7 +1334,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		for side in [-1.0, 1.0]:
 			var glove_side := "Left" if side < 0.0 else "Right"
 			for finger_index in range(4):
-				var finger_x := side * 0.38 + (float(finger_index) - 1.5) * 0.045
+				var finger_x: float = side * 0.38 + (float(finger_index) - 1.5) * 0.045
 				add_ellipsoid_part(soldier, glove_side + "ExposedFingertip" + str(finger_index), Vector3(finger_x, 0.015, -0.405), Vector3(0.045, 0.075, 0.045), Color(0.62, 0.43, 0.32))
 	# Clear team identifiers on both sleeves, visible on every player and bot.
 	add_box_part(soldier, "LeftTeamPatch", Vector3(-0.48, 0.43, -0.205), Vector3(0.16, 0.13, 0.045), team_color)
