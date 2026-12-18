@@ -17,6 +17,8 @@ var bot_name_counters := {"blue": 0, "red": 0}
 var map_environment: Environment
 var map_sky_material: ProceduralSkyMaterial
 var map_sun_light: DirectionalLight3D
+var storm_flash_light: OmniLight3D
+var thunder_timer: float = 7.0
 
 
 func play_intro_christmas_music():
@@ -202,6 +204,7 @@ func _process(delta):
 	_animate_scenery(delta)
 	_process_network_sync(delta)
 	_update_day_cycle()
+	_process_storm(delta)
 	if not match_started or match_over:
 		return
 	match_time_left = maxf(match_time_left - delta, 0.0)
@@ -422,6 +425,16 @@ func create_weather_effects() -> void:
 	rain.visibility_aabb = AABB(Vector3(-25.0, -8.0, -25.0), Vector3(50.0, 20.0, 50.0))
 	add_child(rain)
 
+	# A brief, distant sky flash; no real-time shadows to protect mobile performance.
+	storm_flash_light = OmniLight3D.new()
+	storm_flash_light.name = "StormLightningFlash"
+	storm_flash_light.position = Vector3(0.0, 17.0, 0.0)
+	storm_flash_light.light_color = Color(0.72, 0.82, 1.0)
+	storm_flash_light.light_energy = 0.0
+	storm_flash_light.omni_range = 58.0
+	storm_flash_light.shadow_enabled = false
+	add_child(storm_flash_light)
+
 	# Thin reflective patches sit just above the ground; they are visual only.
 	var puddle_material := StandardMaterial3D.new()
 	puddle_material.albedo_color = Color(0.12, 0.19, 0.23, 0.72)
@@ -449,6 +462,61 @@ func create_weather_effects() -> void:
 		puddle.position = spot[0]
 		puddle.rotation_degrees.y = float(index * 29)
 		add_child(puddle)
+
+
+
+func _process_storm(delta: float) -> void:
+	if not is_instance_valid(storm_flash_light):
+		return
+	thunder_timer -= delta
+	if thunder_timer > 0.0:
+		return
+	thunder_timer = randf_range(13.0, 25.0)
+	_trigger_lightning()
+
+
+func _trigger_lightning() -> void:
+	if not is_instance_valid(storm_flash_light):
+		return
+	storm_flash_light.light_energy = randf_range(2.2, 3.4)
+	var flash := create_tween()
+	flash.tween_property(storm_flash_light, "light_energy", 0.0, 0.10)
+	flash.tween_interval(0.08)
+	flash.tween_property(storm_flash_light, "light_energy", randf_range(1.0, 1.8), 0.045)
+	flash.tween_property(storm_flash_light, "light_energy", 0.0, 0.22)
+	_play_thunder_after_delay()
+
+
+func _play_thunder_after_delay() -> void:
+	await get_tree().create_timer(0.45).timeout
+	if not is_inside_tree():
+		return
+	var rate: int = 11025
+	var duration: float = 1.8
+	var samples: int = int(rate * duration)
+	var bytes := PackedByteArray()
+	bytes.resize(samples * 2)
+	var phase: float = 0.0
+	for i in range(samples):
+		var t: float = float(i) / float(rate)
+		var envelope: float = exp(-t * 1.65) * minf(1.0, t * 18.0)
+		phase += TAU * (42.0 + 13.0 * sin(t * 2.4)) / float(rate)
+		var rumble: float = sin(phase) * 0.58 + sin(phase * 0.53) * 0.24
+		var noise: float = randf_range(-1.0, 1.0) * 0.18
+		var sample: float = clampf((rumble + noise) * envelope * 0.62, -1.0, 1.0)
+		bytes.encode_s16(i * 2, int(sample * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	var thunder := AudioStreamPlayer.new()
+	thunder.name = "DistantThunder"
+	thunder.stream = stream
+	thunder.volume_db = -10.0
+	add_child(thunder)
+	thunder.finished.connect(thunder.queue_free)
+	thunder.play()
 
 
 func create_scenery():
