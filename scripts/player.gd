@@ -696,9 +696,9 @@ func explode_grenade(grenade):
         var target = hit.collider
         if target and target.has_method("take_damage") and not counted_targets.has(target):
             counted_targets.append(target)
-            var was_alive = bool(target.get("is_alive"))
+            var was_alive: bool = target.get("is_alive") == true
             target.take_damage(100, team, player_name)
-            if was_alive and not bool(target.get("is_alive")):
+            if was_alive and target.get("is_alive") != true:
                 grenade_kills += 1
     if grenade_kills >= 3:
         var hud = get_parent().get_node_or_null("HUD") if get_parent() else null
