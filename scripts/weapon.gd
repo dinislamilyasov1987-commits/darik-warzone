@@ -37,7 +37,12 @@ func get_muzzle_position(camera: Camera3D) -> Vector3:
             return barrel.global_position + (-owner.global_transform.basis.z * 0.18)
         return owner.global_position + Vector3.UP * 1.0 + (-owner.global_transform.basis.z * 0.75)
     if owner and owner.get("first_person"):
-        return camera.global_transform * Vector3(0.30, -0.28, -1.17)
+        # Use the live first-person weapon transform so the tracer follows
+        # the weapon's actual position during aiming and recoil.
+        var view_weapon = owner.get_node_or_null("FirstPersonWeapon")
+        if view_weapon:
+            return view_weapon.global_transform * Vector3(0.0, 0.0, -0.56)
+        return camera.global_position + (-camera.global_transform.basis.z * 0.65)
     return camera.global_position + (-camera.global_transform.basis.z * 0.85)
 
 
