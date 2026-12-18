@@ -20,6 +20,7 @@ var grenade_count = 3
 var first_person_weapon
 var weapon_body_mesh
 var weapon_barrel_mesh
+var step_timer = 0.0
 
 @onready var camera = $Camera3D
 
@@ -80,9 +81,14 @@ func _physics_process(delta):
             rotation.y = camera_yaw
         else:
             rotation.y = atan2(-direction.x, -direction.z)
+        step_timer += delta
+        if step_timer >= 0.42 and is_on_floor():
+            play_effect_sound(90.0, 0.06)
+            step_timer = 0.0
     else:
         velocity.x = move_toward(velocity.x, 0, SPEED)
         velocity.z = move_toward(velocity.z, 0, SPEED)
+        step_timer = 0.0
 
     if (Input.is_action_just_pressed("ui_accept") or mobile_jump) and is_on_floor():
         velocity.y = JUMP_VELOCITY
