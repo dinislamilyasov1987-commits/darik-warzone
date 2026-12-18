@@ -544,7 +544,8 @@ func report_shot_result(is_headshot: bool) -> void:
     var notice_text := "ПОДКАТ • В ГОЛОВУ" if sliding else "В ГОЛОВУ"
     if headshot_streak >= 3:
         notice_text = "МОЗГОЛОМ ×%d" % headshot_streak
-    var hud = get_parent().get_node_or_null("HUD") if get_parent() else null
+    var scene = get_tree().current_scene
+    var hud = scene.get_node_or_null("HUD") if scene else null
     if hud and hud.has_method("show_combat_notice"):
         hud.show_combat_notice(player_name, notice_text)
 
