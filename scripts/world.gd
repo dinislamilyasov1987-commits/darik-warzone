@@ -772,12 +772,19 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 		leg_pivot.name = ("Left" if side < 0.0 else "Right") + "LegPivot"
 		leg_pivot.position = Vector3(side * 0.23, -0.25, 0)
 		soldier.add_child(leg_pivot)
-		add_ellipsoid_part(leg_pivot, "LegMesh", Vector3(0, -0.40, 0), Vector3(0.34, 0.90, 0.38), dark)
-		add_box_part(leg_pivot, "ThighPocket", Vector3(0, -0.27, -0.19), Vector3(0.25, 0.27, 0.10), Color(0.13, 0.17, 0.11))
-		add_ellipsoid_part(leg_pivot, "KneePad", Vector3(0, -0.55, -0.21), Vector3(0.31, 0.23, 0.14), Color(0.16, 0.19, 0.13))
-		add_ellipsoid_part(leg_pivot, "AnkleGuard", Vector3(0, -0.72, -0.06), Vector3(0.36, 0.16, 0.35), Color(0.09, 0.12, 0.08))
-		add_ellipsoid_part(leg_pivot, "BootMesh", Vector3(0, -0.80, -0.10), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
-		add_box_part(leg_pivot, "BootToe", Vector3(0, -0.82, -0.30), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
+		# Separate thigh and shin pivots let the knee bend naturally while walking and crouching.
+		add_ellipsoid_part(leg_pivot, "ThighMesh", Vector3(0, -0.23, 0), Vector3(0.34, 0.52, 0.38), dark)
+		add_box_part(leg_pivot, "ThighPocket", Vector3(0, -0.25, -0.19), Vector3(0.25, 0.24, 0.10), Color(0.13, 0.17, 0.11))
+		var knee_pivot = Node3D.new()
+		knee_pivot.name = ("Left" if side < 0.0 else "Right") + "KneePivot"
+		knee_pivot.position = Vector3(0, -0.48, 0)
+		leg_pivot.add_child(knee_pivot)
+		add_ellipsoid_part(knee_pivot, "KneeJoint", Vector3(0, -0.015, -0.015), Vector3(0.25, 0.25, 0.25), dark)
+		add_ellipsoid_part(knee_pivot, "KneePad", Vector3(0, -0.02, -0.19), Vector3(0.31, 0.23, 0.14), Color(0.16, 0.19, 0.13))
+		add_ellipsoid_part(knee_pivot, "ShinMesh", Vector3(0, -0.22, 0), Vector3(0.29, 0.43, 0.34), dark)
+		add_ellipsoid_part(knee_pivot, "AnkleGuard", Vector3(0, -0.39, -0.06), Vector3(0.36, 0.16, 0.35), Color(0.09, 0.12, 0.08))
+		add_ellipsoid_part(knee_pivot, "BootMesh", Vector3(0, -0.43, -0.10), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
+		add_box_part(knee_pivot, "BootToe", Vector3(0, -0.45, -0.30), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
 
 
 func create_rifle(soldier: Node3D):
