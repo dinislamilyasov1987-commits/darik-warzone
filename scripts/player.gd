@@ -12,6 +12,7 @@ var mobile_direction = Vector2.ZERO
 var mobile_jump = false
 var slide_requested = false
 var sliding = false
+var crouched = false
 var slide_time = 0.0
 var slide_direction = Vector3.ZERO
 var camera_yaw = 0.0
@@ -261,8 +262,9 @@ func _physics_process(delta):
             set_slide_pose(false)
             update_camera()
     elif direction.length() > 0.01:
-        velocity.x = direction.x * SPEED
-        velocity.z = direction.z * SPEED
+        var move_speed := SPEED * (0.52 if crouched else 1.0)
+        velocity.x = direction.x * move_speed
+        velocity.z = direction.z * move_speed
         rotation.y = camera_yaw
         step_timer += delta
         if step_timer >= 0.42 and is_on_floor():
@@ -286,6 +288,8 @@ func _physics_process(delta):
 func start_slide(direction: Vector3):
     if sliding or not is_on_floor():
         return
+    if crouched:
+        toggle_crouch()
     slide_direction = direction
     if slide_direction.length() < 0.1:
         slide_direction = -global_transform.basis.z
@@ -296,6 +300,20 @@ func start_slide(direction: Vector3):
     play_effect_sound(72.0, 0.16)
     rotation.y = camera_yaw
     set_slide_pose(true)
+    update_camera()
+
+func toggle_crouch():
+    if sliding or not is_on_floor():
+        return
+    crouched = not crouched
+    var collision = get_node_or_null("CollisionShape3D")
+    if collision and collision.shape is CapsuleShape3D:
+        collision.shape.height = 1.2 if crouched else 1.8
+        collision.position.y = -0.30 if crouched else 0.0
+    var visual = get_node_or_null("PlayerVisual")
+    if visual:
+        visual.scale.y = 0.78 if crouched else 1.0
+        visual.position.y = -0.20 if crouched else 0.0
     update_camera()
 
 func set_slide_pose(enabled: bool):
@@ -317,7 +335,7 @@ func apply_look(delta: Vector2):
 
 
 func update_camera():
-    var low = 0.35 if sliding else 0.0
+    var low = 0.35 if sliding else (0.22 if crouched else 0.0)
     if first_person:
         camera.position = Vector3(0.0, 1.48 - low, 0.05)
         camera.rotation = Vector3(camera_pitch, 0.0, 0.0)
@@ -473,6 +491,9 @@ func mobile_jump_pressed():
 
 func mobile_slide_pressed():
     slide_requested = true
+
+func mobile_crouch_pressed():
+    toggle_crouch()
 
 func take_damage(amount, attacker_team = "red", attacker_name = "Противник"):
     if not is_alive or attacker_team == team:
