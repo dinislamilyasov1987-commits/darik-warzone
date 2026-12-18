@@ -127,6 +127,14 @@ func _build_menu():
 	play.pressed.connect(_start_game)
 	add_child(play)
 
+	var controls_setup = Button.new()
+	controls_setup.text = "⚙ НАСТРОЙКА КНОПОК"
+	controls_setup.position = Vector2(650, 660)
+	controls_setup.size = Vector2(225, 48)
+	controls_setup.add_theme_font_size_override("font_size", 16)
+	controls_setup.pressed.connect(_open_control_editor)
+	add_child(controls_setup)
+
 	status_label = Label.new()
 	status_label.position = Vector2(470, 665)
 	status_label.size = Vector2(400, 35)
@@ -218,4 +226,10 @@ func _save_loadout():
 
 func _start_game():
 	_save_loadout()
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+func _open_control_editor():
+	var config = ConfigFile.new()
+	config.set_value("layout", "open_editor_on_start", true)
+	config.save("user://controls_layout.cfg")
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
