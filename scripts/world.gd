@@ -1121,26 +1121,21 @@ func create_arm(soldier: Node3D, arm_name: String, side: float, uniform: Color, 
 	pivot.position = Vector3(side * 0.38, 0.48, -0.04)
 	soldier.add_child(pivot)
 
-	add_ellipsoid_part(
-		pivot,
-		"ArmMesh",
-		Vector3(-side * 0.08, -0.20, -0.12),
-		Vector3(0.26, 0.66, 0.28),
-		uniform
-	)
+	# Separate upper arm, elbow and forearm create a more natural silhouette.
+	add_ellipsoid_part(pivot, "UpperArmMesh", Vector3(-side * 0.08, -0.13, -0.12), Vector3(0.29, 0.43, 0.31), uniform)
+	add_ellipsoid_part(pivot, "ShoulderMuscle", Vector3(-side * 0.08, 0.015, -0.015), Vector3(0.34, 0.30, 0.34), uniform)
 
-	add_sphere_part(
-		pivot,
-		"HandMesh",
-		Vector3(-side * 0.08, -0.48, -0.30),
-		0.12,
-		dark
-	)
-	# Layered sleeve, elbow protection and tactical glove details.
-	add_ellipsoid_part(pivot, "ElbowPad", Vector3(-side * 0.08, -0.31, -0.245), Vector3(0.25, 0.20, 0.12), dark)
-	add_box_part(pivot, "ForearmGuard", Vector3(-side * 0.08, -0.39, -0.255), Vector3(0.22, 0.16, 0.075), Color(0.11, 0.14, 0.10))
-	add_box_part(pivot, "WristCuff", Vector3(-side * 0.08, -0.46, -0.27), Vector3(0.20, 0.07, 0.09), Color(0.045, 0.06, 0.045))
-	add_ellipsoid_part(pivot, "GlovePalm", Vector3(-side * 0.08, -0.49, -0.34), Vector3(0.18, 0.13, 0.13), Color(0.045, 0.055, 0.04))
+	var elbow_pivot := Node3D.new()
+	elbow_pivot.name = "ElbowPivot"
+	elbow_pivot.position = Vector3(-side * 0.08, -0.32, -0.13)
+	pivot.add_child(elbow_pivot)
+	add_ellipsoid_part(elbow_pivot, "ElbowJoint", Vector3.ZERO, Vector3(0.25, 0.23, 0.25), uniform)
+	add_ellipsoid_part(elbow_pivot, "ElbowPad", Vector3(0, -0.005, -0.13), Vector3(0.25, 0.19, 0.11), dark)
+	add_ellipsoid_part(elbow_pivot, "ForearmMesh", Vector3(0, -0.17, -0.035), Vector3(0.25, 0.36, 0.27), uniform)
+	add_box_part(elbow_pivot, "ForearmGuard", Vector3(0, -0.18, -0.16), Vector3(0.22, 0.17, 0.07), Color(0.11, 0.14, 0.10))
+	add_box_part(elbow_pivot, "WristCuff", Vector3(0, -0.33, -0.10), Vector3(0.20, 0.07, 0.09), Color(0.045, 0.06, 0.045))
+	add_ellipsoid_part(elbow_pivot, "GlovePalm", Vector3(0, -0.40, -0.15), Vector3(0.18, 0.14, 0.14), Color(0.045, 0.055, 0.04))
+	add_ellipsoid_part(elbow_pivot, "GloveThumb", Vector3(-side * 0.105, -0.37, -0.18), Vector3(0.075, 0.15, 0.09), Color(0.035, 0.045, 0.035))
 
 
 func create_soldier(body: CharacterBody3D, team_color: Color):
@@ -1162,7 +1157,13 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 			helmet = Color(0.09, 0.11, 0.12)
 	var skin = Color(0.72, 0.52, 0.38)
 
-	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.86, 0.94, 0.50), uniform)
+	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.78, 0.90, 0.47), uniform)
+	# Anatomical layers under the tactical vest: chest, waist and pelvis.
+	add_ellipsoid_part(soldier, "UpperChestShape", Vector3(0, 0.39, -0.015), Vector3(0.76, 0.48, 0.47), uniform)
+	add_ellipsoid_part(soldier, "AbdomenShape", Vector3(0, -0.015, -0.005), Vector3(0.62, 0.42, 0.43), uniform)
+	add_ellipsoid_part(soldier, "PelvisShape", Vector3(0, -0.29, 0.005), Vector3(0.68, 0.34, 0.45), uniform)
+	add_ellipsoid_part(soldier, "LeftDeltoid", Vector3(-0.40, 0.39, 0.005), Vector3(0.34, 0.34, 0.36), uniform)
+	add_ellipsoid_part(soldier, "RightDeltoid", Vector3(0.40, 0.39, 0.005), Vector3(0.34, 0.34, 0.36), uniform)
 	add_ellipsoid_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.70, 0.70, 0.23), dark)
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
 	# Layered tactical clothing: collar, neck gaiter and reinforced side armor.
@@ -1235,7 +1236,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		leg_pivot.position = Vector3(side * 0.23, -0.25, 0)
 		soldier.add_child(leg_pivot)
 		# Separate thigh and shin pivots let the knee bend naturally while walking and crouching.
-		add_ellipsoid_part(leg_pivot, "ThighMesh", Vector3(0, -0.23, 0), Vector3(0.34, 0.52, 0.38), dark)
+		add_ellipsoid_part(leg_pivot, "ThighMesh", Vector3(0, -0.23, 0), Vector3(0.34, 0.52, 0.38), uniform)
 		add_box_part(leg_pivot, "ThighPocket", Vector3(0, -0.25, -0.19), Vector3(0.25, 0.24, 0.10), Color(0.13, 0.17, 0.11))
 		var knee_pivot = Node3D.new()
 		knee_pivot.name = ("Left" if side < 0.0 else "Right") + "KneePivot"
@@ -1243,7 +1244,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		leg_pivot.add_child(knee_pivot)
 		add_ellipsoid_part(knee_pivot, "KneeJoint", Vector3(0, -0.015, -0.015), Vector3(0.25, 0.25, 0.25), dark)
 		add_ellipsoid_part(knee_pivot, "KneePad", Vector3(0, -0.02, -0.19), Vector3(0.31, 0.23, 0.14), Color(0.16, 0.19, 0.13))
-		add_ellipsoid_part(knee_pivot, "ShinMesh", Vector3(0, -0.22, 0), Vector3(0.29, 0.43, 0.34), dark)
+		add_ellipsoid_part(knee_pivot, "ShinMesh", Vector3(0, -0.22, 0), Vector3(0.29, 0.43, 0.34), uniform)
 		add_ellipsoid_part(knee_pivot, "AnkleGuard", Vector3(0, -0.39, -0.06), Vector3(0.36, 0.16, 0.35), Color(0.09, 0.12, 0.08))
 		add_ellipsoid_part(knee_pivot, "BootMesh", Vector3(0, -0.43, -0.10), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
 		add_box_part(knee_pivot, "BootToe", Vector3(0, -0.45, -0.30), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
