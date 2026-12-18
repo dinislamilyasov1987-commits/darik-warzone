@@ -51,7 +51,7 @@ func set_match_manager(value: Node):
 
 func set_match_state(blue: int, red: int, time_left: float, finished: bool):
     var seconds = int(ceil(time_left))
-    var time_text = "%02d:%02d" % [seconds / 60, seconds % 60]
+    var time_text = "%02d:%02d" % [int(seconds / 60), seconds % 60]
     if finished:
         var winner = "НИЧЬЯ" if blue == red else ("СИНЯЯ КОМАНДА ПОБЕДИЛА" if blue > red else "КРАСНАЯ КОМАНДА ПОБЕДИЛА")
         match_label.text = "%s  |  %d : %d" % [winner, blue, red]
