@@ -238,6 +238,14 @@ func _process(delta):
         torso.rotation.z = lerpf(torso.rotation.z, side_lean + walking_sway, delta * 6.5)
         torso.rotation.x = lerpf(torso.rotation.x, forward_lean + breathing, delta * 5.5)
         torso.rotation.y = lerpf(torso.rotation.y, (sin(gait_phase) * 0.018 if moving else 0.0), delta * 5.0)
+    var head = visual.get_node_or_null("Head")
+    if head:
+        var head_turn: float = clampf(camera_yaw - rotation.y, -0.28, 0.28)
+        var head_nod: float = (sin(gait_phase * 2.0) * 0.025 if moving else sin(body_animation_time * 1.6) * 0.008)
+        var head_breath: float = sin(body_animation_time * 2.2) * 0.006
+        head.rotation.y = lerpf(head.rotation.y, head_turn, delta * 5.0)
+        head.rotation.x = lerpf(head.rotation.x, head_nod + head_breath, delta * 6.0)
+        head.rotation.z = lerpf(head.rotation.z, -side_speed / SPEED * 0.025 if moving else 0.0, delta * 5.0)
     var left_leg = visual.get_node_or_null("LeftLegPivot")
     var right_leg = visual.get_node_or_null("RightLegPivot")
     var left_knee = visual.get_node_or_null("LeftKneePivot")
