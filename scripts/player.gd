@@ -27,6 +27,7 @@ var weapon_rates = [0.18, 0.8, 0.55]
 var grenade_count = 3
 var health = 100
 var team = "blue"
+var player_name := "Игрок"
 var is_alive = true
 var spawn_position = Vector3(-18, 1, 0)
 var first_person_weapon
