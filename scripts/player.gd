@@ -167,7 +167,11 @@ func _process(delta):
     if view_moving:
         weapon_bob_phase += delta * 9.0 * clampf(view_speed / SPEED, 0.5, 1.4)
     weapon_recoil = move_toward(weapon_recoil, 0.0, delta * 0.8)
-    aim_blend = move_toward(aim_blend, 1.0 if aiming and first_person else 0.0, delta * 6.0)
+    aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, delta * 7.0)
+    var target_fov = (42.0 if first_person else 52.0) if aiming else 75.0
+    camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 8.0, 0.0, 1.0))
+    if not first_person:
+        update_camera()
     if collimator_dot:
         var dot_scale = lerpf(1.0, 0.68, aim_blend)
         collimator_dot.scale = Vector3.ONE * dot_scale
@@ -312,17 +316,17 @@ func apply_look(delta: Vector2):
 
 
 func update_camera():
-    camera.fov = (42.0 if first_person else 52.0) if aiming else 75.0
     var low = 0.35 if sliding else 0.0
     if first_person:
         camera.position = Vector3(0.0, 1.48 - low, 0.05)
         camera.rotation = Vector3(camera_pitch, 0.0, 0.0)
     else:
-        var distance = 2.8 if aiming else 4.6
-        var target_height = 1.85 if aiming else 1.55
+        var distance = lerpf(4.6, 2.8, aim_blend)
+        var target_height = lerpf(1.55, 1.85, aim_blend)
+        var shoulder_width = lerpf(0.38, 0.72, aim_blend)
         var target = global_position + Vector3(0.0, target_height - low, 0.0)
         var horizontal = Vector3(sin(camera_yaw), 0.0, cos(camera_yaw))
-        var shoulder = Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw)) * (0.72 if aiming else 0.38)
+        var shoulder = Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw)) * shoulder_width
         camera.global_position = target + horizontal * distance + shoulder + Vector3(0.0, 1.05 + camera_pitch * 2.0, 0.0)
         camera.look_at(target + shoulder * 0.35, Vector3.UP)
 
