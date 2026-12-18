@@ -11,6 +11,7 @@ var mobile_jump = false
 var camera_yaw = 0.0
 var camera_pitch = -0.18
 var first_person = false
+var aiming = false
 var weapon_index = 0
 var weapon_names = ["АВТОМАТ", "ДРОБОВИК"]
 var weapon_damage = [25, 55]
@@ -90,15 +91,22 @@ func _input(event):
             update_camera()
 
 func update_camera():
+    camera.fov = 48.0 if aiming else 75.0
     if first_person:
         camera.position = Vector3(0, 1.48, 0.05)
         camera.rotation = Vector3(camera_pitch, camera_yaw, 0)
     else:
-        camera.position = Vector3(sin(camera_yaw) * 6, 3 + camera_pitch * 3, cos(camera_yaw) * 6)
-        camera.look_at(global_position + Vector3(0, 1, 0))
+        var distance = 3.2 if aiming else 6.0
+        camera.position = Vector3(sin(camera_yaw) * distance, (2.0 if aiming else 3.0) + camera_pitch * 2.0, cos(camera_yaw) * distance)
+        camera.look_at(global_position + Vector3(0, 1.1, 0))
+
+func toggle_aim():
+    aiming = not aiming
+    update_camera()
 
 func toggle_camera():
     first_person = not first_person
+    aiming = false
     var visual = get_node_or_null("PlayerVisual")
     if visual:
         visual.visible = not first_person
