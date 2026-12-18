@@ -99,6 +99,10 @@ func create_first_person_melee():
     first_person_melee.visible = false
 
 func _physics_process(delta):
+    var match_manager = get_parent()
+    if match_manager and match_manager.match_over:
+        velocity = Vector3.ZERO
+        return
     if not is_alive:
         velocity = Vector3.ZERO
         return
@@ -226,6 +230,9 @@ func set_mobile_direction(direction):
     mobile_direction = direction
 
 func mobile_shoot():
+    var match_manager = get_parent()
+    if match_manager and match_manager.match_over:
+        return
     if not is_alive:
         return
     if weapon_index == 2:
