@@ -1191,11 +1191,22 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
 	var vest_style := int(body.get("selected_vest"))
 	if vest_style == 0:
-		add_box_part(soldier, "LightVestPanel", Vector3(0, 0.24, -0.385), Vector3(0.38, 0.30, 0.045), Color(0.17, 0.21, 0.15))
+		# Lightweight rig: slimmer silhouette, fewer pouches and a clear fabric chest panel.
+		add_box_part(soldier, "LightVestPanel", Vector3(0, 0.24, -0.385), Vector3(0.38, 0.30, 0.045), Color(0.25, 0.29, 0.20))
+		add_box_part(soldier, "LightVestCenterZip", Vector3(0, 0.24, -0.414), Vector3(0.025, 0.29, 0.018), Color(0.48, 0.45, 0.31))
+		add_ellipsoid_part(soldier, "LightVestSidePouchLeft", Vector3(-0.34, 0.03, -0.31), Vector3(0.13, 0.22, 0.11), Color(0.18, 0.23, 0.15))
+		add_ellipsoid_part(soldier, "LightVestSidePouchRight", Vector3(0.34, 0.03, -0.31), Vector3(0.13, 0.22, 0.11), Color(0.18, 0.23, 0.15))
 	elif vest_style == 2:
-		add_ellipsoid_part(soldier, "HeavyVestShoulderLeft", Vector3(-0.43, 0.43, -0.08), Vector3(0.35, 0.34, 0.36), dark)
-		add_ellipsoid_part(soldier, "HeavyVestShoulderRight", Vector3(0.43, 0.43, -0.08), Vector3(0.35, 0.34, 0.36), dark)
-		add_box_part(soldier, "HeavyChestPlate", Vector3(0, 0.30, -0.405), Vector3(0.50, 0.40, 0.055), Color(0.055, 0.075, 0.06))
+		# Heavy armor gets a broader dark plate and visibly reinforced shoulders.
+		add_ellipsoid_part(soldier, "HeavyVestShoulderLeft", Vector3(-0.43, 0.43, -0.08), Vector3(0.35, 0.34, 0.36), Color(0.045, 0.065, 0.055))
+		add_ellipsoid_part(soldier, "HeavyVestShoulderRight", Vector3(0.43, 0.43, -0.08), Vector3(0.35, 0.34, 0.36), Color(0.045, 0.065, 0.055))
+		add_box_part(soldier, "HeavyChestPlate", Vector3(0, 0.30, -0.405), Vector3(0.50, 0.40, 0.055), Color(0.035, 0.045, 0.04))
+		add_box_part(soldier, "HeavyPlateRidge", Vector3(0, 0.30, -0.44), Vector3(0.36, 0.035, 0.018), Color(0.25, 0.29, 0.22))
+		add_ellipsoid_part(soldier, "HeavySideArmorLeft", Vector3(-0.39, 0.13, -0.19), Vector3(0.17, 0.32, 0.20), Color(0.045, 0.06, 0.05))
+		add_ellipsoid_part(soldier, "HeavySideArmorRight", Vector3(0.39, 0.13, -0.19), Vector3(0.17, 0.32, 0.20), Color(0.045, 0.06, 0.05))
+	else:
+		add_box_part(soldier, "AssaultVestCenterPanel", Vector3(0, 0.25, -0.405), Vector3(0.42, 0.30, 0.045), Color(0.12, 0.17, 0.12))
+		add_box_part(soldier, "AssaultVestTopSeam", Vector3(0, 0.43, -0.43), Vector3(0.40, 0.035, 0.025), Color(0.31, 0.34, 0.24))
 	# Layered tactical clothing: collar, neck gaiter and reinforced side armor.
 	add_ellipsoid_part(soldier, "Neck", Vector3(0, 0.70, 0), Vector3(0.20, 0.25, 0.22), skin)
 	add_ellipsoid_part(soldier, "NeckGaiter", Vector3(0, 0.70, -0.105), Vector3(0.23, 0.19, 0.18), dark)
@@ -1244,9 +1255,12 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		add_ellipsoid_part(soldier, "HelmetCommsLeft", Vector3(-0.27, 0.98, 0.01), Vector3(0.12, 0.15, 0.13), Color(0.035, 0.045, 0.04))
 		add_ellipsoid_part(soldier, "HelmetCommsRight", Vector3(0.27, 0.98, 0.01), Vector3(0.12, 0.15, 0.13), Color(0.035, 0.045, 0.04))
 		add_box_part(soldier, "CommsMicrophone", Vector3(-0.19, 0.82, -0.18), Vector3(0.035, 0.035, 0.18), Color(0.055, 0.065, 0.055))
+		add_box_part(soldier, "CommsHelmetTopRail", Vector3(0, 1.245, 0.015), Vector3(0.25, 0.035, 0.10), Color(0.035, 0.045, 0.04))
 	elif helmet_style == 2:
 		add_box_part(soldier, "HelmetVisor", Vector3(0, 0.91, -0.235), Vector3(0.40, 0.11, 0.045), Color(0.08, 0.19, 0.20))
 		add_box_part(soldier, "VisorTopRim", Vector3(0, 0.975, -0.24), Vector3(0.43, 0.025, 0.04), dark)
+		add_box_part(soldier, "VisorSideLeft", Vector3(-0.205, 0.91, -0.21), Vector3(0.035, 0.13, 0.06), Color(0.035, 0.045, 0.04))
+		add_box_part(soldier, "VisorSideRight", Vector3(0.205, 0.91, -0.21), Vector3(0.035, 0.13, 0.06), Color(0.035, 0.045, 0.04))
 
 	# Extra field gear: radio pouch, shoulder straps, backpack pockets and fabric panels.
 	add_ellipsoid_part(soldier, "BackpackTopPocket", Vector3(0, 0.48, 0.43), Vector3(0.34, 0.25, 0.12), Color(0.10, 0.14, 0.09))
@@ -1255,10 +1269,15 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	if pack_style == 1:
 		add_ellipsoid_part(soldier, "AssaultPackLeft", Vector3(-0.30, 0.22, 0.32), Vector3(0.20, 0.42, 0.22), dark)
 		add_ellipsoid_part(soldier, "AssaultPackRight", Vector3(0.30, 0.22, 0.32), Vector3(0.20, 0.42, 0.22), dark)
+		add_box_part(soldier, "AssaultPackTopFlap", Vector3(0, 0.53, 0.45), Vector3(0.43, 0.13, 0.10), Color(0.17, 0.21, 0.14))
+		add_ellipsoid_part(soldier, "AssaultPackSideRollLeft", Vector3(-0.42, 0.18, 0.31), Vector3(0.12, 0.34, 0.13), Color(0.13, 0.17, 0.11))
+		add_ellipsoid_part(soldier, "AssaultPackSideRollRight", Vector3(0.42, 0.18, 0.31), Vector3(0.12, 0.34, 0.13), Color(0.13, 0.17, 0.11))
 	elif pack_style == 2:
 		add_box_part(soldier, "BackpackRadioCase", Vector3(0, 0.36, 0.48), Vector3(0.30, 0.34, 0.18), Color(0.07, 0.10, 0.08))
 		add_box_part(soldier, "BackpackRadioAntenna", Vector3(0.16, 0.62, 0.48), Vector3(0.025, 0.40, 0.025), Color(0.035, 0.045, 0.035))
 		add_ellipsoid_part(soldier, "RadioSidePouch", Vector3(-0.30, 0.20, 0.34), Vector3(0.16, 0.25, 0.18), dark)
+		add_box_part(soldier, "RadioPackControlPanel", Vector3(0, 0.31, 0.585), Vector3(0.20, 0.16, 0.025), Color(0.16, 0.21, 0.15))
+		add_box_part(soldier, "RadioPackDisplay", Vector3(0, 0.34, 0.603), Vector3(0.10, 0.055, 0.012), Color(0.12, 0.48, 0.30))
 	add_box_part(soldier, "BackpackLeftStrap", Vector3(-0.25, 0.30, 0.24), Vector3(0.075, 0.54, 0.055), Color(0.20, 0.22, 0.15))
 	add_box_part(soldier, "BackpackRightStrap", Vector3(0.25, 0.30, 0.24), Vector3(0.075, 0.54, 0.055), Color(0.20, 0.22, 0.15))
 	add_box_part(soldier, "ChestUtilityPanel", Vector3(0, 0.27, -0.415), Vector3(0.24, 0.12, 0.035), Color(0.16, 0.20, 0.13))
