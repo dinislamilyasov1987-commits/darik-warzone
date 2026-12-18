@@ -2,6 +2,10 @@
 extends Node3D
 
 var player: CharacterBody3D
+var blue_score = 0
+var red_score = 0
+var match_time_left = 300.0
+var match_over = false
 
 
 func _ready():
@@ -9,6 +13,7 @@ func _ready():
 	create_environment()
 	create_ground()
 	create_cover()
+	create_bases()
 	create_player()
 	create_bots()
 	create_allies()
@@ -18,7 +23,36 @@ func _ready():
 	hud.set_script(load("res://scripts/hud.gd"))
 	add_child(hud)
 	hud.set_player(player)
+	hud.set_match_manager(self)
 
+
+func _process(delta):
+    if match_over:
+        return
+    match_time_left = maxf(match_time_left - delta, 0.0)
+    if match_time_left <= 0.0:
+        match_over = true
+    var hud = get_node_or_null("HUD")
+    if hud:
+        hud.set_match_state(blue_score, red_score, match_time_left, match_over)
+
+func register_kill(team_name: String):
+    if match_over:
+        return
+    if team_name == "blue":
+        blue_score += 1
+    else:
+        red_score += 1
+
+func respawn_bot(team_name: String, spawn: Vector3):
+    await get_tree().create_timer(3.0).timeout
+    if match_over or not is_inside_tree():
+        return
+    spawn_bot(team_name, spawn)
+
+func create_bases():
+    create_cover_piece(Vector3(-19, 0.15, 0), Vector3(5, 0.3, 8), Color(0.05, 0.22, 0.75))
+    create_cover_piece(Vector3(19, 0.15, 0), Vector3(5, 0.3, 8), Color(0.75, 0.08, 0.06))
 
 func create_environment():
 	var env = WorldEnvironment.new()
@@ -96,7 +130,10 @@ func create_player():
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(load("res://scripts/player.gd"))
-	player.position = Vector3(0, 1, 0)
+	player.position = Vector3(-18, 1, 0)
+	player.spawn_position = Vector3(-18, 1, 0)
+	player.team = "blue"
+	player.add_to_group("blue_team")
 
 	var camera = Camera3D.new()
 	camera.name = "Camera3D"
@@ -126,30 +163,23 @@ func create_player():
 
 
 func create_bots():
-	for i in range(5):
-		var bot = CharacterBody3D.new()
-		bot.name = "Enemy_" + str(i + 1)
-		bot.set_script(load("res://scripts/bot.gd"))
-		bot.position = Vector3(-8 + i * 4, 1, -10)
-		bot.target = player
-		bot.add_to_group("enemies")
-
-		add_child(bot)
-		add_character_body(bot, Color(0.85, 0.08, 0.08))
-
+    for i in range(5):
+        spawn_bot("red", Vector3(16 + (i % 3) * 2, 1, -5 + i * 2))
 
 func create_allies():
-	for i in range(2):
-		var ally = CharacterBody3D.new()
-		ally.name = "Ally_" + str(i + 1)
-		ally.set_script(load("res://scripts/ally.gd"))
+    for i in range(2):
+        spawn_bot("blue", Vector3(-16, 1, -3 + i * 6))
 
-		if i == 0:
-			ally.position = Vector3(-3, 1, 2)
-		else:
-			ally.position = Vector3(3, 1, 2)
-
-		add_child(ally)
+func spawn_bot(team_name: String, spawn: Vector3):
+    var bot = CharacterBody3D.new()
+    bot.name = ("Blue_" if team_name == "blue" else "Enemy_") + str(randi() % 100000)
+    bot.set_script(load("res://scripts/bot.gd"))
+    bot.team = team_name
+    bot.spawn_position = spawn
+    bot.position = spawn
+    bot.add_to_group("blue_team" if team_name == "blue" else "red_team")
+    add_child(bot)
+    add_character_body(bot, Color(0.05, 0.25, 0.9) if team_name == "blue" else Color(0.85, 0.08, 0.08))
 
 
 func add_character_body(body: CharacterBody3D, team_color: Color):
