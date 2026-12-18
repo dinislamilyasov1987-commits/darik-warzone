@@ -246,10 +246,10 @@ func update_camera():
         camera.rotation = Vector3(camera_pitch, 0.0, 0.0)
     else:
         var distance = 2.8 if aiming else 4.6
-        var target_height = 1.65 if aiming else 1.25
+        var target_height = 1.85 if aiming else 1.55
         var target = global_position + Vector3(0.0, target_height - low, 0.0)
         var horizontal = Vector3(sin(camera_yaw), 0.0, cos(camera_yaw))
-        var shoulder = Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw)) * (0.55 if aiming else 0.0)
+        var shoulder = Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw)) * (0.72 if aiming else 0.38)
         camera.global_position = target + horizontal * distance + shoulder + Vector3(0.0, 1.05 + camera_pitch * 2.0, 0.0)
         camera.look_at(target + shoulder * 0.35, Vector3.UP)
 
@@ -335,6 +335,18 @@ func reload_weapon():
             tween.tween_property(reload_magazine, "position:y", -0.15, 0.22)
         tween.tween_property(first_person_weapon, "rotation:z", 0.0, 0.20)
         tween.parallel().tween_property(first_person_weapon, "position:y", -0.28, 0.20)
+    elif not first_person:
+        var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
+        var world_magazine = world_rifle.get_node_or_null("RifleMagazine") if world_rifle else null
+        if world_rifle:
+            var reload_tween = create_tween()
+            reload_tween.tween_property(world_rifle, "rotation:z", -0.32, 0.22)
+            reload_tween.parallel().tween_property(world_rifle, "position:y", 0.30, 0.22)
+            if world_magazine:
+                reload_tween.tween_property(world_magazine, "position:y", -0.42, 0.20)
+                reload_tween.tween_property(world_magazine, "position:y", -0.17, 0.24)
+            reload_tween.tween_property(world_rifle, "rotation:z", 0.0, 0.22)
+            reload_tween.parallel().tween_property(world_rifle, "position:y", 0.38, 0.22)
     await get_tree().create_timer(0.85 if weapon_index == 0 else 1.15).timeout
     if not is_inside_tree():
         return
