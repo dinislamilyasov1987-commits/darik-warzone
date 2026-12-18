@@ -31,7 +31,7 @@ var layout_panel: Panel
 var layout_button: Button
 
 func _ready():
-    layer = 20
+    layer = 100
     visible = true
     show()
     create_joystick()
@@ -118,30 +118,36 @@ func create_look_pad():
 
 func make_button(label_text: String, width: float, height: float, right: float, bottom: float, color: Color):
     var button = Button.new()
+    button.name = "Mobile_" + label_text.replace(" ", "_").replace("/", "_")
     button.text = label_text
     button.size = Vector2(width, height)
-    button.position = Vector2(get_viewport().size.x - right - width, get_viewport().size.y - bottom - height)
+    var viewport_size = get_viewport().get_visible_rect().size
+    button.position = Vector2(maxf(8.0, viewport_size.x - right - width), maxf(8.0, viewport_size.y - bottom - height))
     var style = StyleBoxFlat.new()
     style.bg_color = color
     style.corner_radius_top_left = 18
     style.corner_radius_top_right = 18
     style.corner_radius_bottom_left = 18
     style.corner_radius_bottom_right = 18
-    style.border_width_left = 1
-    style.border_width_top = 1
-    style.border_width_right = 1
-    style.border_width_bottom = 1
-    style.border_color = Color(0.75, 0.9, 1.0, 0.65)
+    style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
+    style.border_color = Color(0.9, 0.96, 1.0, 1.0)
     button.add_theme_stylebox_override("normal", style)
     button.add_theme_stylebox_override("hover", style)
     button.add_theme_stylebox_override("pressed", style)
     button.add_theme_color_override("font_color", Color.WHITE)
+    button.add_theme_color_override("font_pressed_color", Color.WHITE)
     button.add_theme_font_size_override("font_size", 16)
-    button.visible = true
-    button.show()
-    button.z_index = 20
     button.focus_mode = Control.FOCUS_NONE
+    button.mouse_filter = Control.MOUSE_FILTER_STOP
+    button.visible = true
+    button.modulate = Color.WHITE
     add_child(button)
+    button.z_index = 100
+    button.show()
+    move_child(button, get_child_count() - 1)
     _register_layout_item(label_text, button, button.position)
     return button
 
