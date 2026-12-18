@@ -239,7 +239,8 @@ func create_tracer(start: Vector3, finish: Vector3):
     mesh.size = Vector3(0.025, 0.025, maxf(length, 0.05)) if first_person_shot else Vector3(0.045, 0.045, maxf(length, 0.05))
     tracer.mesh = mesh
     var mat = StandardMaterial3D.new()
-    mat.albedo_color = Color(1.0, 0.78, 0.28)
+    mat.albedo_color = Color(1.0, 0.78, 0.28, 1.0)
+    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mat.emission_enabled = true
     mat.emission = Color(1.0, 0.55, 0.12)
     mat.emission_energy_multiplier = 1.2 if first_person_shot else 2.5
@@ -248,9 +249,14 @@ func create_tracer(start: Vector3, finish: Vector3):
     get_tree().current_scene.add_child(tracer)
     tracer.global_position = start.lerp(finish, 0.5)
     tracer.look_at(finish, Vector3.UP)
-    await get_tree().create_timer(0.07 if first_person_shot else 0.10).timeout
-    if is_instance_valid(tracer):
-        tracer.queue_free()
+
+    var fade_time := 0.07 if first_person_shot else 0.10
+    await get_tree().create_timer(fade_time * 0.55).timeout
+    if not is_instance_valid(tracer):
+        return
+    var fade := create_tween()
+    fade.tween_property(mat, "albedo_color:a", 0.0, fade_time * 0.45)
+    fade.tween_callback(tracer.queue_free)
 
 func play_shot_sound():
     var rate = 22050
