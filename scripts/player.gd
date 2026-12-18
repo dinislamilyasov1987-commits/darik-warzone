@@ -346,6 +346,16 @@ func set_slide_pose(enabled: bool):
     if visual:
         visual.rotation.x = PI / 2.0 if enabled else 0.0
         visual.position.y = -0.38 if enabled else 0.0
+        if not enabled:
+            var rifle = visual.get_node_or_null("VisibleRifle")
+            if rifle:
+                rifle.rotation.x = 0.0
+            var left_arm = visual.get_node_or_null("LeftArm")
+            var right_arm = visual.get_node_or_null("RightArm")
+            if left_arm:
+                left_arm.rotation.z = 0.0
+            if right_arm:
+                right_arm.rotation.z = 0.0
     var collision = get_node_or_null("CollisionShape3D")
     if collision and collision.shape is CapsuleShape3D:
         collision.shape.height = 1.0 if enabled else 1.8
