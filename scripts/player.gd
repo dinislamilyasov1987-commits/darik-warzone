@@ -177,7 +177,8 @@ func set_slide_pose(enabled: bool):
 
 func apply_look(delta: Vector2):
     camera_yaw -= delta.x * LOOK_SENSITIVITY
-    camera_pitch = clamp(camera_pitch - delta.y * LOOK_SENSITIVITY, -0.65, 0.45)
+    var vertical_input = -delta.y if first_person else delta.y
+    camera_pitch = clamp(camera_pitch + vertical_input * LOOK_SENSITIVITY, -0.65, 0.45)
     rotation.y = camera_yaw
     update_camera()
 
