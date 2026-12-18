@@ -26,11 +26,13 @@ func shoot(camera):
             var head = target.get_node_or_null("EnemyVisual/Head")
             if not head:
                 head = target.get_node_or_null("PlayerVisual/Head")
-            var is_headshot = false
+            var is_headshot := false
             if head:
-                is_headshot = absf(result.position.y - head.global_position.y) <= 0.30
+                var head_distance := result.position.distance_to(head.global_position)
+                is_headshot = head_distance <= 0.43
             else:
-                is_headshot = result.position.y >= target.global_position.y + 0.68
+                var local_hit_y := target.to_local(result.position).y
+                is_headshot = local_hit_y >= 0.68
             target.take_damage(damage * 2 if is_headshot else damage, get_parent().team, str(get_parent().get("player_name")))
             var shooter = get_parent()
             if shooter and shooter.has_method("report_shot_result"):
