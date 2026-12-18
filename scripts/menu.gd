@@ -109,14 +109,7 @@ func _build_menu():
 
 	var soldier_panel = _panel(Vector2(55, 390), Vector2(345, 210))
 	add_child(soldier_panel)
-	var silhouette = Label.new()
-	silhouette.text = "◢"
-	silhouette.position = Vector2(130, 5)
-	silhouette.size = Vector2(100, 145)
-	silhouette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	silhouette.add_theme_font_size_override("font_size", 110)
-	silhouette.add_theme_color_override("font_color", Color(0.42, 0.49, 0.39))
-	soldier_panel.add_child(silhouette)
+	_add_soldier_preview(soldier_panel)
 	var operator_tag = Label.new()
 	operator_tag.text = "ОПЕРАТОР  /  001"
 	operator_tag.position = Vector2(15, 158)
@@ -205,6 +198,73 @@ func _panel(pos: Vector2, panel_size: Vector2) -> Panel:
 	style.corner_radius_bottom_right = 8
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
+
+
+func _soldier_piece(parent: Control, pos: Vector2, piece_size: Vector2, color: Color, radius: int = 6) -> Panel:
+	var piece := Panel.new()
+	piece.position = pos
+	piece.size = piece_size
+	var piece_style := StyleBoxFlat.new()
+	piece_style.bg_color = color
+	piece_style.set_corner_radius_all(radius)
+	piece.add_theme_stylebox_override("panel", piece_style)
+	parent.add_child(piece)
+	return piece
+
+func _add_soldier_preview(parent: Control) -> void:
+	var glow := ColorRect.new()
+	glow.position = Vector2(93, 2)
+	glow.size = Vector2(160, 160)
+	glow.color = Color(0.30, 0.42, 0.25, 0.16)
+	parent.add_child(glow)
+
+	var dark_gear := Color(0.12, 0.17, 0.14)
+	var armor := Color(0.29, 0.36, 0.25)
+	var armor_light := Color(0.40, 0.47, 0.31)
+	var trim := Color(0.56, 0.61, 0.39)
+	var skin := Color(0.39, 0.34, 0.27)
+
+	_soldier_piece(parent, Vector2(143, 126), Vector2(27, 43), dark_gear, 5)
+	_soldier_piece(parent, Vector2(176, 126), Vector2(27, 43), dark_gear, 5)
+	_soldier_piece(parent, Vector2(137, 161), Vector2(36, 9), Color(0.07, 0.09, 0.08), 3)
+	_soldier_piece(parent, Vector2(174, 161), Vector2(36, 9), Color(0.07, 0.09, 0.08), 3)
+
+	_soldier_piece(parent, Vector2(111, 77), Vector2(30, 61), armor, 8)
+	_soldier_piece(parent, Vector2(202, 77), Vector2(30, 61), armor, 8)
+	_soldier_piece(parent, Vector2(119, 70), Vector2(108, 72), dark_gear, 10)
+	_soldier_piece(parent, Vector2(130, 77), Vector2(86, 59), armor, 8)
+	_soldier_piece(parent, Vector2(149, 83), Vector2(49, 43), armor_light, 5)
+	_soldier_piece(parent, Vector2(155, 88), Vector2(37, 5), trim, 2)
+	_soldier_piece(parent, Vector2(155, 99), Vector2(37, 5), dark_gear, 2)
+	_soldier_piece(parent, Vector2(155, 110), Vector2(37, 5), trim, 2)
+
+	_soldier_piece(parent, Vector2(158, 60), Vector2(29, 17), skin, 5)
+	_soldier_piece(parent, Vector2(151, 31), Vector2(43, 36), skin, 8)
+	_soldier_piece(parent, Vector2(143, 17), Vector2(59, 23), armor_light, 10)
+	_soldier_piece(parent, Vector2(139, 34), Vector2(67, 7), dark_gear, 3)
+	_soldier_piece(parent, Vector2(157, 12), Vector2(31, 7), trim, 3)
+
+	var rifle := ColorRect.new()
+	rifle.position = Vector2(105, 105)
+	rifle.size = Vector2(137, 8)
+	rifle.rotation = -0.28
+	rifle.color = Color(0.055, 0.07, 0.065)
+	parent.add_child(rifle)
+	var barrel := ColorRect.new()
+	barrel.position = Vector2(99, 99)
+	barrel.size = Vector2(48, 3)
+	barrel.rotation = -0.28
+	barrel.color = Color(0.48, 0.52, 0.39)
+	parent.add_child(barrel)
+
+	var role := Label.new()
+	role.text = "ELITE OPERATIVE  •  READY"
+	role.position = Vector2(18, 174)
+	role.size = Vector2(309, 22)
+	role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	role.add_theme_font_size_override("font_size", 12)
+	role.add_theme_color_override("font_color", ACCENT)
+	parent.add_child(role)
 
 func _add_section(parent: Control, text_value: String, y: float):
 	var label = Label.new()
@@ -344,7 +404,7 @@ func _play_menu_music():
 	menu_music_player = AudioStreamPlayer.new()
 	menu_music_player.name = "TacticalMenuMusic"
 	menu_music_player.stream = stream
-	menu_music_player.volume_db = -23.0
+	menu_music_player.volume_db = -18.0
 	add_child(menu_music_player)
 	menu_music_player.play()
 
