@@ -337,6 +337,7 @@ func create_rifle(soldier: Node3D):
 	add_box_part(rifle, "RifleGrip", Vector3(0, -0.17, 0.16), Vector3(0.12, 0.28, 0.14), dark_metal)
 	add_box_part(rifle, "RifleHandguard", Vector3(0, 0, 0.42), Vector3(0.15, 0.14, 0.28), dark_metal)
 	add_box_part(rifle, "RifleSight", Vector3(0, 0.12, 0.05), Vector3(0.07, 0.08, 0.12), dark_metal)
+	add_box_part(rifle, "RifleMagazine", Vector3(0, -0.17, 0.12), Vector3(0.12, 0.25, 0.16), dark_metal)
 
 	var barrel = MeshInstance3D.new()
 	barrel.name = "RifleBarrel"
