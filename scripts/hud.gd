@@ -117,7 +117,7 @@ func set_player(value: Node):
 func set_match_manager(value: Node):
     match_manager = value
 
-func set_match_state(blue: int, red: int, time_left: float, finished: bool):
+func set_match_state(blue: int, red: int, time_left: float, finished: bool, stats: Array = []):
     var seconds = int(ceil(time_left))
     var time_text = "%02d:%02d" % [int(seconds / 60), seconds % 60]
     if finished:
@@ -127,9 +127,9 @@ func set_match_state(blue: int, red: int, time_left: float, finished: bool):
         match_label.text = "[center][b][color=#55aaff]СИНИЕ  %d[/color]  [color=#dce5ed]—[/color]  [color=#ff6262]%d  КРАСНЫЕ[/color][/b]   [color=#ffffff]|[/color]   [color=#ffd36a]%s[/color][/center]" % [blue, red, time_text]
     if finished and not end_screen_shown:
         end_screen_shown = true
-        create_end_screen(blue, red)
+        create_end_screen(blue, red, stats)
 
-func create_end_screen(blue: int, red: int) -> void:
+func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     end_overlay = ColorRect.new()
     end_overlay.name = "MatchResultsOverlay"
     end_overlay.color = Color(0.015, 0.025, 0.04, 0.88)
@@ -142,10 +142,10 @@ func create_end_screen(blue: int, red: int) -> void:
     panel.anchor_top = 0.5
     panel.anchor_right = 0.5
     panel.anchor_bottom = 0.5
-    panel.offset_left = -230
-    panel.offset_top = -175
-    panel.offset_right = 230
-    panel.offset_bottom = 175
+    panel.offset_left = -420
+    panel.offset_top = -300
+    panel.offset_right = 420
+    panel.offset_bottom = 300
     var style = StyleBoxFlat.new()
     style.bg_color = Color(0.055, 0.075, 0.095, 0.98)
     style.border_color = Color(0.35, 0.48, 0.58, 1.0)
@@ -153,13 +153,13 @@ func create_end_screen(blue: int, red: int) -> void:
     style.set_corner_radius_all(16)
     style.content_margin_left = 24
     style.content_margin_right = 24
-    style.content_margin_top = 22
-    style.content_margin_bottom = 22
+    style.content_margin_top = 18
+    style.content_margin_bottom = 18
     panel.add_theme_stylebox_override("panel", style)
     end_overlay.add_child(panel)
 
     var layout = VBoxContainer.new()
-    layout.add_theme_constant_override("separation", 18)
+    layout.add_theme_constant_override("separation", 10)
     panel.add_child(layout)
 
     var title = Label.new()
@@ -184,6 +184,27 @@ func create_end_screen(blue: int, red: int) -> void:
     score.add_theme_color_override("font_color", Color(0.75, 0.86, 1.0))
     layout.add_child(score)
 
+    var teams_row = HBoxContainer.new()
+    teams_row.add_theme_constant_override("separation", 18)
+    teams_row.custom_minimum_size = Vector2(0, 250)
+    layout.add_child(teams_row)
+
+    var blue_column = _create_result_team_column("СИНЯЯ КОМАНДА", Color(0.30, 0.65, 1.0))
+    var red_column = _create_result_team_column("КРАСНАЯ КОМАНДА", Color(1.0, 0.38, 0.38))
+    teams_row.add_child(blue_column)
+    teams_row.add_child(red_column)
+
+    var sorted_stats := stats.duplicate(true)
+    sorted_stats.sort_custom(func(a, b): return int(a.get("kills", 0)) > int(b.get("kills", 0)))
+    for stat in sorted_stats:
+        var team_column: VBoxContainer = blue_column if str(stat.get("team", "blue")) == "blue" else red_column
+        var row := Label.new()
+        row.text = "%s     %d" % [str(stat.get("name", "Боец")), int(stat.get("kills", 0))]
+        row.add_theme_font_size_override("font_size", 17)
+        row.add_theme_color_override("font_color", Color(0.92, 0.94, 0.96))
+        row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        team_column.add_child(row)
+
     var menu_button = Button.new()
     menu_button.text = "В ГЛАВНОЕ МЕНЮ"
     menu_button.custom_minimum_size = Vector2(0, 54)
@@ -197,6 +218,20 @@ func create_end_screen(blue: int, red: int) -> void:
     replay_button.add_theme_font_size_override("font_size", 20)
     replay_button.pressed.connect(_restart_match)
     layout.add_child(replay_button)
+
+func _create_result_team_column(column_title: String, title_color: Color) -> VBoxContainer:
+    var column := VBoxContainer.new()
+    column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_theme_constant_override("separation", 7)
+    var heading := Label.new()
+    heading.text = column_title + "   /   ИГРОК — УБИЙСТВА"
+    heading.add_theme_font_size_override("font_size", 17)
+    heading.add_theme_color_override("font_color", title_color)
+    heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    column.add_child(heading)
+    var separator := HSeparator.new()
+    column.add_child(separator)
+    return column
 
 func _return_to_menu() -> void:
     if has_node("/root/NetworkManager"):
