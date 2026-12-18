@@ -10,6 +10,10 @@ var health_label
 var health_bar_bg
 var health_bar_fill
 var health_percent
+var helmet_bar_fill: ColorRect
+var vest_bar_fill: ColorRect
+var helmet_label: Label
+var vest_label: Label
 var crosshair_parts = []
 var third_person_dot: ColorRect
 var third_person_dot_outline: ColorRect
@@ -490,9 +494,76 @@ func create_health_bar():
     health_percent.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(health_percent)
 
+    helmet_label = Label.new()
+    helmet_label.anchor_left = 0.5
+    helmet_label.anchor_right = 0.5
+    helmet_label.anchor_top = 1.0
+    helmet_label.anchor_bottom = 1.0
+    helmet_label.offset_left = -105
+    helmet_label.offset_right = 105
+    helmet_label.offset_top = -91
+    helmet_label.offset_bottom = -75
+    helmet_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    helmet_label.add_theme_font_size_override("font_size", 12)
+    helmet_label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.94))
+    helmet_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(helmet_label)
+
+    var helmet_bg := ColorRect.new()
+    helmet_bg.anchor_left = 0.5
+    helmet_bg.anchor_right = 0.5
+    helmet_bg.anchor_top = 1.0
+    helmet_bg.anchor_bottom = 1.0
+    helmet_bg.offset_left = -85
+    helmet_bg.offset_right = 85
+    helmet_bg.offset_top = -74
+    helmet_bg.offset_bottom = -68
+    helmet_bg.color = Color(0.06, 0.08, 0.10, 0.9)
+    helmet_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(helmet_bg)
+    helmet_bar_fill = ColorRect.new()
+    helmet_bar_fill.size = Vector2(170, 6)
+    helmet_bar_fill.color = Color(0.35, 0.75, 1.0)
+    helmet_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    helmet_bg.add_child(helmet_bar_fill)
+
+    vest_label = Label.new()
+    vest_label.anchor_left = 0.5
+    vest_label.anchor_right = 0.5
+    vest_label.anchor_top = 1.0
+    vest_label.anchor_bottom = 1.0
+    vest_label.offset_left = -105
+    vest_label.offset_right = 105
+    vest_label.offset_top = -116
+    vest_label.offset_bottom = -100
+    vest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    vest_label.add_theme_font_size_override("font_size", 12)
+    vest_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.42))
+    vest_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(vest_label)
+
+    var vest_bg := ColorRect.new()
+    vest_bg.anchor_left = 0.5
+    vest_bg.anchor_right = 0.5
+    vest_bg.anchor_top = 1.0
+    vest_bg.anchor_bottom = 1.0
+    vest_bg.offset_left = -85
+    vest_bg.offset_right = 85
+    vest_bg.offset_top = -99
+    vest_bg.offset_bottom = -93
+    vest_bg.color = Color(0.06, 0.08, 0.10, 0.9)
+    vest_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(vest_bg)
+    vest_bar_fill = ColorRect.new()
+    vest_bar_fill.size = Vector2(170, 6)
+    vest_bar_fill.color = Color(0.95, 0.68, 0.25)
+    vest_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    vest_bg.add_child(vest_bar_fill)
+
 func _process(_delta):
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
+        update_armor_display()
         var show_third_person_dot = not player_ref.first_person
         var hide_center_crosshair = player_ref.first_person and player_ref.aiming
         for mark in crosshair_parts:
@@ -553,6 +624,23 @@ func _notification(what):
 func update_hud():
     score_label.text = "BLUE  %d  :  %d  RED" % [blue_score, red_score]
     health_label.text = "HEALTH: %d / 100" % health
+
+
+func update_armor_display() -> void:
+    if not is_instance_valid(player_ref):
+        return
+    var helmet_value: float = clampf(float(player_ref.get("helmet_armor")), 0.0, 40.0)
+    var vest_value: float = clampf(float(player_ref.get("vest_armor")), 0.0, 70.0)
+    if is_instance_valid(helmet_bar_fill):
+        helmet_bar_fill.size.x = 170.0 * helmet_value / 40.0
+        helmet_bar_fill.color = Color(0.35, 0.75, 1.0) if helmet_value > 12.0 else Color(1.0, 0.35, 0.25)
+    if is_instance_valid(vest_bar_fill):
+        vest_bar_fill.size.x = 170.0 * vest_value / 70.0
+        vest_bar_fill.color = Color(0.95, 0.68, 0.25) if vest_value > 20.0 else Color(1.0, 0.35, 0.25)
+    if is_instance_valid(helmet_label):
+        helmet_label.text = "ШЛЕМ  %d / 40" % int(ceil(helmet_value))
+    if is_instance_valid(vest_label):
+        vest_label.text = "БРОНЯ  %d / 70" % int(ceil(vest_value))
 
 func set_health(value):
     health = clampi(value, 0, 100)
