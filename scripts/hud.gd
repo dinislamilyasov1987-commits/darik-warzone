@@ -384,6 +384,18 @@ func _style_result_button(button: Button, normal_color: Color, hover_color: Colo
     button.add_theme_color_override("font_color", Color(0.96, 0.98, 1.0))
     button.add_theme_color_override("font_hover_color", Color.WHITE)
 
+func show_quit_confirmation() -> void:
+    var dialog := ConfirmationDialog.new()
+    dialog.title = "ПОКИНУТЬ МАТЧ?"
+    dialog.dialog_text = "Вы уверены, что хотите выйти из текущего матча?"
+    dialog.ok_button_text = "ПОКИНУТЬ"
+    dialog.cancel_button_text = "ОСТАТЬСЯ"
+    add_child(dialog)
+    dialog.confirmed.connect(func(): _return_to_menu())
+    dialog.close_requested.connect(dialog.queue_free)
+    dialog.confirmed.connect(dialog.queue_free)
+    dialog.popup_centered(Vector2i(420, 180))
+
 func _return_to_menu() -> void:
     if has_node("/root/NetworkManager"):
         NetworkManager.disconnect_from_game()
