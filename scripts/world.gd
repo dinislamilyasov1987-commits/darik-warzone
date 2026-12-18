@@ -215,7 +215,28 @@ func register_kill(team_name: String, attacker_name: String = "Боец") -> voi
 		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kills": 0}
 	player_stats[stat_key]["kills"] = int(player_stats[stat_key]["kills"]) + 1
 
+func _ensure_player_stat(team_name: String, nickname: String) -> void:
+	var clean_name := nickname.strip_edges()
+	if clean_name.is_empty():
+		clean_name = "Боец"
+	var stat_key := team_name + "|" + clean_name
+	if not player_stats.has(stat_key):
+		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kills": 0}
+
+
 func get_player_stats() -> Array:
+	if is_instance_valid(player):
+		_ensure_player_stat("blue", str(player.player_name))
+	for actor in get_tree().get_nodes_in_group("blue_team"):
+		if actor != player and actor.get("bot_name") != null:
+			_ensure_player_stat("blue", str(actor.get("bot_name")))
+	for actor in get_tree().get_nodes_in_group("red_team"):
+		if actor.get("bot_name") != null:
+			_ensure_player_stat("red", str(actor.get("bot_name")))
+	for peer_id in remote_players.keys():
+		var remote = remote_players[peer_id]
+		if is_instance_valid(remote):
+			_ensure_player_stat(str(remote.get_meta("network_team", "red")), str(remote.get_meta("network_name", "Игрок %d" % int(peer_id))))
 	var result: Array = []
 	for stat in player_stats.values():
 		result.append(stat.duplicate(true))
@@ -802,7 +823,13 @@ func request_network_players(requester_name: String = "Игрок") -> void:
 	if clean_name.is_empty():
 		clean_name = "Игрок %d" % requester
 	if remote_players.has(requester) and is_instance_valid(remote_players[requester]):
+		var old_name := str(remote_players[requester].get_meta("network_name", ""))
 		remote_players[requester].set_meta("network_name", clean_name)
+		if not old_name.is_empty() and player_stats.has("red|" + old_name):
+			var old_stat = player_stats["red|" + old_name]
+			player_stats.erase("red|" + old_name)
+			old_stat["name"] = clean_name
+			player_stats["red|" + clean_name] = old_stat
 	rpc("sync_remote_player_name", requester, clean_name)
 	for peer_id in remote_players.keys():
 		var remote = remote_players[peer_id]
