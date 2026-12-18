@@ -6,6 +6,7 @@ var blue_score = 0
 var red_score = 0
 var match_time_left = 300.0
 var match_over = false
+var match_started = false
 
 
 func _ready():
@@ -24,10 +25,55 @@ func _ready():
 	add_child(hud)
 	hud.set_player(player)
 	hud.set_match_manager(self)
+	start_match_countdown()
 
+
+func start_match_countdown():
+	var hud = get_node_or_null("HUD")
+	if hud:
+		hud.set_countdown("ПРИГОТОВЬТЕСЬ")
+	await get_tree().create_timer(0.65).timeout
+	for number in [3, 2, 1]:
+		if not is_inside_tree():
+			return
+		if hud:
+			hud.set_countdown(str(number))
+		play_countdown_beep(number)
+		await get_tree().create_timer(1.0).timeout
+	if not is_inside_tree():
+		return
+	match_started = true
+	if hud:
+		hud.set_countdown("БОЙ!")
+	play_countdown_beep(0)
+	await get_tree().create_timer(0.9).timeout
+	if is_instance_valid(hud):
+		hud.set_countdown("")
+
+func play_countdown_beep(number: int):
+	var frequency = 660.0 if number == 0 else 440.0 + float(3 - number) * 90.0
+	var rate = 22050
+	var duration = 0.18 if number != 0 else 0.42
+	var count = int(rate * duration)
+	var bytes = PackedByteArray()
+	bytes.resize(count * 2)
+	for i in range(count):
+		var fade = 1.0 - float(i) / count
+		var wave = sin(TAU * frequency * float(i) / rate) * fade
+		bytes.encode_s16(i * 2, int(clamp(wave * 0.55, -1.0, 1.0) * 32767.0))
+	var stream = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = bytes
+	var sound = AudioStreamPlayer.new()
+	sound.stream = stream
+	add_child(sound)
+	sound.play()
+	sound.finished.connect(sound.queue_free)
 
 func _process(delta):
-	if match_over:
+	if not match_started or match_over:
 		return
 	match_time_left = maxf(match_time_left - delta, 0.0)
 	if match_time_left <= 0.0:
