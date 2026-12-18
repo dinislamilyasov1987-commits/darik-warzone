@@ -60,4 +60,20 @@ func take_damage(amount, attacker_team = "blue"):
             manager.register_kill(attacker_team)
         if manager and manager.has_method("respawn_bot"):
             manager.respawn_bot(team, spawn_position)
+        play_death_fall()
+
+func play_death_fall():
+    set_physics_process(false)
+    velocity = Vector3.ZERO
+    var collision = get_node_or_null("CollisionShape3D")
+    if collision:
+        collision.set_deferred("disabled", true)
+    var visual = get_node_or_null("EnemyVisual")
+    if visual:
+        var tween = create_tween()
+        tween.set_parallel(true)
+        tween.tween_property(visual, "rotation:z", PI / 2.0, 0.35)
+        tween.tween_property(visual, "position:y", -0.55, 0.35)
+    await get_tree().create_timer(1.0).timeout
+    if is_instance_valid(self):
         queue_free()
