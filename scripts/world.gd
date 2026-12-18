@@ -370,6 +370,11 @@ func create_enemy_visual(body: CharacterBody3D, team_color: Color):
 	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.18, 0), Vector3(0.78, 0.90, 0.48), team_color)
 	add_ellipsoid_part(soldier, "PlateCarrier", Vector3(0, 0.20, -0.22), Vector3(0.67, 0.68, 0.22), armor)
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.28, -0.34), Vector3(0.46, 0.34, 0.10), dark)
+	add_ellipsoid_part(soldier, "Neck", Vector3(0, 0.70, 0), Vector3(0.20, 0.25, 0.22), skin)
+	for pouch_x in [-0.22, 0.0, 0.22]:
+		add_ellipsoid_part(soldier, "ChestPouch", Vector3(pouch_x, 0.12, -0.39), Vector3(0.16, 0.18, 0.10), armor)
+	add_ellipsoid_part(soldier, "LeftGlove", Vector3(-0.02, -0.62, -0.17), Vector3(0.19, 0.16, 0.18), dark)
+	add_ellipsoid_part(soldier, "RightGlove", Vector3(0.02, -0.62, -0.17), Vector3(0.19, 0.16, 0.18), dark)
 	for side in [-1.0, 1.0]:
 		var side_name = "Left" if side < 0.0 else "Right"
 		add_ellipsoid_part(soldier, "ShoulderPad", Vector3(side * 0.43, 0.45, 0), Vector3(0.32, 0.30, 0.38), armor)
@@ -388,7 +393,10 @@ func create_enemy_visual(body: CharacterBody3D, team_color: Color):
 		add_ellipsoid_part(leg_pivot, "Boot", Vector3(0, -0.80, -0.10), Vector3(0.36, 0.22, 0.48), dark)
 	add_sphere_part(soldier, "Head", Vector3(0, 0.83, 0), 0.22, skin)
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.02, 0), 0.27, helmet)
-	add_box_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.22), Vector3(0.30, 0.08, 0.08), dark)
+	add_ellipsoid_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.20), Vector3(0.34, 0.12, 0.14), dark)
+	add_ellipsoid_part(soldier, "LeftEarCup", Vector3(-0.245, 0.98, 0.015), Vector3(0.10, 0.16, 0.16), dark)
+	add_ellipsoid_part(soldier, "RightEarCup", Vector3(0.245, 0.98, 0.015), Vector3(0.10, 0.16, 0.16), dark)
+	add_ellipsoid_part(soldier, "HelmetTop", Vector3(0, 1.10, 0.01), Vector3(0.38, 0.20, 0.38), helmet)
 	add_ellipsoid_part(soldier, "Backpack", Vector3(0, 0.25, 0.28), Vector3(0.48, 0.58, 0.26), dark)
 	create_rifle(soldier)
 
@@ -483,6 +491,9 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.86, 0.94, 0.50), uniform)
 	add_ellipsoid_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.70, 0.70, 0.23), dark)
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
+	add_ellipsoid_part(soldier, "Neck", Vector3(0, 0.70, 0), Vector3(0.20, 0.25, 0.22), skin)
+	for pouch_x in [-0.22, 0.0, 0.22]:
+		add_ellipsoid_part(soldier, "RoundedChestPouch", Vector3(pouch_x, 0.02, -0.38), Vector3(0.17, 0.19, 0.10), Color(0.12, 0.17, 0.11))
 	add_box_part(soldier, "Belt", Vector3(0, -0.20, -0.23), Vector3(0.68, 0.12, 0.10), dark)
 	add_ellipsoid_part(soldier, "Backpack", Vector3(0, 0.22, 0.28), Vector3(0.48, 0.60, 0.26), dark)
 	add_ellipsoid_part(soldier, "LeftShoulderPad", Vector3(-0.43, 0.43, 0), Vector3(0.32, 0.28, 0.37), dark)
@@ -498,6 +509,9 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 	add_box_part(soldier, "BeltBuckle", Vector3(0, -0.20, -0.295), Vector3(0.16, 0.09, 0.035), Color(0.30, 0.31, 0.25))
 
 	add_sphere_part(soldier, "Head", Vector3(0, 0.85, 0), 0.23, skin)
+	add_ellipsoid_part(soldier, "HelmetEarLeft", Vector3(-0.24, 0.99, 0.02), Vector3(0.10, 0.16, 0.16), dark)
+	add_ellipsoid_part(soldier, "HelmetEarRight", Vector3(0.24, 0.99, 0.02), Vector3(0.10, 0.16, 0.16), dark)
+	add_ellipsoid_part(soldier, "HelmetCrown", Vector3(0, 1.07, 0.01), Vector3(0.38, 0.20, 0.38), helmet)
 	add_sphere_part(soldier, "Helmet", Vector3(0, 1.04, 0), 0.27, helmet)
 	add_box_part(soldier, "HelmetFrontMount", Vector3(0, 1.02, -0.255), Vector3(0.16, 0.07, 0.045), Color(0.045, 0.055, 0.04))
 	add_box_part(soldier, "EyeProtection", Vector3(0, 0.91, -0.205), Vector3(0.34, 0.075, 0.045), Color(0.035, 0.055, 0.05))
@@ -517,6 +531,7 @@ func create_soldier(body: CharacterBody3D, _team_color: Color):
 		add_ellipsoid_part(leg_pivot, "LegMesh", Vector3(0, -0.40, 0), Vector3(0.34, 0.90, 0.38), dark)
 		add_box_part(leg_pivot, "ThighPocket", Vector3(0, -0.27, -0.19), Vector3(0.25, 0.27, 0.10), Color(0.13, 0.17, 0.11))
 		add_ellipsoid_part(leg_pivot, "KneePad", Vector3(0, -0.55, -0.21), Vector3(0.31, 0.23, 0.14), Color(0.16, 0.19, 0.13))
+		add_ellipsoid_part(leg_pivot, "AnkleGuard", Vector3(0, -0.72, -0.06), Vector3(0.36, 0.16, 0.35), Color(0.09, 0.12, 0.08))
 		add_ellipsoid_part(leg_pivot, "BootMesh", Vector3(0, -0.80, -0.10), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
 		add_box_part(leg_pivot, "BootToe", Vector3(0, -0.82, -0.30), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
 
