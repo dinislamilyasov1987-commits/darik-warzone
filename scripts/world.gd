@@ -159,6 +159,7 @@ func create_player():
 	controls.weapon_pressed.connect(player.switch_weapon)
 	controls.aim_pressed.connect(player.toggle_aim)
 	controls.slide_pressed.connect(player.mobile_slide_pressed)
+	controls.reload_pressed.connect(player.reload_weapon)
 	controls.look_input.connect(player.apply_look)
 
 
