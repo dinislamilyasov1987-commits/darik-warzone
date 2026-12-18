@@ -15,7 +15,9 @@ func shoot(camera):
     var result = get_world_3d().direct_space_state.intersect_ray(query)
     var hit_point = result.position if result else end
     var muzzle = get_muzzle_position(camera)
-    create_muzzle_flash(muzzle)
+    var owner = get_parent()
+    var compact_flash = owner and owner.get("first_person") and owner.get("aiming")
+    create_muzzle_flash(muzzle, compact_flash)
     create_tracer(muzzle, hit_point)
     play_shot_sound()
     if result:
@@ -40,27 +42,27 @@ func get_muzzle_position(camera: Camera3D) -> Vector3:
     return camera.global_position + (-camera.global_transform.basis.z * 0.85)
 
 
-func create_muzzle_flash(position: Vector3):
+func create_muzzle_flash(position: Vector3, compact: bool = false):
     var flash = MeshInstance3D.new()
     var mesh = SphereMesh.new()
-    mesh.radius = 0.08
-    mesh.height = 0.16
+    mesh.radius = 0.045 if compact else 0.08
+    mesh.height = 0.09 if compact else 0.16
     flash.mesh = mesh
     var mat = StandardMaterial3D.new()
     mat.albedo_color = Color(1.0, 0.72, 0.18)
     mat.emission_enabled = true
     mat.emission = Color(1.0, 0.42, 0.06)
-    mat.emission_energy_multiplier = 3.0
+    mat.emission_energy_multiplier = 1.8 if compact else 3.0
     mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     flash.material_override = mat
     get_tree().current_scene.add_child(flash)
     flash.global_position = position
     var light = OmniLight3D.new()
     light.light_color = Color(1.0, 0.55, 0.16)
-    light.light_energy = 1.2
-    light.omni_range = 1.2
+    light.light_energy = 0.45 if compact else 1.2
+    light.omni_range = 0.6 if compact else 1.2
     flash.add_child(light)
-    await get_tree().create_timer(0.07).timeout
+    await get_tree().create_timer(0.05 if compact else 0.07).timeout
     if is_instance_valid(flash):
         flash.queue_free()
 
