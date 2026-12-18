@@ -179,8 +179,15 @@ func apply_look(delta: Vector2):
     camera_yaw -= delta.x * LOOK_SENSITIVITY
     camera_pitch += delta.y * LOOK_SENSITIVITY
     camera_pitch = clamp(camera_pitch, -0.8, 0.4)
-    rotation.y = camera_yaw
+    if first_person:
+        rotation.y = camera_yaw
     update_camera()
+
+func apply_turn(delta: Vector2):
+    if absf(delta.x) < 0.01:
+        return
+    rotation.y -= delta.x * LOOK_SENSITIVITY
+
 
 func update_camera():
     camera.fov = 48.0 if aiming else 75.0
@@ -192,7 +199,6 @@ func update_camera():
         var distance = 3.2 if aiming else 6.0
         camera.position = Vector3(sin(camera_yaw) * distance, (2.0 if aiming else 3.0) - low + camera_pitch * 2.0, cos(camera_yaw) * distance)
         camera.look_at(global_position + Vector3(0, 1.1 - low, 0))
-    rotation.y = camera_yaw if not sliding else rotation.y
 
 func toggle_aim():
     aiming = not aiming
