@@ -694,7 +694,7 @@ func _create_minimap() -> void:
     minimap.offset_top = 112.0
     minimap.offset_bottom = 274.0
     minimap.custom_minimum_size = Vector2(162, 162)
-    minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    minimap.mouse_filter = Control.MOUSE_FILTER_STOP
     minimap.tracked_player = player_ref
     minimap.world_manager = match_manager
     add_child(minimap)
@@ -998,7 +998,25 @@ class TacticalMiniMap:
     extends Control
 
     var tracked_player: Node3D
+    var zoom_levels: Array[float] = [35.0, 25.0, 16.0]
+    var zoom_index: int = 1
     var map_extent: float = 25.0
+
+    func _ready() -> void:
+        map_extent = zoom_levels[zoom_index]
+
+    func _gui_input(event: InputEvent) -> void:
+        if event is InputEventScreenTouch and event.pressed:
+            _cycle_zoom()
+            accept_event()
+        elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+            _cycle_zoom()
+            accept_event()
+
+    func _cycle_zoom() -> void:
+        zoom_index = (zoom_index + 1) % zoom_levels.size()
+        map_extent = zoom_levels[zoom_index]
+        queue_redraw()
 
     func _process(_delta: float) -> void:
         queue_redraw()
@@ -1028,13 +1046,12 @@ class TacticalMiniMap:
         for actor in get_tree().get_nodes_in_group(friendly_group):
             if actor != tracked_player:
                 _draw_actor_marker(actor, inset, Color(0.25, 0.76, 1.0), 3.8)
-        var player_point := _world_to_map(tracked_player.global_position, inset)
-        var forward := -tracked_player.global_transform.basis.z
-        var direction := Vector2(forward.x, forward.z).normalized()
-        var side := Vector2(-direction.y, direction.x)
-        var triangle := PackedVector2Array([player_point + direction * 7.0, player_point - direction * 5.0 + side * 4.5, player_point - direction * 5.0 - side * 4.5])
+        var player_point := center
+        var triangle := PackedVector2Array([player_point + Vector2(0, -7), player_point + Vector2(4.5, 5), player_point + Vector2(-4.5, 5)])
         draw_colored_polygon(triangle, Color(1.0, 0.91, 0.48))
         draw_polyline(PackedVector2Array([triangle[0], triangle[1], triangle[2], triangle[0]]), Color(0.035, 0.045, 0.04), 1.2)
+        var zoom_text := "РАДАР  x%d" % (zoom_index + 1)
+        draw_string(ThemeDB.fallback_font, Vector2(10, size.y - 7), zoom_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.82, 0.89, 0.84, 0.9))
 
     func _draw_actor_marker(actor: Node, inset: Rect2, marker_color: Color, radius: float) -> void:
         if not is_instance_valid(actor) or not actor is Node3D:
@@ -1052,6 +1069,15 @@ class TacticalMiniMap:
             draw_circle(point, radius, marker_color)
 
     func _world_to_map(world_position: Vector3, inset: Rect2) -> Vector2:
-        var normalized_x := clampf((world_position.x + map_extent) / (map_extent * 2.0), 0.0, 1.0)
-        var normalized_z := clampf((world_position.z + map_extent) / (map_extent * 2.0), 0.0, 1.0)
-        return Vector2(inset.position.x + normalized_x * inset.size.x, inset.position.y + normalized_z * inset.size.y)
+        if not is_instance_valid(tracked_player):
+            return inset.position + inset.size * 0.5
+        var relative := world_position - tracked_player.global_position
+        var right_3d := tracked_player.global_transform.basis.x
+        var forward_3d := -tracked_player.global_transform.basis.z
+        var right := Vector2(right_3d.x, right_3d.z).normalized()
+        var forward := Vector2(forward_3d.x, forward_3d.z).normalized()
+        var local_x := relative.x * right.x + relative.z * right.y
+        var local_forward := relative.x * forward.x + relative.z * forward.y
+        var normalized_x := 0.5 + local_x / (map_extent * 2.0)
+        var normalized_y := 0.5 - local_forward / (map_extent * 2.0)
+        return Vector2(inset.position.x + normalized_x * inset.size.x, inset.position.y + normalized_y * inset.size.y)
