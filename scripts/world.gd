@@ -1174,7 +1174,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	var uniform = Color(0.16, 0.23, 0.15)
 	var dark = Color(0.08, 0.12, 0.08)
 	var helmet = Color(0.12, 0.19, 0.12)
-	match int(body.get("selected_uniform")):
+	match int(body.get("selected_uniform") if body.get("selected_uniform") != null else 0):
 		1:
 			uniform = Color(0.48, 0.39, 0.25)
 			dark = Color(0.20, 0.17, 0.12)
@@ -1183,7 +1183,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 			uniform = Color(0.12, 0.14, 0.15)
 			dark = Color(0.045, 0.055, 0.06)
 			helmet = Color(0.09, 0.11, 0.12)
-	match int(body.get("selected_camo")):
+	match int(body.get("selected_camo") if body.get("selected_camo") != null else 0):
 		1:
 			uniform = Color(0.48, 0.39, 0.25)
 			dark = Color(0.20, 0.17, 0.12)
@@ -1193,7 +1193,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	var skin = Color(0.72, 0.52, 0.38)
 
 	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.15, 0), Vector3(0.78, 0.90, 0.47), uniform)
-	var camo_style := int(body.get("selected_camo"))
+	var camo_style := int(body.get("selected_camo") if body.get("selected_camo") != null else 0)
 	var camo_patch := Color(0.25, 0.30, 0.16) if camo_style == 0 else (Color(0.64, 0.53, 0.34) if camo_style == 1 else Color(0.38, 0.41, 0.42))
 	var camo_shadow := Color(0.08, 0.13, 0.08) if camo_style == 0 else (Color(0.30, 0.25, 0.17) if camo_style == 1 else Color(0.13, 0.16, 0.17))
 	for patch_data in [
@@ -1212,7 +1212,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_ellipsoid_part(soldier, "RightDeltoid", Vector3(0.40, 0.39, 0.005), Vector3(0.34, 0.34, 0.36), uniform)
 	add_ellipsoid_part(soldier, "Vest", Vector3(0, 0.18, -0.23), Vector3(0.70, 0.70, 0.23), dark)
 	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.30, -0.34), Vector3(0.46, 0.36, 0.11), Color(0.10, 0.14, 0.10))
-	var vest_style := int(body.get("selected_vest"))
+	var vest_style := int(body.get("selected_vest") if body.get("selected_vest") != null else 0)
 	if vest_style == 0:
 		# Lightweight rig: slimmer silhouette, fewer pouches and a clear fabric chest panel.
 		add_box_part(soldier, "LightVestPanel", Vector3(0, 0.24, -0.385), Vector3(0.38, 0.30, 0.045), Color(0.25, 0.29, 0.20))
@@ -1278,7 +1278,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_box_part(soldier, "HelmetChinStrapLeft", Vector3(-0.15, 0.78, -0.08), Vector3(0.035, 0.18, 0.035), dark)
 	add_box_part(soldier, "HelmetChinStrapRight", Vector3(0.15, 0.78, -0.08), Vector3(0.035, 0.18, 0.035), dark)
 	add_box_part(soldier, "HelmetRearBand", Vector3(0, 0.99, 0.19), Vector3(0.30, 0.055, 0.035), dark)
-	var helmet_style := int(body.get("selected_helmet"))
+	var helmet_style := int(body.get("selected_helmet") if body.get("selected_helmet") != null else 0)
 	if helmet_style == 1:
 		add_ellipsoid_part(soldier, "HelmetCommsLeft", Vector3(-0.27, 0.98, 0.01), Vector3(0.12, 0.15, 0.13), Color(0.035, 0.045, 0.04))
 		add_ellipsoid_part(soldier, "HelmetCommsRight", Vector3(0.27, 0.98, 0.01), Vector3(0.12, 0.15, 0.13), Color(0.035, 0.045, 0.04))
@@ -1293,7 +1293,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	# Extra field gear: radio pouch, shoulder straps, backpack pockets and fabric panels.
 	add_ellipsoid_part(soldier, "BackpackTopPocket", Vector3(0, 0.48, 0.43), Vector3(0.34, 0.25, 0.12), Color(0.10, 0.14, 0.09))
 	add_ellipsoid_part(soldier, "BackpackLowerPocket", Vector3(0, 0.02, 0.43), Vector3(0.38, 0.25, 0.12), Color(0.11, 0.15, 0.10))
-	var pack_style := int(body.get("selected_pack"))
+	var pack_style := int(body.get("selected_pack") if body.get("selected_pack") != null else 0)
 	if pack_style == 1:
 		add_ellipsoid_part(soldier, "AssaultPackLeft", Vector3(-0.30, 0.22, 0.32), Vector3(0.20, 0.42, 0.22), dark)
 		add_ellipsoid_part(soldier, "AssaultPackRight", Vector3(0.30, 0.22, 0.32), Vector3(0.20, 0.42, 0.22), dark)
@@ -1315,21 +1315,21 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	create_arm(soldier, "LeftArm", -1.0, uniform, dark)
 	create_arm(soldier, "RightArm", 1.0, uniform, dark)
 	var glove_color := Color(0.045, 0.055, 0.04)
-	if int(body.get("selected_gloves")) == 1:
+	if int(body.get("selected_gloves") if body.get("selected_gloves") != null else 0) == 1:
 		glove_color = Color(0.025, 0.035, 0.03)
-	elif int(body.get("selected_gloves")) == 2:
+	elif int(body.get("selected_gloves") if body.get("selected_gloves") != null else 0) == 2:
 		glove_color = Color(0.30, 0.25, 0.18)
 	for glove_path in ["LeftArm/ElbowPivot/GlovePalm", "LeftArm/ElbowPivot/GloveThumb", "RightArm/ElbowPivot/GlovePalm", "RightArm/ElbowPivot/GloveThumb"]:
 		var glove_mesh = soldier.get_node_or_null(glove_path)
 		if glove_mesh and glove_mesh.material_override is StandardMaterial3D:
 			glove_mesh.material_override.albedo_color = glove_color
 	# Reinforced gloves get raised knuckle guards; fingerless gloves expose the fingertips.
-	if int(body.get("selected_gloves")) == 1:
+	if int(body.get("selected_gloves") if body.get("selected_gloves") != null else 0) == 1:
 		for side in [-1.0, 1.0]:
 			var glove_side := "Left" if side < 0.0 else "Right"
 			add_box_part(soldier, glove_side + "KnuckleGuard", Vector3(side * 0.38, 0.105, -0.405), Vector3(0.19, 0.075, 0.045), Color(0.16, 0.19, 0.15))
 			add_box_part(soldier, glove_side + "GloveRidge", Vector3(side * 0.38, 0.055, -0.405), Vector3(0.14, 0.025, 0.035), Color(0.25, 0.28, 0.21))
-	elif int(body.get("selected_gloves")) == 2:
+	elif int(body.get("selected_gloves") if body.get("selected_gloves") != null else 0) == 2:
 		for side in [-1.0, 1.0]:
 			var glove_side := "Left" if side < 0.0 else "Right"
 			for finger_index in range(4):
@@ -1344,7 +1344,7 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	create_rifle(soldier)
 	create_pistol(soldier)
 	create_machete(soldier)
-	var equipped_index := int(body.get("weapon_index"))
+	var equipped_index := int(body.get("weapon_index") if body.get("weapon_index") != null else 0)
 	soldier.get_node("VisibleRifle").visible = equipped_index <= 1
 	soldier.get_node("VisiblePistol").visible = equipped_index == 2
 	soldier.get_node("VisibleMachete").visible = equipped_index == 3
