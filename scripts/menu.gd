@@ -20,7 +20,14 @@ var glove_buttons: Array[Button] = []
 var vest_buttons: Array[Button] = []
 var camo_buttons: Array[Button] = []
 var preview_viewport: SubViewport
+var preview_input_area: Control
+var preview_camera: Camera3D
 var preview_scene: Node3D
+var preview_touch_points: Dictionary = {}
+var preview_mouse_down: bool = false
+var preview_dragging: bool = false
+var preview_pinch_distance: float = 0.0
+var preview_camera_distance: float = 4.55
 var preview_orbit: Node3D
 var preview_body: CharacterBody3D
 var preview_builder
@@ -54,7 +61,7 @@ func _ready():
 	# Menu music temporarily disabled to isolate the Android startup crash.
 
 func _process(delta: float) -> void:
-	if is_instance_valid(preview_orbit):
+	if is_instance_valid(preview_orbit) and not preview_dragging:
 		preview_orbit.rotation.y += delta * 0.22
 	if not is_instance_valid(preview_visual):
 		return
@@ -86,6 +93,62 @@ func _process(delta: float) -> void:
 		preview_right_leg.rotation = preview_right_leg_rest + Vector3(-weight_shift * 0.012, 0.0, maxf(0.0, -weight_shift) * -0.008)
 	if is_instance_valid(preview_rifle):
 		preview_rifle.rotation = preview_rifle_rest + Vector3(breath * 0.009, 0.0, sway * 0.004)
+
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(preview_input_area):
+		return
+	var preview_rect := preview_input_area.get_global_rect()
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			if preview_rect.has_point(touch.position):
+				preview_touch_points[touch.index] = touch.position
+				preview_dragging = true
+				if preview_touch_points.size() == 2:
+					var points: Array = preview_touch_points.values()
+					preview_pinch_distance = (points[0] as Vector2).distance_to(points[1] as Vector2)
+		else:
+			preview_touch_points.erase(touch.index)
+			preview_dragging = preview_touch_points.size() > 0
+			if preview_touch_points.size() < 2:
+				preview_pinch_distance = 0.0
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if preview_touch_points.has(drag.index):
+			preview_touch_points[drag.index] = drag.position
+			if preview_touch_points.size() >= 2:
+				var points: Array = preview_touch_points.values()
+				var new_distance: float = (points[0] as Vector2).distance_to(points[1] as Vector2)
+				if preview_pinch_distance > 0.0:
+					_set_preview_zoom(preview_camera_distance - (new_distance - preview_pinch_distance) * 0.012)
+				preview_pinch_distance = new_distance
+			else:
+				_rotate_preview(drag.relative)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var mouse_button := event as InputEventMouseButton
+		if mouse_button.pressed and preview_rect.has_point(mouse_button.position):
+			preview_mouse_down = true
+			preview_dragging = true
+		elif not mouse_button.pressed:
+			preview_mouse_down = false
+			preview_dragging = preview_touch_points.size() > 0
+	elif event is InputEventMouseMotion and preview_mouse_down:
+		var mouse_motion := event as InputEventMouseMotion
+		_rotate_preview(mouse_motion.relative)
+
+
+func _rotate_preview(relative: Vector2) -> void:
+	if not is_instance_valid(preview_orbit):
+		return
+	preview_orbit.rotation.y -= relative.x * 0.008
+	preview_orbit.rotation.x = clampf(preview_orbit.rotation.x - relative.y * 0.004, -0.22, 0.22)
+
+
+func _set_preview_zoom(distance: float) -> void:
+	preview_camera_distance = clampf(distance, 3.2, 6.0)
+	if is_instance_valid(preview_camera):
+		preview_camera.position.z = -preview_camera_distance
+
 
 func _load_loadout():
 	var config = ConfigFile.new()
@@ -397,7 +460,8 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	viewport_container.position = Vector2(5, 5)
 	viewport_container.size = Vector2(290, 330)
 	viewport_container.stretch = true
-	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_STOP
+	preview_input_area = viewport_container
 	parent.add_child(viewport_container)
 
 	preview_viewport = SubViewport.new()
@@ -460,12 +524,12 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	preview_orbit.position = Vector3(0, 1.25, 0)
 	preview_scene.add_child(preview_orbit)
 
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 0.12, -4.55)
-	camera.rotation.y = PI
-	camera.fov = 37.0
-	camera.current = true
-	preview_orbit.add_child(camera)
+	preview_camera = Camera3D.new()
+	preview_camera.position = Vector3(0, 0.12, -preview_camera_distance)
+	preview_camera.rotation.y = PI
+	preview_camera.fov = 37.0
+	preview_camera.current = true
+	preview_orbit.add_child(preview_camera)
 
 	preview_builder = load("res://scripts/world.gd").new() as Node3D
 	preview_builder.name = "SoldierModelBuilder"
