@@ -29,10 +29,12 @@ var patrol_pause_max = 2.8
 var attack_interval = 1.2
 var target_scan_timer := 0.0
 var cached_target: Node3D = null
+var cached_cover_nodes: Array[Node] = []
 
 func _ready():
     # Spread bot target scans across frames to avoid synchronized CPU spikes.
     target_scan_timer = randf_range(0.0, 0.30)
+    cached_cover_nodes = get_tree().get_nodes_in_group("bot_cover")
     var roll = randf()
     if roll < 0.34:
         personality = "active"
@@ -226,10 +228,9 @@ func patrol(delta: float):
 
 
 func choose_cover(target: Node3D):
-    var covers = get_tree().get_nodes_in_group("bot_cover")
     var best_cover: Node3D = null
     var best_distance = INF
-    for cover in covers:
+    for cover in cached_cover_nodes:
         if not is_instance_valid(cover):
             continue
         var distance = global_position.distance_to(cover.global_position)
