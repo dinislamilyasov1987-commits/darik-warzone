@@ -1085,43 +1085,37 @@ func add_character_body(body: CharacterBody3D, team_color: Color):
 
 
 func create_enemy_visual(body: CharacterBody3D, team_color: Color):
-	# Start from the shared detailed soldier, then give each bot a stable visual variant.
+	# Keep the detailed shared soldier, but reduce per-bot render cost.
 	create_soldier(body, team_color)
 	var soldier := body.get_node_or_null("PlayerVisual") as Node3D
 	if soldier == null:
 		return
 	var variant := int(abs(body.name.hash())) % 5
-	var accent := Color(0.25, 0.30, 0.18)
-	match variant:
-		0:
-			# Recon: compact helmet stripe and low-profile shoulder marking.
-			add_box_part(soldier, "BotReconHelmetStripe", Vector3(0, 1.245, 0.02), Vector3(0.075, 0.018, 0.30), Color(0.38, 0.42, 0.28))
-			add_box_part(soldier, "BotReconShoulderTag", Vector3(-0.49, 0.43, -0.22), Vector3(0.12, 0.09, 0.025), accent)
-		1:
-			# Heavy: extra shoulder protection and a reinforced chest panel.
-			add_ellipsoid_part(soldier, "BotHeavyShoulderLeft", Vector3(-0.47, 0.43, -0.03), Vector3(0.30, 0.28, 0.34), Color(0.075, 0.09, 0.07))
-			add_ellipsoid_part(soldier, "BotHeavyShoulderRight", Vector3(0.47, 0.43, -0.03), Vector3(0.30, 0.28, 0.34), Color(0.075, 0.09, 0.07))
-			add_box_part(soldier, "BotHeavyChestRidge", Vector3(0, 0.49, -0.43), Vector3(0.32, 0.045, 0.025), Color(0.34, 0.37, 0.27))
-		2:
-			# Radio operator: visible aerial and side utility pouch.
-			add_box_part(soldier, "BotRadioAntenna", Vector3(0.34, 0.78, 0.30), Vector3(0.025, 0.48, 0.025), Color(0.035, 0.045, 0.035))
-			add_ellipsoid_part(soldier, "BotRadioSidePouch", Vector3(0.40, 0.20, 0.25), Vector3(0.18, 0.30, 0.18), Color(0.10, 0.14, 0.09))
-			add_box_part(soldier, "BotRadioDisplay", Vector3(0.36, 0.43, -0.31), Vector3(0.12, 0.08, 0.025), Color(0.12, 0.42, 0.25))
-		3:
-			# Field variant: scarf, extra thigh pouch and helmet side rail.
-			add_ellipsoid_part(soldier, "BotFieldScarf", Vector3(0, 0.67, -0.12), Vector3(0.25, 0.13, 0.20), Color(0.20, 0.22, 0.16))
-			add_box_part(soldier, "BotFieldThighPouch", Vector3(-0.27, -0.42, -0.25), Vector3(0.17, 0.25, 0.12), Color(0.12, 0.16, 0.10))
-			add_box_part(soldier, "BotFieldHelmetRail", Vector3(-0.27, 1.03, 0.02), Vector3(0.045, 0.09, 0.25), Color(0.04, 0.05, 0.04))
-		4:
-			# Marksman: darker uniform panels and a distinct helmet-mounted optic block.
-			add_box_part(soldier, "BotMarksmanHelmetMount", Vector3(0, 1.24, -0.12), Vector3(0.15, 0.08, 0.12), Color(0.045, 0.055, 0.045))
-			add_box_part(soldier, "BotMarksmanChestPatch", Vector3(0.23, 0.36, -0.405), Vector3(0.13, 0.10, 0.025), Color(0.30, 0.34, 0.24))
-			for part_name in ["LeftArm/ElbowPivot/ForearmMesh", "RightArm/ElbowPivot/ForearmMesh", "LeftLegPivot/ThighMesh", "RightLegPivot/ThighMesh"]:
-				var part := soldier.get_node_or_null(part_name) as MeshInstance3D
-				if part != null and part.material_override is StandardMaterial3D:
-					var mat := (part.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
-					mat.albedo_color = Color(0.10, 0.14, 0.11)
-					part.material_override = mat
+	var uniform_tints := [
+		Color(0.92, 1.0, 0.88),
+		Color(0.82, 0.90, 0.78),
+		Color(1.0, 0.94, 0.80),
+		Color(0.84, 0.90, 0.98),
+		Color(0.92, 0.86, 0.76)
+	]
+	# Reuse existing meshes instead of creating extra geometry for each variant.
+	var meshes: Array[MeshInstance3D] = []
+	_collect_bot_meshes(soldier, meshes)
+	for mesh_instance in meshes:
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var part_name := mesh_instance.name.to_lower()
+		if part_name.contains("forearm") or part_name.contains("thigh") or part_name.contains("helmetcrown"):
+			if mesh_instance.material_override is StandardMaterial3D:
+				var mat := (mesh_instance.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+				mat.albedo_color = mat.albedo_color * uniform_tints[variant]
+				mesh_instance.material_override = mat
+
+
+func _collect_bot_meshes(node: Node, result: Array[MeshInstance3D]) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			result.append(child as MeshInstance3D)
+		_collect_bot_meshes(child, result)
 
 func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color):
 	var part = MeshInstance3D.new()
