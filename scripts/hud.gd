@@ -768,7 +768,7 @@ func _process(delta):
             third_person_dot_outline.visible = show_third_person_dot
         var weapon_index = player_ref.weapon_index
         var weapon_name = player_ref.weapon_names[weapon_index]
-        if weapon_index == 2:
+        if weapon_index == 3:
             ammo_label.text = weapon_name + "  |  БЛИЖНИЙ БОЙ"
         elif player_ref.reloading:
             ammo_label.text = weapon_name + "  |  ПЕРЕЗАРЯДКА..."
@@ -783,7 +783,7 @@ func _process(delta):
             else:
                 ammo_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
                 ammo_label.scale = Vector2.ONE
-        if weapon_index == 2 or player_ref.reloading:
+        if weapon_index == 3 or player_ref.reloading:
             ammo_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
             ammo_label.scale = Vector2.ONE
 
