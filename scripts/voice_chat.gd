@@ -2,6 +2,7 @@ extends Node
 
 signal status_changed(message: String)
 signal mic_level_changed(level: float)
+signal speaking_changed(peer_id: int, active: bool)
 
 const CAPTURE_BUS_NAME := "VoiceCapture"
 const MAX_CAPTURE_FRAMES := 1024
@@ -70,6 +71,7 @@ func start_push_to_talk() -> void:
     capture_effect.clear_buffer()
     capture_player.play()
     push_to_talk_active = true
+    _set_local_speaking(true)
     status_changed.emit("МИКРОФОН: ПЕРЕДАЧА ГОЛОСА")
 
 
@@ -77,6 +79,7 @@ func stop_push_to_talk() -> void:
     if not push_to_talk_active:
         return
     push_to_talk_active = false
+    _set_local_speaking(false)
     if is_instance_valid(capture_player):
         capture_player.stop()
     if capture_effect != null:
@@ -106,6 +109,38 @@ func _process(_delta: float) -> void:
     if _has_network_connection():
         _send_voice_packet(samples)
 
+
+
+func _set_local_speaking(active: bool) -> void:
+    var local_id := multiplayer.get_unique_id() if _has_network_connection() else 1
+    speaking_changed.emit(local_id, active)
+    if not _has_network_connection():
+        return
+    if multiplayer.is_server():
+        _broadcast_speaking_state(local_id, active)
+    else:
+        rpc_id(1, "_server_set_speaking", active)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _server_set_speaking(active: bool) -> void:
+    if not multiplayer.is_server():
+        return
+    var sender_id := multiplayer.get_remote_sender_id()
+    if sender_id <= 0:
+        return
+    _broadcast_speaking_state(sender_id, active)
+
+
+func _broadcast_speaking_state(peer_id: int, active: bool) -> void:
+    for other_peer in multiplayer.get_peers():
+        if other_peer != peer_id:
+            rpc_id(other_peer, "_receive_speaking_state", peer_id, active)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_speaking_state(peer_id: int, active: bool) -> void:
+    speaking_changed.emit(peer_id, active)
 
 func _has_network_connection() -> bool:
     var peer := multiplayer.multiplayer_peer
