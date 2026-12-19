@@ -19,6 +19,7 @@ var camera_yaw = 0.0
 var camera_pitch = -0.18
 var first_person = false
 var aiming = false
+var base_camera_fov: float = 75.0
 var aim_assist_enabled := true
 var weapon_index = 0
 var selected_sight = 0
@@ -69,6 +70,12 @@ var vest_armor := 70.0
 @onready var camera = $Camera3D
 
 func _ready():
+    var display_config := ConfigFile.new()
+    if display_config.load("user://display.cfg") == OK:
+        var render_percent: int = int(display_config.get_value("display", "render_percent", 100))
+        get_viewport().scaling_3d_scale = clampf(float(render_percent) / 100.0, 0.5, 1.0)
+        base_camera_fov = clampf(float(display_config.get_value("display", "camera_fov", 75)), 65.0, 95.0)
+    camera.fov = base_camera_fov
     weapon = Node3D.new()
     weapon.name = "Weapon"
     weapon.set_script(load("res://scripts/weapon.gd"))
@@ -198,7 +205,7 @@ func _process(delta):
     weapon_recoil_roll = move_toward(weapon_recoil_roll, 0.0, delta * 2.2)
     aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, delta * 7.0)
     _apply_aim_assist(delta)
-    var target_fov = (42.0 if first_person else 52.0) if aiming else 75.0
+    var target_fov = (42.0 if first_person else 52.0) if aiming else base_camera_fov
     camera.fov = lerpf(camera.fov, target_fov, clampf(delta * 8.0, 0.0, 1.0))
     if not first_person:
         update_camera()
