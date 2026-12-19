@@ -60,27 +60,32 @@ func _process(delta: float) -> void:
 		return
 
 	preview_idle_time += delta
-	var breath := sin(preview_idle_time * 1.7)
-	var sway := sin(preview_idle_time * 0.85)
-	preview_visual.rotation.y = sway * 0.045
-	preview_visual.rotation.z = sin(preview_idle_time * 0.65) * 0.012
+	var breath := sin(preview_idle_time * 1.55)
+	var sway := sin(preview_idle_time * 0.72)
+	var weight_shift := sin(preview_idle_time * 0.48)
+	# Slow weight transfer keeps the operator alive without looking like a walk cycle.
+	preview_visual.position.x = weight_shift * 0.018
+	preview_visual.position.y = breath * 0.004
+	preview_visual.rotation.y = sway * 0.035
+	preview_visual.rotation.z = weight_shift * 0.014
+	preview_visual.rotation.x = sin(preview_idle_time * 0.58 + 0.4) * 0.008
 
 	if is_instance_valid(preview_torso):
 		preview_torso.scale = preview_torso_scale
-		preview_torso.scale.y *= 1.0 + breath * 0.008
+		preview_torso.scale.y *= 1.0 + breath * 0.009
 	if is_instance_valid(preview_head_pivot):
-		preview_head_pivot.rotation.y = sin(preview_idle_time * 0.55) * 0.075
-		preview_head_pivot.rotation.x = sin(preview_idle_time * 0.9 + 0.7) * 0.018
+		preview_head_pivot.rotation.y = sin(preview_idle_time * 0.42) * 0.065
+		preview_head_pivot.rotation.x = sin(preview_idle_time * 0.68 + 0.7) * 0.016
 	if is_instance_valid(preview_left_arm):
-		preview_left_arm.rotation = preview_left_arm_rest + Vector3(0.018 * breath, 0.0, -0.012 * breath)
+		preview_left_arm.rotation = preview_left_arm_rest + Vector3(0.014 * breath, 0.0, -0.010 * breath)
 	if is_instance_valid(preview_right_arm):
-		preview_right_arm.rotation = preview_right_arm_rest + Vector3(-0.018 * breath, 0.0, 0.012 * breath)
+		preview_right_arm.rotation = preview_right_arm_rest + Vector3(-0.014 * breath, 0.0, 0.010 * breath)
 	if is_instance_valid(preview_left_leg):
-		preview_left_leg.rotation = preview_left_leg_rest + Vector3(sway * 0.008, 0.0, 0.0)
+		preview_left_leg.rotation = preview_left_leg_rest + Vector3(weight_shift * 0.012, 0.0, maxf(0.0, weight_shift) * 0.008)
 	if is_instance_valid(preview_right_leg):
-		preview_right_leg.rotation = preview_right_leg_rest + Vector3(-sway * 0.008, 0.0, 0.0)
+		preview_right_leg.rotation = preview_right_leg_rest + Vector3(-weight_shift * 0.012, 0.0, maxf(0.0, -weight_shift) * -0.008)
 	if is_instance_valid(preview_rifle):
-		preview_rifle.rotation = preview_rifle_rest + Vector3(sin(preview_idle_time * 1.7) * 0.012, 0.0, 0.0)
+		preview_rifle.rotation = preview_rifle_rest + Vector3(breath * 0.009, 0.0, sway * 0.004)
 
 func _load_loadout():
 	var config = ConfigFile.new()
