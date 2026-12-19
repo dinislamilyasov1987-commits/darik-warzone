@@ -293,7 +293,6 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
     results_scroll.custom_minimum_size = Vector2(0, 110)
     results_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     results_scroll.size_flags_stretch_ratio = 1.0
-    results_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     results_scroll.clip_contents = true
     results_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     results_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
