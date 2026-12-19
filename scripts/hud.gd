@@ -31,6 +31,7 @@ var ally_panel: PanelContainer
 var ally_list: VBoxContainer
 var ally_count_label: Label
 var ally_refresh_timer := 0.0
+var minimap: TacticalMiniMap
 
 func _ready():
     score_label = Label.new()
@@ -108,6 +109,7 @@ func _ready():
     team_panel.add_child(team_label)
 
     _create_ally_panel()
+    _create_minimap()
 
     ammo_label = Label.new()
     ammo_label.anchor_left = 1.0
@@ -156,6 +158,8 @@ func set_countdown(message: String):
 
 func set_player(value: Node):
     player_ref = value
+    if is_instance_valid(minimap):
+        minimap.tracked_player = value
     if is_instance_valid(team_label) and is_instance_valid(player_ref):
         var assigned_team := str(player_ref.get("team"))
         if assigned_team == "red":
@@ -675,6 +679,25 @@ func _process(delta):
         if weapon_index == 2 or player_ref.reloading:
             ammo_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
             ammo_label.scale = Vector2.ONE
+
+
+
+func _create_minimap() -> void:
+    minimap = TacticalMiniMap.new()
+    minimap.name = "TacticalMiniMap"
+    minimap.anchor_left = 1.0
+    minimap.anchor_right = 1.0
+    minimap.anchor_top = 0.0
+    minimap.anchor_bottom = 0.0
+    minimap.offset_left = -178.0
+    minimap.offset_right = -16.0
+    minimap.offset_top = 112.0
+    minimap.offset_bottom = 274.0
+    minimap.custom_minimum_size = Vector2(162, 162)
+    minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    minimap.tracked_player = player_ref
+    minimap.world_manager = match_manager
+    add_child(minimap)
 
 func _create_ally_panel() -> void:
     ally_panel = PanelContainer.new()
