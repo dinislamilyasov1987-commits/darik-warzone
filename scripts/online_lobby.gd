@@ -8,6 +8,10 @@ var create_button: Button
 var join_button: Button
 var start_button: Button
 var room_players: Dictionary = {}
+var room_teams: Dictionary = {}
+var selected_team := "blue"
+var blue_button: Button
+var red_button: Button
 var local_player_name := "Игрок"
 
 const PANEL_COLOR := Color(0.055, 0.075, 0.075, 0.98)
@@ -25,6 +29,7 @@ func _ready() -> void:
 	NetworkManager.server_disconnected.connect(_on_server_disconnected)
 	_refresh_players()
 	_refresh_roster()
+	_update_team_buttons()
 
 func _exit_tree() -> void:
 	if NetworkManager.status_changed.is_connected(_on_network_status):
@@ -73,7 +78,7 @@ func _build_ui() -> void:
 
 	var panel := Panel.new()
 	panel.position = Vector2(70, 165)
-	panel.size = Vector2(760, 420)
+	panel.size = Vector2(760, 480)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = PANEL_COLOR
 	panel_style.border_color = Color(0.22, 0.29, 0.25)
@@ -131,9 +136,31 @@ func _build_ui() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.86, 0.9, 0.84))
 	panel.add_child(status_label)
 
+	var team_title := Label.new()
+	team_title.text = "ВЫБЕРИ КОМАНДУ"
+	team_title.position = Vector2(28, 344)
+	team_title.size = Vector2(320, 22)
+	team_title.add_theme_font_size_override("font_size", 13)
+	team_title.add_theme_color_override("font_color", ACCENT)
+	panel.add_child(team_title)
+
+	blue_button = Button.new()
+	blue_button.text = "СИНИЕ"
+	blue_button.position = Vector2(28, 369)
+	blue_button.size = Vector2(150, 40)
+	blue_button.pressed.connect(_select_team.bind("blue"))
+	panel.add_child(blue_button)
+
+	red_button = Button.new()
+	red_button.text = "КРАСНЫЕ"
+	red_button.position = Vector2(190, 369)
+	red_button.size = Vector2(158, 40)
+	red_button.pressed.connect(_select_team.bind("red"))
+	panel.add_child(red_button)
+
 	start_button = Button.new()
 	start_button.text = "НАЧАТЬ БОЙ"
-	start_button.position = Vector2(28, 354)
+	start_button.position = Vector2(28, 416)
 	start_button.size = Vector2(320, 48)
 	start_button.add_theme_font_size_override("font_size", 18)
 	start_button.pressed.connect(_start_online_match)
@@ -192,11 +219,41 @@ func _build_ui() -> void:
 	back_button.pressed.connect(_back_to_menu)
 	add_child(back_button)
 
+func _select_team(team: String) -> void:
+	selected_team = "red" if team == "red" else "blue"
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		rpc_id(1, "request_team_change", selected_team)
+	elif multiplayer.has_multiplayer_peer() and multiplayer.is_server():
+		room_teams[1] = selected_team
+		NetworkManager.player_teams = room_teams.duplicate(true)
+		_broadcast_room_players()
+	_update_team_buttons()
+
+func _update_team_buttons() -> void:
+	if is_instance_valid(blue_button):
+		blue_button.disabled = selected_team == "blue"
+	if is_instance_valid(red_button):
+		red_button.disabled = selected_team == "red"
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_team_change(team: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if not room_players.has(sender):
+		return
+	room_teams[sender] = "red" if team == "red" else "blue"
+	_broadcast_room_players()
+
 func _create_room() -> void:
 	var result: Error = NetworkManager.host_game()
 	if result == OK:
 		room_players.clear()
+		room_teams.clear()
+		selected_team = "blue"
 		room_players[1] = local_player_name
+		room_teams[1] = selected_team
+		NetworkManager.player_teams = room_teams.duplicate(true)
 		_broadcast_room_players()
 		_on_network_status("Комната создана. Ожидаем участников.")
 
@@ -207,24 +264,28 @@ func _join_room() -> void:
 
 func _on_connection_established() -> void:
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
-		rpc_id(1, "submit_player_name", local_player_name)
+		rpc_id(1, "submit_player_name", local_player_name, selected_team)
 		status_label.text = "Связь установлена. Получаем список игроков…"
 	_refresh_players()
 
 func _on_network_peer_connected(peer_id: int) -> void:
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		room_players[peer_id] = "Игрок %d" % peer_id
+		room_teams[peer_id] = "red" if room_teams.get(1, "blue") == "blue" else "blue"
 		_broadcast_room_players()
 	_refresh_players()
 
 func _on_network_peer_disconnected(peer_id: int) -> void:
 	if room_players.has(peer_id):
 		room_players.erase(peer_id)
+		room_teams.erase(peer_id)
 		_broadcast_room_players()
 	_refresh_players()
 
 func _on_server_disconnected() -> void:
 	room_players.clear()
+	room_teams.clear()
+	NetworkManager.player_teams.clear()
 	_refresh_roster()
 	_refresh_players()
 	if is_instance_valid(status_label):
@@ -266,7 +327,8 @@ func _refresh_roster() -> void:
 		row.custom_minimum_size = Vector2(0, 38)
 		var name_label := Label.new()
 		var role := "  •  ХОСТ" if int(peer_id) == 1 else "  •  ИГРОК"
-		name_label.text = str(room_players[peer_id]) + role
+		var team_label := "СИНИЕ" if room_teams.get(peer_id, "blue") == "blue" else "КРАСНЫЕ"
+		name_label.text = str(room_players[peer_id]) + role + "  |  " + team_label
 		name_label.add_theme_font_size_override("font_size", 14)
 		name_label.add_theme_color_override("font_color", ACCENT if int(peer_id) == 1 else Color(0.88, 0.91, 0.85))
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -277,10 +339,10 @@ func _broadcast_room_players() -> void:
 	_refresh_roster()
 	_refresh_players()
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
-		rpc("receive_room_players", room_players)
+		rpc("receive_room_players", room_players, room_teams)
 
 @rpc("any_peer", "call_remote", "reliable")
-func submit_player_name(nickname: String) -> void:
+func submit_player_name(nickname: String, preferred_team: String = "red") -> void:
 	if not multiplayer.is_server():
 		return
 	var sender_id := multiplayer.get_remote_sender_id()
@@ -288,11 +350,17 @@ func submit_player_name(nickname: String) -> void:
 	if clean_name.is_empty():
 		clean_name = "Игрок %d" % sender_id
 	room_players[sender_id] = clean_name
+	var team := "red" if preferred_team == "red" else "blue"
+	room_teams[sender_id] = team
 	_broadcast_room_players()
 
 @rpc("authority", "call_remote", "reliable")
-func receive_room_players(players: Dictionary) -> void:
+func receive_room_players(players: Dictionary, teams: Dictionary) -> void:
 	room_players = players.duplicate(true)
+	room_teams = teams.duplicate(true)
+	NetworkManager.player_teams = room_teams.duplicate(true)
+	selected_team = str(room_teams.get(multiplayer.get_unique_id(), "red"))
+	_update_team_buttons()
 	_refresh_roster()
 	_refresh_players()
 
@@ -305,8 +373,9 @@ func _start_online_match() -> void:
 		return
 	if NetworkManager.get_player_count() < 2:
 		return
-	rpc("begin_online_match")
+	rpc("begin_online_match", room_teams)
 
 @rpc("authority", "call_local", "reliable")
-func begin_online_match() -> void:
+func begin_online_match(teams: Dictionary) -> void:
+	NetworkManager.player_teams = teams.duplicate(true)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
