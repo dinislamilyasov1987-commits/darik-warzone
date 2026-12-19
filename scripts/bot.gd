@@ -183,12 +183,12 @@ func _physics_process(delta):
             velocity.z = 0
             cover_timer = 0.0
             cover_check_timer = 3.0
-        look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z))
+        turn_towards(Vector3(target.global_position.x, global_position.y, target.global_position.z), delta)
     elif direction.length() > 2.0:
         direction = direction.normalized()
         velocity.x = direction.x * speed
         velocity.z = direction.z * speed
-        look_at(Vector3(target.global_position.x, global_position.y, target.global_position.z))
+        turn_towards(Vector3(target.global_position.x, global_position.y, target.global_position.z), delta)
     else:
         velocity.x = 0
         velocity.z = 0
@@ -224,7 +224,16 @@ func patrol(delta: float):
     var walk_direction = to_point.normalized()
     velocity.x = walk_direction.x * speed * patrol_speed_scale
     velocity.z = walk_direction.z * speed * patrol_speed_scale
-    look_at(Vector3(patrol_point.x, global_position.y, patrol_point.z))
+    turn_towards(Vector3(patrol_point.x, global_position.y, patrol_point.z), delta)
+
+
+func turn_towards(target_position: Vector3, delta: float) -> void:
+    var flat_direction := target_position - global_position
+    flat_direction.y = 0.0
+    if flat_direction.length_squared() < 0.001:
+        return
+    var target_yaw := atan2(-flat_direction.x, -flat_direction.z)
+    rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * 8.0, 0.0, 1.0))
 
 
 func choose_cover(target: Node3D):
