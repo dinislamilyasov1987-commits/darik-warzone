@@ -496,8 +496,8 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.48, 0.56, 0.49)
-	environment.ambient_light_energy = 0.82
+	environment.ambient_light_color = Color(0.58, 0.64, 0.56)
+	environment.ambient_light_energy = 1.0
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment_node.environment = environment
 	preview_scene.add_child(environment_node)
@@ -544,21 +544,30 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-32, -28, 0)
 	key_light.light_color = Color(1.0, 0.89, 0.73)
-	key_light.light_energy = 1.45
+	key_light.light_energy = 1.7
 	key_light.shadow_enabled = true
 	preview_scene.add_child(key_light)
 
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(2.0, 2.1, -2.0)
 	fill_light.light_color = Color(0.60, 0.76, 0.61)
-	fill_light.light_energy = 1.35
+	fill_light.light_energy = 1.65
 	fill_light.omni_range = 6.0
 	preview_scene.add_child(fill_light)
+
+	# Soft frontal fill reveals the face, vest and hands without flattening the model.
+	var front_light := OmniLight3D.new()
+	front_light.name = "OperatorFrontFill"
+	front_light.position = Vector3(0.0, 2.0, -2.65)
+	front_light.light_color = Color(0.82, 0.88, 0.78)
+	front_light.light_energy = 1.25
+	front_light.omni_range = 5.2
+	preview_scene.add_child(front_light)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(-1.45, 2.35, 1.25)
 	rim_light.light_color = Color(0.72, 0.83, 0.58)
-	rim_light.light_energy = 2.0
+	rim_light.light_energy = 2.2
 	rim_light.omni_range = 4.5
 	preview_scene.add_child(rim_light)
 
