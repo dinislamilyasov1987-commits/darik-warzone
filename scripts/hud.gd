@@ -33,6 +33,7 @@ var ally_count_label: Label
 var ally_refresh_timer := 0.0
 var minimap: TacticalMiniMap
 var damage_direction_indicator: DamageDirectionIndicator
+var radar_ping_player: AudioStreamPlayer
 
 func _ready():
     score_label = Label.new()
@@ -111,6 +112,13 @@ func _ready():
 
     _create_ally_panel()
     _create_minimap()
+    radar_ping_player = AudioStreamPlayer.new()
+    radar_ping_player.name = "RadarPingPlayer"
+    radar_ping_player.stream = _create_radar_ping_stream()
+    radar_ping_player.bus = "Effects"
+    radar_ping_player.volume_db = -13.0
+    add_child(radar_ping_player)
+    minimap.enemy_detected.connect(_play_radar_ping)
     damage_direction_indicator = DamageDirectionIndicator.new()
     damage_direction_indicator.name = "DamageDirectionIndicator"
     damage_direction_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -173,6 +181,32 @@ func show_damage_direction(attacker_position: Vector3) -> void:
     var local_right := relative.x * right.x + relative.z * right.y
     var local_forward := relative.x * forward.x + relative.z * forward.y
     damage_direction_indicator.show_direction(atan2(local_right, local_forward))
+
+
+func _create_radar_ping_stream() -> AudioStreamWAV:
+    var sample_rate := 22050
+    var duration := 0.16
+    var sample_count := int(sample_rate * duration)
+    var samples := PackedByteArray()
+    samples.resize(sample_count * 2)
+    for i in range(sample_count):
+        var time := float(i) / float(sample_rate)
+        var progress := float(i) / float(sample_count)
+        var frequency := lerpf(720.0, 1120.0, progress)
+        var envelope := sin(PI * progress) * (1.0 - progress * 0.35)
+        var wave := sin(TAU * frequency * time) * envelope * 0.42
+        samples.encode_s16(i * 2, int(clampf(wave, -1.0, 1.0) * 32767.0))
+    var stream := AudioStreamWAV.new()
+    stream.format = AudioStreamWAV.FORMAT_16_BITS
+    stream.mix_rate = sample_rate
+    stream.stereo = false
+    stream.data = samples
+    return stream
+
+
+func _play_radar_ping() -> void:
+    if is_instance_valid(radar_ping_player) and not radar_ping_player.playing:
+        radar_ping_player.play()
 
 
 func set_countdown(message: String):
@@ -1020,6 +1054,8 @@ func add_red_point():
 class TacticalMiniMap:
     extends Control
 
+    signal enemy_detected
+
     var tracked_player: Node3D
     var zoom_levels: Array[float] = [35.0, 25.0, 16.0]
     var zoom_index: int = 1
@@ -1123,13 +1159,18 @@ class TacticalMiniMap:
                 break
         var point := _world_to_map((actor as Node3D).global_position, inset)
         var is_visible := (alive_value == null or bool(alive_value)) and inset.has_point(point)
+        var was_detected := bool(state.get("detected", false))
         if is_visible:
             state["point"] = point
             state["color"] = marker_color
             state["radius"] = radius
             state["target"] = 1.0
+            if marker_color.r > marker_color.b and not was_detected:
+                enemy_detected.emit()
+            state["detected"] = true
         else:
             state["target"] = 0.0
+            state["detected"] = false
         marker_states[actor_key] = state
 
     func _world_to_map(world_position: Vector3, inset: Rect2) -> Vector2:
