@@ -305,21 +305,34 @@ func _is_bot_direction_clear(origin: Vector3, direction: Vector3) -> bool:
 
 func choose_cover(target: Node3D):
     var best_cover: Node3D = null
-    var best_distance = INF
+    var best_score := INF
+    var away_from_target := global_position - target.global_position
+    away_from_target.y = 0.0
+    if away_from_target.length_squared() < 0.01:
+        away_from_target = Vector3.RIGHT
+    away_from_target = away_from_target.normalized()
+
     for cover in cached_cover_nodes:
-        if not is_instance_valid(cover):
+        if not is_instance_valid(cover) or not cover is Node3D:
             continue
-        var distance = global_position.distance_to(cover.global_position)
-        if distance < best_distance and distance < 13.0:
-            best_distance = distance
-            best_cover = cover
-    if best_cover:
+        var cover_node := cover as Node3D
+        var offset := cover_node.global_position - global_position
+        offset.y = 0.0
+        var distance := offset.length()
+        if distance < 0.5 or distance > 13.0:
+            continue
+
+        # Prefer cover that lies away from the opponent, not between the bot and target.
+        var away_alignment := offset.normalized().dot(away_from_target)
+        var side_penalty := (1.0 - away_alignment) * 3.0
+        var score := distance + side_penalty
+        if score < best_score:
+            best_score = score
+            best_cover = cover_node
+
+    if is_instance_valid(best_cover):
         cover_target = best_cover
-        var away_from_target = global_position - target.global_position
-        away_from_target.y = 0
-        if away_from_target.length() < 0.1:
-            away_from_target = Vector3.RIGHT
-        cover_position = best_cover.global_position + away_from_target.normalized() * 2.0
+        cover_position = best_cover.global_position + away_from_target * 2.0
         cover_position.y = global_position.y
         cover_timer = 4.0
     else:
