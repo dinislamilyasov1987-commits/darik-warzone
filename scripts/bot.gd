@@ -192,10 +192,18 @@ func _physics_process(delta):
             cover_check_timer = 3.0
         turn_towards(Vector3(target.global_position.x, global_position.y, target.global_position.z), delta)
     elif direction.length() > 2.0:
-        direction = get_obstacle_avoidance(direction.normalized())
-        velocity.x = direction.x * speed
-        velocity.z = direction.z * speed
-        turn_towards(global_position + direction, delta)
+        var approach_direction: Vector3 = direction.normalized()
+        if direction.length() < 6.0:
+            combat_strafe_timer -= delta
+            if combat_strafe_timer <= 0.0:
+                combat_strafe_side = 1.0 if randf() < 0.5 else -1.0
+                combat_strafe_timer = randf_range(0.8, 1.5)
+            var approach_strafe := Vector3(-approach_direction.z, 0.0, approach_direction.x)
+            approach_direction = (approach_direction + approach_strafe * combat_strafe_side * 0.28).normalized()
+        approach_direction = get_obstacle_avoidance(approach_direction)
+        velocity.x = approach_direction.x * speed
+        velocity.z = approach_direction.z * speed
+        turn_towards(global_position + approach_direction, delta)
     else:
         combat_strafe_timer -= delta
         if combat_strafe_timer <= 0.0:
