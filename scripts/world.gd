@@ -983,11 +983,16 @@ func create_player():
 	player.set_script(load("res://scripts/player.gd"))
 	player.position = Vector3(-18, 1, 0)
 	player.spawn_position = Vector3(-18, 1, 0)
-	player.team = "blue"
+	var local_team := str(NetworkManager.player_teams.get(multiplayer.get_unique_id(), "blue")) if multiplayer.has_multiplayer_peer() else "blue"
+	player.team = local_team
+	if local_team == "red":
+		player.position = Vector3(18, 1, 0)
+		player.spawn_position = player.position
+	
 	var player_config := ConfigFile.new()
 	if player_config.load("user://player.cfg") == OK:
 		player.player_name = str(player_config.get_value("player", "name", "Игрок"))
-	player.add_to_group("blue_team")
+	player.add_to_group("blue_team" if local_team == "blue" else "red_team")
 	var loadout = ConfigFile.new()
 	if loadout.load("user://loadout.cfg") == OK:
 		player.weapon_index = clampi(int(loadout.get_value("loadout", "weapon", 0)), 0, 2)
@@ -1008,7 +1013,7 @@ func create_player():
 	camera.look_at(Vector3(0, 1, 0))
 	camera.current = true
 
-	add_character_body(player, Color(0.05, 0.25, 0.9))
+	add_character_body(player, Color(0.05, 0.25, 0.9) if local_team == "blue" else Color(0.85, 0.08, 0.08))
 
 	var controls = CanvasLayer.new()
 	controls.name = "MobileControls"
@@ -1494,7 +1499,10 @@ func create_machete(soldier: Node3D):
 func _on_network_peer_connected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		_spawn_remote_player(peer_id)
-		rpc("sync_spawn_remote_player", peer_id, Vector3(18, 1, 0), "red", "Игрок %d" % peer_id)
+		var assigned_team := str(NetworkManager.player_teams.get(peer_id, "red"))
+		var spawn_point := Vector3(-18, 1, 0) if assigned_team == "blue" else Vector3(18, 1, 0)
+		_spawn_remote_player(peer_id, spawn_point, assigned_team, "Игрок %d" % peer_id)
+		rpc("sync_spawn_remote_player", peer_id, spawn_point, assigned_team, "Игрок %d" % peer_id)
 
 
 func _on_network_peer_disconnected(peer_id: int) -> void:
@@ -1530,7 +1538,8 @@ func request_network_players(requester_name: String = "Игрок") -> void:
 		if is_instance_valid(remote):
 			rpc_id(requester, "sync_spawn_remote_player", int(peer_id), remote.global_position, str(remote.get_meta("network_team", "red")), str(remote.get_meta("network_name", "Игрок %d" % int(peer_id))))
 	var host_name := str(player.player_name) if is_instance_valid(player) else "Хост"
-	rpc_id(requester, "sync_spawn_remote_player", 1, player.global_position, "blue", host_name)
+	var host_team := str(NetworkManager.player_teams.get(1, "blue"))
+	rpc_id(requester, "sync_spawn_remote_player", 1, player.global_position, host_team, host_name)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1594,7 +1603,8 @@ func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float) -> void:
 	if peer_id == multiplayer.get_unique_id():
 		return
 	if not remote_players.has(peer_id):
-		_spawn_remote_player(peer_id, pos, "red" if peer_id != 1 else "blue")
+		var assigned_team := str(NetworkManager.player_teams.get(peer_id, "red" if peer_id != 1 else "blue"))
+		_spawn_remote_player(peer_id, pos, assigned_team)
 	var remote = remote_players.get(peer_id)
 	if is_instance_valid(remote):
 		remote.set_meta("target_position", pos)
