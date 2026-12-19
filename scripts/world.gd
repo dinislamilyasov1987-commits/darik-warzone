@@ -1502,27 +1502,61 @@ func create_pistol(soldier: Node3D) -> void:
 	pistol.visible = false
 	soldier.add_child(pistol)
 	var dark := Color(0.035, 0.045, 0.04)
-	var grip := Color(0.10, 0.12, 0.10)
-	add_box_part(pistol, "PistolSlide", Vector3(0, 0.07, 0), Vector3(0.12, 0.11, 0.32), dark)
-	add_box_part(pistol, "PistolFrame", Vector3(0, 0.005, 0.015), Vector3(0.13, 0.075, 0.25), dark)
-	add_box_part(pistol, "PistolGrip", Vector3(0, -0.13, 0.10), Vector3(0.095, 0.23, 0.12), grip)
-	add_box_part(pistol, "PistolMagazineBase", Vector3(0, -0.245, 0.10), Vector3(0.10, 0.035, 0.13), dark)
+	var steel := Color(0.075, 0.085, 0.075)
+	var grip := Color(0.075, 0.09, 0.075)
+	var metal_mat := StandardMaterial3D.new()
+	metal_mat.albedo_color = steel
+	metal_mat.metallic = 0.72
+	metal_mat.roughness = 0.30
+	var grip_mat := StandardMaterial3D.new()
+	grip_mat.albedo_color = grip
+	grip_mat.roughness = 0.86
+	# Rounded slide silhouette with a flatter upper rail.
+	var slide_mesh := CapsuleMesh.new()
+	slide_mesh.radius = 0.052
+	slide_mesh.height = 0.34
+	var slide := MeshInstance3D.new()
+	slide.name = "PistolSlide"
+	slide.mesh = slide_mesh
+	slide.rotation.x = PI / 2.0
+	slide.position = Vector3(0, 0.065, -0.015)
+	slide.material_override = metal_mat
+	pistol.add_child(slide)
+	add_box_part(pistol, "PistolTopRail", Vector3(0, 0.112, -0.035), Vector3(0.052, 0.018, 0.20), dark)
+	add_box_part(pistol, "PistolFrame", Vector3(0, 0.005, 0.025), Vector3(0.105, 0.065, 0.22), dark)
+	# Angled, textured polymer grip and separate magazine floorplate.
+	var grip_mesh := CapsuleMesh.new()
+	grip_mesh.radius = 0.043
+	grip_mesh.height = 0.22
+	var grip_piece := MeshInstance3D.new()
+	grip_piece.name = "PistolGrip"
+	grip_piece.mesh = grip_mesh
+	grip_piece.position = Vector3(0, -0.125, 0.105)
+	grip_piece.rotation.x = -0.16
+	grip_piece.material_override = grip_mat
+	pistol.add_child(grip_piece)
+	add_box_part(pistol, "PistolMagazineBase", Vector3(0, -0.245, 0.105), Vector3(0.085, 0.025, 0.085), dark)
+	add_box_part(pistol, "PistolGripPanelL", Vector3(-0.044, -0.13, 0.105), Vector3(0.008, 0.13, 0.065), grip)
+	add_box_part(pistol, "PistolGripPanelR", Vector3(0.044, -0.13, 0.105), Vector3(0.008, 0.13, 0.065), grip)
+	# Barrel, recessed muzzle and compact iron sights.
+	var barrel_mesh := CylinderMesh.new()
+	barrel_mesh.top_radius = 0.014
+	barrel_mesh.bottom_radius = 0.014
+	barrel_mesh.height = 0.22
 	var barrel := MeshInstance3D.new()
 	barrel.name = "PistolBarrel"
-	var barrel_mesh := CylinderMesh.new()
-	barrel_mesh.top_radius = 0.018
-	barrel_mesh.bottom_radius = 0.018
-	barrel_mesh.height = 0.20
 	barrel.mesh = barrel_mesh
 	barrel.rotation.x = PI / 2.0
-	barrel.position = Vector3(0, 0.07, -0.20)
-	var barrel_mat := StandardMaterial3D.new()
-	barrel_mat.albedo_color = dark
-	barrel_mat.metallic = 0.65
-	barrel.material_override = barrel_mat
+	barrel.position = Vector3(0, 0.055, -0.19)
+	barrel.material_override = metal_mat
 	pistol.add_child(barrel)
-	add_box_part(pistol, "PistolSightFront", Vector3(0, 0.132, -0.12), Vector3(0.025, 0.025, 0.035), Color(0.20, 0.24, 0.20))
-	add_box_part(pistol, "PistolSightRear", Vector3(0, 0.132, 0.11), Vector3(0.07, 0.025, 0.035), Color(0.20, 0.24, 0.20))
+	add_box_part(pistol, "PistolMuzzle", Vector3(0, 0.055, -0.285), Vector3(0.045, 0.045, 0.018), dark)
+	add_box_part(pistol, "PistolSightFront", Vector3(0, 0.125, -0.13), Vector3(0.018, 0.018, 0.026), steel)
+	add_box_part(pistol, "PistolSightRear", Vector3(0, 0.125, 0.105), Vector3(0.055, 0.022, 0.028), steel)
+	# Short slide serrations add definition without making the model bulky.
+	for side in [-1.0, 1.0]:
+		for groove in range(4):
+			add_box_part(pistol, "SlideSerration_%d_%d" % [int(side), groove], Vector3(side * 0.053, 0.055, 0.035 + float(groove) * 0.022), Vector3(0.006, 0.052, 0.008), Color(0.018, 0.024, 0.02))
 
 
 func create_machete(soldier: Node3D):
