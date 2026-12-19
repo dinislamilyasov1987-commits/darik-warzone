@@ -779,7 +779,11 @@ func _refresh_ally_panel() -> void:
         name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
         row.add_child(name_label)
 
-        var health_value: Variant = actor.get("health")
+        var health_value: Variant = null
+        for property_info in actor.get_property_list():
+            if str(property_info.get("name", "")) == "health":
+                health_value = actor.get("health")
+                break
         var status := Label.new()
         if actor.has_meta("network_peer_id"):
             status.text = "В СЕТИ"
