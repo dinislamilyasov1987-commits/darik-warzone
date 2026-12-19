@@ -203,7 +203,33 @@ func create_buttons():
     overview_button.button_down.connect(func(): if not layout_edit_mode: _vibrate_feedback(); overview_pressed.emit())
     overview_button.button_up.connect(func(): if not layout_edit_mode: overview_released.emit())
 
-    var aim_button = make_button("◎  ПРИЦЕЛ", 112, 56, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
+    var aim_button = make_button("⊕  ПРИЦЕЛ", 128, 66, 145, 180, Color(0.08, 0.22, 0.27, 0.16))
+    aim_button.add_theme_font_size_override("font_size", 19)
+    aim_button.add_theme_color_override("font_color", Color(0.82, 0.97, 1.0, 0.96))
+    aim_button.add_theme_color_override("font_hover_color", Color.WHITE)
+    aim_button.add_theme_color_override("font_pressed_color", Color(0.72, 0.94, 1.0, 1.0))
+    var aim_normal := StyleBoxFlat.new()
+    aim_normal.bg_color = Color(0.04, 0.16, 0.20, 0.12)
+    aim_normal.set_corner_radius_all(28)
+    aim_normal.set_border_width_all(2)
+    aim_normal.border_color = Color(0.56, 0.88, 0.94, 0.72)
+    aim_normal.shadow_color = Color(0.10, 0.72, 0.82, 0.18)
+    aim_normal.shadow_size = 8
+    aim_normal.content_margin_left = 10
+    aim_normal.content_margin_right = 10
+    aim_normal.content_margin_top = 6
+    aim_normal.content_margin_bottom = 6
+    var aim_hover := aim_normal.duplicate() as StyleBoxFlat
+    aim_hover.bg_color = Color(0.12, 0.38, 0.44, 0.28)
+    aim_hover.border_color = Color(0.72, 0.96, 1.0, 0.95)
+    var aim_pressed_style := aim_normal.duplicate() as StyleBoxFlat
+    aim_pressed_style.bg_color = Color(0.18, 0.52, 0.58, 0.38)
+    aim_pressed_style.border_color = Color(0.84, 0.98, 1.0, 1.0)
+    aim_pressed_style.shadow_size = 2
+    aim_button.add_theme_stylebox_override("normal", aim_normal)
+    aim_button.add_theme_stylebox_override("hover", aim_hover)
+    aim_button.add_theme_stylebox_override("pressed", aim_pressed_style)
+    aim_button.add_theme_stylebox_override("focus", aim_normal)
     aim_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); aim_pressed.emit())
 
     var slide_button = make_button("↘  ПОДКАТ", 112, 56, 145, 250, Color(0.12, 0.48, 0.52, 0.95))
