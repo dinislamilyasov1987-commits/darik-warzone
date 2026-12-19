@@ -16,6 +16,8 @@ signal quit_match_pressed
 signal reload_pressed
 signal look_input(delta: Vector2)
 signal aim_assist_changed(enabled: bool)
+signal voice_pressed
+signal voice_released
 
 var joystick_center = Vector2.ZERO
 var joystick_active = false
@@ -212,6 +214,49 @@ func create_buttons():
     reload_button.add_theme_font_size_override("font_size", 13)
     reload_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); reload_pressed.emit())
 
+    var voice_button = make_button("🎙  ГОВОРИТЬ", 132, 54, 265, 350, Color(0.12, 0.36, 0.30, 0.94))
+    voice_button.add_theme_font_size_override("font_size", 14)
+    voice_button.button_down.connect(func(): if not layout_edit_mode: voice_pressed.emit())
+    voice_button.button_up.connect(func(): if not layout_edit_mode: voice_released.emit())
+
+    _create_voice_status_ui()
+
+
+func _create_voice_status_ui() -> void:
+    var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+    var status_label := Label.new()
+    status_label.name = "VoiceChatStatus"
+    status_label.position = Vector2(maxf(12.0, viewport_size.x - 300.0), 18.0)
+    status_label.size = Vector2(280.0, 28.0)
+    status_label.text = "ГОЛОС: МИКРОФОН ВЫКЛЮЧЕН"
+    status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    status_label.add_theme_font_size_override("font_size", 14)
+    status_label.add_theme_color_override("font_color", Color(0.82, 0.91, 0.86))
+    status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(status_label)
+    status_label.z_index = 205
+
+    var level_bar := ProgressBar.new()
+    level_bar.name = "VoiceMicLevel"
+    level_bar.position = Vector2(maxf(12.0, viewport_size.x - 210.0), 48.0)
+    level_bar.size = Vector2(190.0, 8.0)
+    level_bar.min_value = 0.0
+    level_bar.max_value = 1.0
+    level_bar.value = 0.0
+    level_bar.show_percentage = false
+    level_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(level_bar)
+    level_bar.z_index = 205
+
+func set_voice_status(message: String) -> void:
+    var status_label := get_node_or_null("VoiceChatStatus") as Label
+    if is_instance_valid(status_label):
+        status_label.text = message
+
+func set_voice_level(level: float) -> void:
+    var level_bar := get_node_or_null("VoiceMicLevel") as ProgressBar
+    if is_instance_valid(level_bar):
+        level_bar.value = clampf(level, 0.0, 1.0)
 
 func _register_layout_item(key: String, control: Control, default_position: Vector2):
     layout_items[key] = control
