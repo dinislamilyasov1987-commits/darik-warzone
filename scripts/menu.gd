@@ -515,13 +515,13 @@ func _refresh_soldier_preview() -> void:
 	# Menu-only weapon hold pose: bring both forearms inward so the hands
 	# visibly meet the rifle instead of hanging beside the torso.
 	if is_instance_valid(preview_left_arm):
-		preview_left_arm_rest = preview_left_arm.rotation + Vector3(0.0, 0.0, 0.45)
+		preview_left_arm_rest = preview_left_arm.rotation + Vector3(0.50, 0.0, 0.08)
 		preview_left_arm.rotation = preview_left_arm_rest
 	if is_instance_valid(preview_right_arm):
-		preview_right_arm_rest = preview_right_arm.rotation + Vector3(0.0, 0.0, -0.45)
+		preview_right_arm_rest = preview_right_arm.rotation + Vector3(0.50, 0.0, -0.08)
 		preview_right_arm.rotation = preview_right_arm_rest
 	if is_instance_valid(preview_rifle):
-		preview_rifle.position = Vector3(0.03, -0.08, -0.42)
+		preview_rifle.position = Vector3(0.03, 0.0, -0.20)
 	if is_instance_valid(preview_left_leg):
 		preview_left_leg_rest = preview_left_leg.rotation
 	if is_instance_valid(preview_right_leg):
