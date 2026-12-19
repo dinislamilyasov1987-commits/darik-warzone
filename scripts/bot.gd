@@ -168,7 +168,7 @@ func _physics_process(delta):
         velocity.x = 0
         velocity.z = 0
         if attack_timer <= 0.0 and target.has_method("take_damage"):
-            target.take_damage(8, team, bot_name)
+            target.take_damage(8, team, bot_name, "body", self)
             attack_timer = attack_interval
     if not is_on_floor():
         velocity.y -= 9.8 * delta
