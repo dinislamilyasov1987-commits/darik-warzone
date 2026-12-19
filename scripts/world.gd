@@ -237,8 +237,20 @@ func register_kill(team_name: String, attacker_name: String = "Боец") -> voi
 	var kind := "bot" if is_bot else "player"
 	var stat_key := team_name + "|" + kind + "|" + clean_name
 	if not player_stats.has(stat_key):
-		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kind": kind, "kills": 0}
+		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kind": kind, "kills": 0, "deaths": 0}
 	player_stats[stat_key]["kills"] = int(player_stats[stat_key]["kills"]) + 1
+
+
+func register_death(team_name: String, victim_name: String = "Боец") -> void:
+	var clean_name := victim_name.strip_edges()
+	if clean_name.is_empty():
+		clean_name = "Боец"
+	var is_bot := _is_bot_in_team(team_name, clean_name)
+	var kind := "bot" if is_bot else "player"
+	var stat_key := team_name + "|" + kind + "|" + clean_name
+	if not player_stats.has(stat_key):
+		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kind": kind, "kills": 0, "deaths": 0}
+	player_stats[stat_key]["deaths"] = int(player_stats[stat_key].get("deaths", 0)) + 1
 
 
 func _ensure_player_stat(team_name: String, nickname: String, kind: String = "player") -> void:
@@ -247,7 +259,7 @@ func _ensure_player_stat(team_name: String, nickname: String, kind: String = "pl
 		clean_name = "Боец"
 	var stat_key := team_name + "|" + kind + "|" + clean_name
 	if not player_stats.has(stat_key):
-		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kind": kind, "kills": 0}
+		player_stats[stat_key] = {"name": clean_name, "team": team_name, "kind": kind, "kills": 0, "deaths": 0}
 
 
 func get_player_stats() -> Array:
