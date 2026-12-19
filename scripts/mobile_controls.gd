@@ -8,6 +8,8 @@ signal fire_released
 signal jump_pressed
 signal grenade_pressed
 signal camera_pressed
+signal overview_pressed
+signal overview_released
 signal weapon_pressed
 signal aim_pressed
 signal slide_pressed
@@ -196,6 +198,10 @@ func create_buttons():
 
     var camera_button = make_button("◉  КАМЕРА", 112, 52, 26, 210, Color(0.25, 0.25, 0.42, 0.95))
     camera_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); camera_pressed.emit())
+
+    var overview_button = make_button("◎  ОБЗОР", 112, 54, 265, 190, Color(0.20, 0.34, 0.48, 0.94))
+    overview_button.button_down.connect(func(): if not layout_edit_mode: _vibrate_feedback(); overview_pressed.emit())
+    overview_button.button_up.connect(func(): if not layout_edit_mode: overview_released.emit())
 
     var aim_button = make_button("◎  ПРИЦЕЛ", 112, 56, 145, 180, Color(0.12, 0.42, 0.38, 0.95))
     aim_button.pressed.connect(func(): if not layout_edit_mode: _vibrate_feedback(); aim_pressed.emit())
