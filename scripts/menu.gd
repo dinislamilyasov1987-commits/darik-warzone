@@ -62,191 +62,260 @@ func _save_player_name() -> void:
 	config.save("user://player.cfg")
 
 func _build_menu():
-	var bg = ColorRect.new()
-	bg.color = Color(0.018, 0.027, 0.03)
+	# Dark tactical command-center background.
+	var bg := ColorRect.new()
+	bg.color = Color(0.012, 0.020, 0.022)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
-	var left_glow = ColorRect.new()
-	left_glow.color = Color(0.08, 0.13, 0.11, 0.45)
-	left_glow.position = Vector2(0, 0)
-	left_glow.size = Vector2(430, 720)
-	add_child(left_glow)
+	var left_tint := ColorRect.new()
+	left_tint.position = Vector2(0, 0)
+	left_tint.size = Vector2(330, 720)
+	left_tint.color = Color(0.055, 0.085, 0.070, 0.62)
+	add_child(left_tint)
 
 	var top_line := ColorRect.new()
-	top_line.position = Vector2(55, 105)
-	top_line.size = Vector2(1170, 2)
-	top_line.color = Color(0.55, 0.66, 0.40, 0.55)
+	top_line.position = Vector2(34, 91)
+	top_line.size = Vector2(1210, 2)
+	top_line.color = Color(0.55, 0.66, 0.40, 0.62)
 	add_child(top_line)
 
-	var edition_label := Label.new()
-	edition_label.text = "SPECIAL OPERATIONS  /  DEPLOYMENT READY"
-	edition_label.position = Vector2(790, 43)
-	edition_label.size = Vector2(430, 25)
-	edition_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	edition_label.add_theme_font_size_override("font_size", 13)
-	edition_label.add_theme_color_override("font_color", MUTED)
-	add_child(edition_label)
-
-	var header = Label.new()
+	var header := Label.new()
 	header.text = "DARIK  /  WARZONE"
-	header.position = Vector2(54, 12)
-	header.size = Vector2(620, 52)
-	header.add_theme_font_size_override("font_size", 34)
+	header.position = Vector2(38, 17)
+	header.size = Vector2(500, 48)
+	header.add_theme_font_size_override("font_size", 32)
 	header.add_theme_color_override("font_color", ACCENT)
 	add_child(header)
 
-	var sub = Label.new()
+	var sub := Label.new()
 	sub.text = "TACTICAL OPERATIONS     •     СЕЗОН 01"
-	sub.position = Vector2(57, 58)
-	sub.size = Vector2(620, 24)
-	sub.add_theme_font_size_override("font_size", 15)
+	sub.position = Vector2(41, 58)
+	sub.size = Vector2(500, 22)
+	sub.add_theme_font_size_override("font_size", 13)
 	sub.add_theme_color_override("font_color", MUTED)
 	add_child(sub)
 
-	var performance_button := Button.new()
-	performance_button.text = "⚙  FPS / ЭКРАН"
-	performance_button.position = Vector2(680, 18)
-	performance_button.size = Vector2(190, 38)
-	performance_button.add_theme_font_size_override("font_size", 15)
-	performance_button.pressed.connect(_open_fps_settings)
-	add_child(performance_button)
+	var edition := Label.new()
+	edition.text = "ОПЕРАЦИЯ 01  /  СИСТЕМА ГОТОВА"
+	edition.position = Vector2(820, 35)
+	edition.size = Vector2(420, 25)
+	edition.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	edition.add_theme_font_size_override("font_size", 13)
+	edition.add_theme_color_override("font_color", MUTED)
+	add_child(edition)
 
-	var operator_title = Label.new()
-	operator_title.text = "БОЕЦ"
-	operator_title.position = Vector2(68, 190)
-	operator_title.size = Vector2(330, 54)
-	operator_title.add_theme_font_size_override("font_size", 38)
-	operator_title.add_theme_color_override("font_color", Color(0.9, 0.92, 0.86))
-	add_child(operator_title)
+	# Left navigation and player profile.
+	var nav_panel := _panel(Vector2(32, 112), Vector2(270, 570))
+	add_child(nav_panel)
 
-	var operator_desc = Label.new()
-	operator_desc.text = "ПОДГОТОВЬТЕ СНАРЯЖЕНИЕ\nПЕРЕД ВЫХОДОМ НА ЗАДАНИЕ"
-	operator_desc.position = Vector2(70, 248)
-	operator_desc.size = Vector2(330, 70)
-	operator_desc.add_theme_font_size_override("font_size", 17)
-	operator_desc.add_theme_color_override("font_color", MUTED)
-	add_child(operator_desc)
+	var nav_title := Label.new()
+	nav_title.text = "ГЛАВНОЕ МЕНЮ"
+	nav_title.position = Vector2(20, 18)
+	nav_title.size = Vector2(230, 28)
+	nav_title.add_theme_font_size_override("font_size", 18)
+	nav_title.add_theme_color_override("font_color", ACCENT)
+	nav_panel.add_child(nav_title)
 
-	var nickname_label = Label.new()
-	nickname_label.text = "ВАШ НИКНЕЙМ"
-	nickname_label.position = Vector2(68, 88)
-	nickname_label.size = Vector2(315, 24)
-	nickname_label.add_theme_font_size_override("font_size", 15)
-	nickname_label.add_theme_color_override("font_color", ACCENT)
-	add_child(nickname_label)
+	var nickname_label := Label.new()
+	nickname_label.text = "ИМЯ ОПЕРАТОРА"
+	nickname_label.position = Vector2(20, 62)
+	nickname_label.size = Vector2(230, 22)
+	nickname_label.add_theme_font_size_override("font_size", 12)
+	nickname_label.add_theme_color_override("font_color", MUTED)
+	nav_panel.add_child(nickname_label)
 
 	player_name_input = LineEdit.new()
-	player_name_input.position = Vector2(65, 113)
-	player_name_input.size = Vector2(325, 38)
+	player_name_input.position = Vector2(18, 87)
+	player_name_input.size = Vector2(234, 40)
 	player_name_input.text = player_name
 	player_name_input.placeholder_text = "Введите игровой ник"
 	player_name_input.max_length = 20
-	player_name_input.add_theme_font_size_override("font_size", 18)
+	player_name_input.add_theme_font_size_override("font_size", 16)
 	player_name_input.text_changed.connect(_on_player_name_changed)
-	add_child(player_name_input)
+	nav_panel.add_child(player_name_input)
 
-	var soldier_panel = _panel(Vector2(55, 355), Vector2(345, 250))
-	add_child(soldier_panel)
-	_add_soldier_preview(soldier_panel)
-	var operator_tag = Label.new()
-	operator_tag.text = "ОПЕРАТОР  /  001"
-	operator_tag.position = Vector2(15, 158)
-	operator_tag.size = Vector2(315, 30)
-	operator_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	operator_tag.add_theme_font_size_override("font_size", 16)
-	operator_tag.add_theme_color_override("font_color", ACCENT)
-	soldier_panel.add_child(operator_tag)
+	var profile_line := ColorRect.new()
+	profile_line.position = Vector2(18, 143)
+	profile_line.size = Vector2(234, 1)
+	profile_line.color = Color(0.30, 0.38, 0.30)
+	nav_panel.add_child(profile_line)
 
-	var content = _panel(Vector2(455, 135), Vector2(770, 500))
-	add_child(content)
-	var loadout_title = Label.new()
-	loadout_title.text = "КОМПЛЕКТ БОЙЦА"
-	loadout_title.position = Vector2(28, 20)
-	loadout_title.size = Vector2(700, 42)
-	loadout_title.add_theme_font_size_override("font_size", 27)
-	loadout_title.add_theme_color_override("font_color", Color(0.9, 0.93, 0.86))
-	content.add_child(loadout_title)
+	var profile_label := Label.new()
+	profile_label.text = "ПРОФИЛЬ ОПЕРАТОРА"
+	profile_label.position = Vector2(20, 157)
+	profile_label.size = Vector2(230, 22)
+	profile_label.add_theme_font_size_override("font_size", 12)
+	profile_label.add_theme_color_override("font_color", MUTED)
+	nav_panel.add_child(profile_label)
 
-	_add_section(content, "01  /  ОСНОВНОЕ ОРУЖИЕ", 62)
-	weapon_buttons = _add_choices(content, ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТА"], 90, selected_weapon, "weapon")
-	_add_section(content, "02  /  ПРИЦЕЛ", 130)
-	sight_buttons = _add_choices(content, ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"], 158, selected_sight, "sight")
-	_add_section(content, "03  /  ФОРМА", 198)
-	uniform_buttons = _add_choices(content, ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"], 226, selected_uniform, "uniform")
-	_add_section(content, "04  /  ШЛЕМ", 266)
-	helm_buttons = _add_choices(content, ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"], 294, selected_helmet, "helmet")
-	_add_section(content, "05  /  РЮКЗАК", 334)
-	pack_buttons = _add_choices(content, ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"], 362, selected_pack, "pack")
-	_add_section(content, "06  /  ПЕРЧАТКИ", 402)
-	glove_buttons = _add_choices(content, ["ТАКТИЧЕСКИЕ", "УСИЛЕННЫЕ", "БЕЗ ПАЛЬЦЕВ"], 430, selected_gloves, "gloves")
-	_add_section(content, "07  /  БРОНЕЖИЛЕТ", 470)
-	vest_buttons = _add_choices(content, ["ЛЁГКИЙ", "ШТУРМОВОЙ", "ТЯЖЁЛЫЙ"], 498, selected_vest, "vest")
-	_add_section(content, "08  /  КАМУФЛЯЖ", 538)
-	camo_buttons = _add_choices(content, ["ЛЕСНОЙ", "ПУСТЫННЫЙ", "ГОРОДСКОЙ"], 566, selected_camo, "camo")
+	var rank_label := Label.new()
+	rank_label.text = "РАНГ  /  НОВИЧОК"
+	rank_label.position = Vector2(20, 184)
+	rank_label.size = Vector2(230, 28)
+	rank_label.add_theme_font_size_override("font_size", 17)
+	rank_label.add_theme_color_override("font_color", Color(0.90, 0.92, 0.85))
+	nav_panel.add_child(rank_label)
 
-	var online_button = Button.new()
-	online_button.text = "🌐  СЕТЕВАЯ ИГРА"
-	online_button.position = Vector2(55, 610)
-	online_button.size = Vector2(345, 48)
-	online_button.add_theme_font_size_override("font_size", 19)
+	var profile_note := Label.new()
+	profile_note.text = "ОПЕРАТОР ГОТОВ К ЗАДАНИЮ"
+	profile_note.position = Vector2(20, 214)
+	profile_note.size = Vector2(230, 34)
+	profile_note.add_theme_font_size_override("font_size", 10)
+	profile_note.add_theme_color_override("font_color", MUTED)
+	nav_panel.add_child(profile_note)
+
+	var play := Button.new()
+	play.text = "▶   НАЧАТЬ ИГРУ"
+	play.position = Vector2(18, 275)
+	play.size = Vector2(234, 52)
+	play.add_theme_font_size_override("font_size", 19)
+	play.add_theme_color_override("font_color", Color(0.04, 0.06, 0.04))
+	var play_style := StyleBoxFlat.new()
+	play_style.bg_color = ACCENT
+	play_style.set_corner_radius_all(5)
+	play.add_theme_stylebox_override("normal", play_style)
+	var play_hover := play_style.duplicate() as StyleBoxFlat
+	play_hover.bg_color = Color(0.88, 0.93, 0.68)
+	play.add_theme_stylebox_override("hover", play_hover)
+	play.pressed.connect(_start_game)
+	nav_panel.add_child(play)
+
+	var online_button := Button.new()
+	online_button.text = "СЕТЕВАЯ ИГРА"
+	online_button.position = Vector2(18, 337)
+	online_button.size = Vector2(234, 42)
+	online_button.add_theme_font_size_override("font_size", 15)
 	online_button.pressed.connect(_open_online_lobby)
-	add_child(online_button)
+	nav_panel.add_child(online_button)
 
-	var exit_button = Button.new()
+	var controls_button := Button.new()
+	controls_button.text = "НАСТРОЙКА КНОПОК"
+	controls_button.position = Vector2(18, 388)
+	controls_button.size = Vector2(234, 42)
+	controls_button.add_theme_font_size_override("font_size", 14)
+	controls_button.pressed.connect(_open_control_editor)
+	nav_panel.add_child(controls_button)
+
+	var screen_button := Button.new()
+	screen_button.text = "⚙  НАСТРОЙКИ ЭКРАНА"
+	screen_button.position = Vector2(18, 439)
+	screen_button.size = Vector2(234, 42)
+	screen_button.add_theme_font_size_override("font_size", 13)
+	screen_button.pressed.connect(_open_fps_settings)
+	nav_panel.add_child(screen_button)
+
+	var exit_button := Button.new()
 	exit_button.text = "ВЫХОД ИЗ ИГРЫ"
-	exit_button.position = Vector2(55, 660)
-	exit_button.size = Vector2(345, 48)
-	exit_button.add_theme_font_size_override("font_size", 17)
-	exit_button.add_theme_color_override("font_color", Color(0.96, 0.91, 0.88))
+	exit_button.position = Vector2(18, 490)
+	exit_button.size = Vector2(234, 42)
+	exit_button.add_theme_font_size_override("font_size", 14)
+	exit_button.add_theme_color_override("font_color", Color(0.96, 0.78, 0.72))
 	var exit_style := StyleBoxFlat.new()
-	exit_style.bg_color = Color(0.25, 0.10, 0.09)
-	exit_style.border_color = Color(0.58, 0.25, 0.20)
+	exit_style.bg_color = Color(0.22, 0.09, 0.08)
+	exit_style.border_color = Color(0.52, 0.22, 0.18)
 	exit_style.set_border_width_all(1)
 	exit_style.set_corner_radius_all(5)
 	exit_button.add_theme_stylebox_override("normal", exit_style)
-	var exit_hover := exit_style.duplicate() as StyleBoxFlat
-	exit_hover.bg_color = Color(0.38, 0.13, 0.11)
-	exit_button.add_theme_stylebox_override("hover", exit_hover)
 	exit_button.pressed.connect(_show_exit_confirmation)
-	add_child(exit_button)
+	nav_panel.add_child(exit_button)
 
-	var nav = Label.new()
-	nav.text = "БОЕЦ     ОРУЖИЕ     ПРИЦЕЛЫ     ЭКИПИРОВКА"
-	nav.position = Vector2(470, 625)
-	nav.size = Vector2(730, 28)
-	nav.add_theme_font_size_override("font_size", 15)
-	nav.add_theme_color_override("font_color", MUTED)
-	add_child(nav)
+	var footer := Label.new()
+	footer.text = "BUILD  /  MOBILE"
+	footer.position = Vector2(20, 542)
+	footer.size = Vector2(230, 18)
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_font_size_override("font_size", 10)
+	footer.add_theme_color_override("font_color", MUTED)
+	nav_panel.add_child(footer)
 
-	var play = Button.new()
-	play.text = "В БОЙ  ➊"
-	play.position = Vector2(890, 660)
-	play.size = Vector2(335, 48)
-	play.add_theme_font_size_override("font_size", 23)
-	play.add_theme_color_override("font_color", Color(0.04, 0.06, 0.04))
-	var style = StyleBoxFlat.new()
-	style.bg_color = ACCENT
-	style.corner_radius_top_left = 5
-	style.corner_radius_top_right = 5
-	style.corner_radius_bottom_left = 5
-	style.corner_radius_bottom_right = 5
-	play.add_theme_stylebox_override("normal", style)
-	play.pressed.connect(_start_game)
-	add_child(play)
+	# Operator showcase in the center.
+	var soldier_panel := _panel(Vector2(322, 112), Vector2(330, 570))
+	add_child(soldier_panel)
 
-	var controls_setup = Button.new()
-	controls_setup.text = "⚙ НАСТРОЙКА КНОПОК"
-	controls_setup.position = Vector2(650, 660)
-	controls_setup.size = Vector2(225, 48)
-	controls_setup.add_theme_font_size_override("font_size", 16)
-	controls_setup.pressed.connect(_open_control_editor)
-	add_child(controls_setup)
+	var operator_title := Label.new()
+	operator_title.text = "ОПЕРАТОР"
+	operator_title.position = Vector2(20, 18)
+	operator_title.size = Vector2(290, 34)
+	operator_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	operator_title.add_theme_font_size_override("font_size", 23)
+	operator_title.add_theme_color_override("font_color", Color(0.91, 0.93, 0.87))
+	soldier_panel.add_child(operator_title)
+
+	var operator_desc := Label.new()
+	operator_desc.text = "ПОДГОТОВЬТЕ СНАРЯЖЕНИЕ\nПЕРЕД ВЫХОДОМ НА ЗАДАНИЕ"
+	operator_desc.position = Vector2(18, 55)
+	operator_desc.size = Vector2(294, 42)
+	operator_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	operator_desc.add_theme_font_size_override("font_size", 11)
+	operator_desc.add_theme_color_override("font_color", MUTED)
+	soldier_panel.add_child(operator_desc)
+
+	var soldier_stage := _panel(Vector2(337, 220), Vector2(300, 385))
+	add_child(soldier_stage)
+	_add_soldier_preview(soldier_stage)
+
+	var operator_tag := Label.new()
+	operator_tag.text = "ELITE OPERATIVE  /  001"
+	operator_tag.position = Vector2(15, 350)
+	operator_tag.size = Vector2(270, 22)
+	operator_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	operator_tag.add_theme_font_size_override("font_size", 12)
+	operator_tag.add_theme_color_override("font_color", ACCENT)
+	soldier_stage.add_child(operator_tag)
+
+	# Scrollable equipment panel keeps all eight categories accessible on mobile.
+	var content := _panel(Vector2(670, 112), Vector2(578, 570))
+	add_child(content)
+
+	var loadout_title := Label.new()
+	loadout_title.text = "КОМПЛЕКТ БОЙЦА"
+	loadout_title.position = Vector2(20, 14)
+	loadout_title.size = Vector2(520, 32)
+	loadout_title.add_theme_font_size_override("font_size", 22)
+	loadout_title.add_theme_color_override("font_color", Color(0.90, 0.93, 0.86))
+	content.add_child(loadout_title)
+
+	var loadout_hint := Label.new()
+	loadout_hint.text = "ВЫБЕРИТЕ СНАРЯЖЕНИЕ  •  ИЗМЕНЕНИЯ СОХРАНЯЮТСЯ"
+	loadout_hint.position = Vector2(22, 46)
+	loadout_hint.size = Vector2(530, 20)
+	loadout_hint.add_theme_font_size_override("font_size", 10)
+	loadout_hint.add_theme_color_override("font_color", MUTED)
+	content.add_child(loadout_hint)
+
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(12, 75)
+	scroll.size = Vector2(550, 475)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+
+	var options_root := Control.new()
+	options_root.custom_minimum_size = Vector2(525, 625)
+	scroll.add_child(options_root)
+
+	_add_section(options_root, "01  /  ОСНОВНОЕ ОРУЖИЕ", 8)
+	weapon_buttons = _add_choices(options_root, ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТА"], 34, selected_weapon, "weapon")
+	_add_section(options_root, "02  /  ПРИЦЕЛ", 82)
+	sight_buttons = _add_choices(options_root, ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"], 108, selected_sight, "sight")
+	_add_section(options_root, "03  /  ФОРМА", 156)
+	uniform_buttons = _add_choices(options_root, ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"], 182, selected_uniform, "uniform")
+	_add_section(options_root, "04  /  ШЛЕМ", 230)
+	helm_buttons = _add_choices(options_root, ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"], 256, selected_helmet, "helmet")
+	_add_section(options_root, "05  /  РЮКЗАК", 304)
+	pack_buttons = _add_choices(options_root, ["КОМПАКТНЫЙ", "ШТУРМОВОЙ", "РАДИО"], 330, selected_pack, "pack")
+	_add_section(options_root, "06  /  ПЕРЧАТКИ", 378)
+	glove_buttons = _add_choices(options_root, ["ТАКТИЧЕСКИЕ", "УСИЛЕННЫЕ", "БЕЗ ПАЛЬЦЕВ"], 404, selected_gloves, "gloves")
+	_add_section(options_root, "07  /  БРОНЕЖИЛЕТ", 452)
+	vest_buttons = _add_choices(options_root, ["ЛЁГКИЙ", "ШТУРМОВОЙ", "ТЯЖЁЛЫЙ"], 478, selected_vest, "vest")
+	_add_section(options_root, "08  /  КАМУФЛЯЖ", 526)
+	camo_buttons = _add_choices(options_root, ["ЛЕСНОЙ", "ПУСТЫННЫЙ", "ГОРОДСКОЙ"], 552, selected_camo, "camo")
 
 	status_label = Label.new()
-	status_label.position = Vector2(470, 665)
-	status_label.size = Vector2(400, 35)
-	status_label.add_theme_font_size_override("font_size", 14)
+	status_label.position = Vector2(340, 650)
+	status_label.size = Vector2(890, 28)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	status_label.add_theme_font_size_override("font_size", 12)
 	status_label.add_theme_color_override("font_color", MUTED)
 	status_label.text = "СНАРЯЖЕНИЕ СОХРАНЯЕТСЯ АВТОМАТИЧЕСКИ"
 	add_child(status_label)
@@ -364,9 +433,9 @@ func _add_choices(parent: Control, names: Array, y: float, selected: int, catego
 	for i in range(names.size()):
 		var button = Button.new()
 		button.text = names[i]
-		button.position = Vector2(28 + i * 235, y)
-		button.size = Vector2(220, 48)
-		button.add_theme_font_size_override("font_size", 15)
+		button.position = Vector2(18 + i * 168, y)
+		button.size = Vector2(158, 42)
+		button.add_theme_font_size_override("font_size", 12)
 		button.pressed.connect(_select_option.bind(category, i))
 		parent.add_child(button)
 		result.append(button)
