@@ -9,7 +9,7 @@ var join_button: Button
 var start_button: Button
 var room_players: Dictionary = {}
 var room_teams: Dictionary = {}
-var selected_team := "blue"
+var selected_team := "red"
 var blue_button: Button
 var red_button: Button
 var local_player_name := "Игрок"
@@ -128,7 +128,7 @@ func _build_ui() -> void:
 	panel.add_child(join_button)
 
 	status_label = Label.new()
-	status_label.position = Vector2(28, 294)
+	status_label.position = Vector2(28, 285)
 	status_label.size = Vector2(320, 54)
 	status_label.text = "Создай комнату или введи адрес сервера."
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -138,7 +138,7 @@ func _build_ui() -> void:
 
 	var team_title := Label.new()
 	team_title.text = "ВЫБЕРИ КОМАНДУ"
-	team_title.position = Vector2(28, 344)
+	team_title.position = Vector2(28, 334)
 	team_title.size = Vector2(320, 22)
 	team_title.add_theme_font_size_override("font_size", 13)
 	team_title.add_theme_color_override("font_color", ACCENT)
@@ -146,21 +146,21 @@ func _build_ui() -> void:
 
 	blue_button = Button.new()
 	blue_button.text = "СИНИЕ"
-	blue_button.position = Vector2(28, 369)
+	blue_button.position = Vector2(28, 357)
 	blue_button.size = Vector2(150, 40)
 	blue_button.pressed.connect(_select_team.bind("blue"))
 	panel.add_child(blue_button)
 
 	red_button = Button.new()
 	red_button.text = "КРАСНЫЕ"
-	red_button.position = Vector2(190, 369)
+	red_button.position = Vector2(190, 357)
 	red_button.size = Vector2(158, 40)
 	red_button.pressed.connect(_select_team.bind("red"))
 	panel.add_child(red_button)
 
 	start_button = Button.new()
 	start_button.text = "НАЧАТЬ БОЙ"
-	start_button.position = Vector2(28, 416)
+	start_button.position = Vector2(28, 405)
 	start_button.size = Vector2(320, 48)
 	start_button.add_theme_font_size_override("font_size", 18)
 	start_button.pressed.connect(_start_online_match)
@@ -227,6 +227,7 @@ func _select_team(team: String) -> void:
 		room_teams[1] = selected_team
 		NetworkManager.player_teams = room_teams.duplicate(true)
 		_broadcast_room_players()
+		_update_team_buttons()
 	_update_team_buttons()
 
 func _update_team_buttons() -> void:
