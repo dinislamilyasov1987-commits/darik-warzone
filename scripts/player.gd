@@ -323,56 +323,75 @@ func create_first_person_pistol() -> void:
     left_forearm.rotation.z = 0.42
     left_forearm.material_override = sleeve_mat
     first_person_pistol.add_child(left_forearm)
-    # Rounded palm and separate padded fingers make the glove read as a hand.
-    var right_hand_mesh := SphereMesh.new()
-    right_hand_mesh.radius = 0.072
-    right_hand_mesh.height = 0.135
-    var right_hand := MeshInstance3D.new()
-    right_hand.name = "PistolRightHand"
-    right_hand.mesh = right_hand_mesh
-    right_hand.scale = Vector3(1.12, 0.88, 1.12)
-    right_hand.position = Vector3(0.0, -0.125, 0.075)
-    right_hand.material_override = glove_mat
-    first_person_pistol.add_child(right_hand)
-    var finger_mesh := CapsuleMesh.new()
-    finger_mesh.radius = 0.014
-    finger_mesh.height = 0.075
+    # First-person right hand: compact palm, visible knuckles and a wrapped thumb.
+    glove_mat.albedo_color = Color(0.10, 0.12, 0.095)
+    var palm_mesh := BoxMesh.new()
+    palm_mesh.size = Vector3(0.105, 0.115, 0.075)
+    var palm := MeshInstance3D.new()
+    palm.name = "PistolRightPalm"
+    palm.mesh = palm_mesh
+    palm.position = Vector3(0.0, -0.125, 0.075)
+    palm.rotation.x = -0.12
+    palm.material_override = glove_mat
+    first_person_pistol.add_child(palm)
+    var knuckle_mesh := CapsuleMesh.new()
+    knuckle_mesh.radius = 0.014
+    knuckle_mesh.height = 0.052
     for finger_index in range(4):
         var finger := MeshInstance3D.new()
         finger.name = "PistolGripFinger" + str(finger_index + 1)
-        finger.mesh = finger_mesh
+        finger.mesh = knuckle_mesh
         finger.rotation.z = PI / 2.0
-        finger.position = Vector3(0.012, -0.105 - float(finger_index) * 0.027, 0.012)
+        finger.position = Vector3(0.012, -0.085 - float(finger_index) * 0.025, 0.025)
         finger.material_override = glove_mat
         first_person_pistol.add_child(finger)
+        var fingertip := MeshInstance3D.new()
+        fingertip.name = "PistolFingerTip" + str(finger_index + 1)
+        fingertip.mesh = knuckle_mesh
+        fingertip.scale = Vector3(0.82, 0.72, 0.9)
+        fingertip.rotation.z = PI / 2.0
+        fingertip.position = Vector3(0.012, -0.085 - float(finger_index) * 0.025, -0.012)
+        fingertip.material_override = glove_mat
+        first_person_pistol.add_child(fingertip)
     var thumb_mesh := CapsuleMesh.new()
-    thumb_mesh.radius = 0.018
-    thumb_mesh.height = 0.105
+    thumb_mesh.radius = 0.017
+    thumb_mesh.height = 0.085
     var thumb := MeshInstance3D.new()
     thumb.name = "PistolGripThumb"
     thumb.mesh = thumb_mesh
-    thumb.position = Vector3(0.067, -0.105, 0.045)
-    thumb.rotation.z = -0.72
+    thumb.position = Vector3(0.064, -0.105, 0.035)
+    thumb.rotation.z = -0.85
     thumb.rotation.x = -0.35
     thumb.material_override = glove_mat
     first_person_pistol.add_child(thumb)
-    # A second padded hand supports the pistol from underneath/front.
-    var support_palm_mesh := SphereMesh.new()
-    support_palm_mesh.radius = 0.066
-    support_palm_mesh.height = 0.125
+    # Reinforced glove cuff joins the palm to the sleeve.
+    var cuff_mesh := CylinderMesh.new()
+    cuff_mesh.top_radius = 0.057
+    cuff_mesh.bottom_radius = 0.057
+    cuff_mesh.height = 0.055
+    var cuff := MeshInstance3D.new()
+    cuff.name = "PistolGloveCuff"
+    cuff.mesh = cuff_mesh
+    cuff.position = Vector3(0.025, -0.205, 0.13)
+    cuff.rotation.z = -0.38
+    cuff.material_override = glove_mat
+    first_person_pistol.add_child(cuff)
+    # The support hand is smaller and flatter, resting under the front of the pistol.
+    var support_palm_mesh := BoxMesh.new()
+    support_palm_mesh.size = Vector3(0.105, 0.065, 0.12)
     var support_hand := MeshInstance3D.new()
     support_hand.name = "PistolSupportHand"
     support_hand.mesh = support_palm_mesh
-    support_hand.scale = Vector3(1.12, 0.82, 1.18)
-    support_hand.position = Vector3(-0.055, -0.045, -0.16)
+    support_hand.position = Vector3(-0.055, -0.055, -0.17)
+    support_hand.rotation.x = -0.12
     support_hand.material_override = glove_mat
     first_person_pistol.add_child(support_hand)
     for finger_index in range(4):
         var support_finger := MeshInstance3D.new()
         support_finger.name = "PistolSupportFinger" + str(finger_index + 1)
-        support_finger.mesh = finger_mesh
+        support_finger.mesh = knuckle_mesh
         support_finger.rotation.z = PI / 2.0
-        support_finger.position = Vector3(-0.055, -0.075 - float(finger_index) * 0.022, -0.205)
+        support_finger.position = Vector3(-0.055, -0.075 - float(finger_index) * 0.012, -0.225)
         support_finger.material_override = glove_mat
         first_person_pistol.add_child(support_finger)
     for side in [-1.0, 1.0]:
