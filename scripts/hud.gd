@@ -29,6 +29,10 @@ var health_warning_phase := 0.0
 var crosshair_gap := 0.0
 var minimap: TacticalMiniMap
 var damage_direction_indicator: DamageDirectionIndicator
+var voice_chat_ref: Node
+var speaking_peers: Dictionary = {}
+var voice_status_panel: PanelContainer
+var voice_status_list: VBoxContainer
 
 func _ready():
     score_label = Label.new()
@@ -106,6 +110,7 @@ func _ready():
     team_panel.add_child(team_label)
 
     _create_minimap()
+    _create_voice_status_panel()
     damage_direction_indicator = DamageDirectionIndicator.new()
     damage_direction_indicator.name = "DamageDirectionIndicator"
     damage_direction_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -186,6 +191,94 @@ func set_player(value: Node):
         else:
             team_label.text = "КОМАНДА: СИНИЕ"
             team_label.add_theme_color_override("font_color", Color(0.40, 0.68, 1.0))
+
+
+
+func set_voice_chat(value: Node) -> void:
+    voice_chat_ref = value
+    if is_instance_valid(voice_chat_ref):
+        if not voice_chat_ref.speaking_changed.is_connected(_on_voice_speaking_changed):
+            voice_chat_ref.speaking_changed.connect(_on_voice_speaking_changed)
+
+
+func _create_voice_status_panel() -> void:
+    voice_status_panel = PanelContainer.new()
+    voice_status_panel.name = "VoiceStatusPanel"
+    voice_status_panel.position = Vector2(24, 112)
+    voice_status_panel.custom_minimum_size = Vector2(190, 0)
+    voice_status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.015, 0.025, 0.035, 0.78)
+    style.border_color = Color(0.24, 0.34, 0.40, 0.75)
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(7)
+    style.content_margin_left = 9
+    style.content_margin_right = 9
+    style.content_margin_top = 5
+    style.content_margin_bottom = 5
+    voice_status_panel.add_theme_stylebox_override("panel", style)
+    voice_status_panel.visible = false
+    add_child(voice_status_panel)
+    voice_status_list = VBoxContainer.new()
+    voice_status_list.add_theme_constant_override("separation", 3)
+    voice_status_panel.add_child(voice_status_list)
+
+
+func _on_voice_speaking_changed(peer_id: int, active: bool) -> void:
+    if active:
+        speaking_peers[peer_id] = true
+    else:
+        speaking_peers.erase(peer_id)
+    _refresh_voice_status()
+
+
+func _refresh_voice_status() -> void:
+    if not is_instance_valid(voice_status_list) or not is_instance_valid(voice_status_panel):
+        return
+    for child in voice_status_list.get_children():
+        child.queue_free()
+    voice_status_panel.visible = not speaking_peers.is_empty()
+    if speaking_peers.is_empty():
+        return
+    var heading := Label.new()
+    heading.text = "ГОВОРЯТ"
+    heading.add_theme_font_size_override("font_size", 11)
+    heading.add_theme_color_override("font_color", Color(0.66, 0.76, 0.82))
+    voice_status_list.add_child(heading)
+    for peer_value in speaking_peers.keys():
+        var peer_id := int(peer_value)
+        var nickname := _voice_peer_name(peer_id)
+        var row := HBoxContainer.new()
+        row.add_theme_constant_override("separation", 6)
+        var mic := Label.new()
+        mic.text = "●"
+        mic.add_theme_color_override("font_color", Color(0.30, 0.95, 0.55))
+        mic.add_theme_font_size_override("font_size", 14)
+        row.add_child(mic)
+        var name_label := Label.new()
+        name_label.text = nickname
+        name_label.add_theme_font_size_override("font_size", 13)
+        name_label.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+        name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        name_label.custom_minimum_size = Vector2(145, 0)
+        row.add_child(name_label)
+        voice_status_list.add_child(row)
+
+
+func _voice_peer_name(peer_id: int) -> String:
+    if is_instance_valid(player_ref) and multiplayer.has_multiplayer_peer() and peer_id == multiplayer.get_unique_id():
+        var local_name: Variant = player_ref.get("player_name")
+        if local_name != null and not str(local_name).is_empty():
+            return str(local_name)
+        return "Вы"
+    var world := get_parent()
+    if is_instance_valid(world) and world.has_method("get"):
+        var remote_value: Variant = world.get("remote_players")
+        if remote_value is Dictionary and remote_value.has(peer_id):
+            var remote: Node = remote_value[peer_id]
+            if is_instance_valid(remote):
+                return str(remote.get_meta("network_name", "Игрок %d" % peer_id))
+    return "Игрок %d" % peer_id
 
 
 func show_combat_notice(nickname: String, message: String, head_count: int = 1) -> void:
