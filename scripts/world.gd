@@ -996,7 +996,7 @@ func create_player():
 	player.add_to_group("blue_team" if local_team == "blue" else "red_team")
 	var loadout = ConfigFile.new()
 	if loadout.load("user://loadout.cfg") == OK:
-		player.weapon_index = clampi(int(loadout.get_value("loadout", "weapon", 0)), 0, 2)
+		player.weapon_index = clampi(int(loadout.get_value("loadout", "weapon", 0)), 0, 3)
 		player.selected_sight = clampi(int(loadout.get_value("loadout", "sight", 0)), 0, 2)
 		player.selected_uniform = clampi(int(loadout.get_value("loadout", "uniform", 0)), 0, 2)
 		player.selected_helmet = clampi(int(loadout.get_value("loadout", "helmet", 0)), 0, 2)
@@ -1619,9 +1619,9 @@ func _process_network_sync(delta: float) -> void:
 		network_sync_timer = 0.0
 		var moving_velocity: Vector3 = player.velocity
 		if multiplayer.is_server():
-			rpc("sync_remote_transform", 1, player.global_position, player.rotation.y, moving_velocity, player.crouched, player.sliding)
+			rpc("sync_remote_transform", 1, player.global_position, player.rotation.y, moving_velocity, player.crouched, player.sliding, player.weapon_index)
 		else:
-			rpc_id(1, "submit_remote_transform", player.global_position, player.rotation.y, moving_velocity, player.crouched, player.sliding)
+			rpc_id(1, "submit_remote_transform", player.global_position, player.rotation.y, moving_velocity, player.crouched, player.sliding, player.weapon_index)
 	for peer_id in remote_players.keys():
 		var remote = remote_players[peer_id]
 		if is_instance_valid(remote):
@@ -1661,15 +1661,15 @@ func _animate_remote_player(remote: CharacterBody3D, delta: float) -> void:
 
 
 @rpc("any_peer", "call_remote", "unreliable")
-func submit_remote_transform(pos: Vector3, yaw: float, movement_velocity: Vector3, crouched_state: bool, sliding_state: bool) -> void:
+func submit_remote_transform(pos: Vector3, yaw: float, movement_velocity: Vector3, crouched_state: bool, sliding_state: bool, weapon_state: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := multiplayer.get_remote_sender_id()
-	rpc("sync_remote_transform", sender, pos, yaw, movement_velocity, crouched_state, sliding_state)
+	rpc("sync_remote_transform", sender, pos, yaw, movement_velocity, crouched_state, sliding_state, weapon_state)
 
 
 @rpc("authority", "call_local", "unreliable")
-func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float, movement_velocity: Vector3, crouched_state: bool, sliding_state: bool) -> void:
+func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float, movement_velocity: Vector3, crouched_state: bool, sliding_state: bool, weapon_state: int) -> void:
 	if peer_id == multiplayer.get_unique_id():
 		return
 	if not remote_players.has(peer_id):
@@ -1681,5 +1681,14 @@ func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float, movement_velo
 		remote.set_meta("network_velocity", movement_velocity)
 		remote.set_meta("network_crouched", crouched_state)
 		remote.set_meta("network_sliding", sliding_state)
+		remote.set_meta("network_weapon_index", clampi(weapon_state, 0, 3))
+		var remote_visual := remote.get_node_or_null("EnemyVisual")
+		if remote_visual:
+			var remote_rifle := remote_visual.get_node_or_null("VisibleRifle")
+			var remote_pistol := remote_visual.get_node_or_null("VisiblePistol")
+			if remote_rifle:
+				remote_rifle.visible = weapon_state <= 1
+			if remote_pistol:
+				remote_pistol.visible = weapon_state == 2
 		remote.rotation.y = yaw
 
