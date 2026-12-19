@@ -31,6 +31,7 @@ var preview_left_leg: Node3D
 var preview_right_leg: Node3D
 var preview_rifle: Node3D
 var preview_torso: MeshInstance3D
+var preview_head_pivot: Node3D
 var preview_idle_time: float = 0.0
 var preview_left_arm_rest := Vector3.ZERO
 var preview_right_arm_rest := Vector3.ZERO
@@ -65,6 +66,9 @@ func _process(delta: float) -> void:
 	if is_instance_valid(preview_torso):
 		preview_torso.scale = preview_torso_scale
 		preview_torso.scale.y *= 1.0 + breath * 0.008
+	if is_instance_valid(preview_head_pivot):
+		preview_head_pivot.rotation.y = sin(preview_idle_time * 0.55) * 0.075
+		preview_head_pivot.rotation.x = sin(preview_idle_time * 0.9 + 0.7) * 0.018
 	if is_instance_valid(preview_left_arm):
 		preview_left_arm.rotation = preview_left_arm_rest + Vector3(0.018 * breath, 0.0, -0.012 * breath)
 	if is_instance_valid(preview_right_arm):
@@ -482,6 +486,26 @@ func _refresh_soldier_preview() -> void:
 	preview_scene.add_child(preview_body)
 	preview_builder.create_soldier(preview_body, Color(0.34, 0.43, 0.28))
 	preview_visual = preview_body.get_node_or_null("PlayerVisual") as Node3D
+	preview_head_pivot = null
+	if is_instance_valid(preview_visual):
+		preview_head_pivot = Node3D.new()
+		preview_head_pivot.name = "MenuHeadPivot"
+		preview_head_pivot.position = Vector3(0, 0.85, 0)
+		preview_visual.add_child(preview_head_pivot)
+		var head_part_names := [
+			"Head", "LeftEar", "RightEar", "LeftEyebrow", "RightEyebrow",
+			"LeftEye", "RightEye", "NoseBridge", "FaceCover",
+			"HelmetEarLeft", "HelmetEarRight", "HelmetCrown", "Helmet",
+			"HelmetFrontMount", "EyeProtection", "HelmetLeftRail",
+			"HelmetRightRail", "HelmetChinStrapLeft", "HelmetChinStrapRight",
+			"HelmetRearBand", "HelmetCommsLeft", "HelmetCommsRight",
+			"CommsMicrophone", "CommsHelmetTopRail", "HelmetVisor",
+			"VisorTopRim", "VisorSideLeft", "VisorSideRight"
+		]
+		for part_name in head_part_names:
+			var head_part := preview_visual.get_node_or_null(part_name)
+			if head_part != null:
+				head_part.reparent(preview_head_pivot, true)
 	preview_left_arm = preview_visual.get_node_or_null("LeftArm") as Node3D if is_instance_valid(preview_visual) else null
 	preview_right_arm = preview_visual.get_node_or_null("RightArm") as Node3D if is_instance_valid(preview_visual) else null
 	preview_left_leg = preview_visual.get_node_or_null("LeftLegPivot") as Node3D if is_instance_valid(preview_visual) else null
