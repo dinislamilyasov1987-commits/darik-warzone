@@ -216,7 +216,7 @@ func _physics_process(delta):
         turn_towards(target.global_position, delta)
         if attack_timer <= 0.0 and direction.length() <= 2.2 and target.has_method("take_damage"):
             target.take_damage(8, team, bot_name, "body", self)
-            attack_timer = attack_interval
+            attack_timer = attack_interval * randf_range(0.88, 1.16)
     if not is_on_floor():
         velocity.y -= 9.8 * delta
     move_and_slide()
