@@ -984,6 +984,10 @@ func fire_once():
         return
     ammo_by_weapon[weapon_index] -= 1
     weapon.shoot(camera)
+    var scene := get_tree().current_scene
+    if scene and scene.has_method("broadcast_network_shot"):
+        var shot_direction: Vector3 = -camera.global_transform.basis.z.normalized()
+        scene.broadcast_network_shot(camera.global_position, shot_direction, weapon_index)
     firing_pose_timer = 0.12
     fire_cooldown = weapon_rates[weapon_index]
     if first_person:
