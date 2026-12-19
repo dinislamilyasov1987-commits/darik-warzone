@@ -479,30 +479,78 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.025, 0.045, 0.043)
-	sky_material.sky_horizon_color = Color(0.12, 0.16, 0.13)
-	sky_material.ground_bottom_color = Color(0.018, 0.025, 0.022)
-	sky_material.ground_horizon_color = Color(0.08, 0.10, 0.08)
+	sky_material.sky_top_color = Color(0.012, 0.022, 0.025)
+	sky_material.sky_horizon_color = Color(0.075, 0.105, 0.095)
+	sky_material.ground_bottom_color = Color(0.008, 0.014, 0.016)
+	sky_material.ground_horizon_color = Color(0.035, 0.055, 0.048)
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.52, 0.58, 0.48)
-	environment.ambient_light_energy = 0.7
+	environment.ambient_light_color = Color(0.48, 0.56, 0.49)
+	environment.ambient_light_energy = 0.82
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment_node.environment = environment
 	preview_scene.add_child(environment_node)
 
+	# Dark studio wall behind the operator gives the preview more depth.
+	var backdrop := MeshInstance3D.new()
+	backdrop.name = "TacticalBackdrop"
+	var backdrop_mesh := BoxMesh.new()
+	backdrop_mesh.size = Vector3(3.35, 4.2, 0.12)
+	backdrop.mesh = backdrop_mesh
+	backdrop.position = Vector3(0, 1.65, 1.05)
+	var backdrop_material := StandardMaterial3D.new()
+	backdrop_material.albedo_color = Color(0.025, 0.039, 0.035)
+	backdrop_material.metallic = 0.22
+	backdrop_material.roughness = 0.78
+	backdrop.material_override = backdrop_material
+	preview_scene.add_child(backdrop)
+
+	# Subtle vertical light bars frame the character without hiding equipment.
+	for side in [-1.0, 1.0]:
+		var light_bar := MeshInstance3D.new()
+		light_bar.name = "BackdropLightBar"
+		var bar_mesh := BoxMesh.new()
+		bar_mesh.size = Vector3(0.025, 2.55, 0.035)
+		light_bar.mesh = bar_mesh
+		light_bar.position = Vector3(side * 1.28, 1.62, 0.96)
+		var bar_material := StandardMaterial3D.new()
+		bar_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bar_material.albedo_color = Color(0.43, 0.55, 0.31, 0.82)
+		light_bar.material_override = bar_material
+		preview_scene.add_child(light_bar)
+
+	var backdrop_line := MeshInstance3D.new()
+	var line_mesh := BoxMesh.new()
+	line_mesh.size = Vector3(2.5, 0.018, 0.025)
+	backdrop_line.mesh = line_mesh
+	backdrop_line.position = Vector3(0, 0.48, 0.96)
+	var line_material := StandardMaterial3D.new()
+	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_material.albedo_color = Color(0.20, 0.29, 0.19)
+	backdrop_line.material_override = line_material
+	preview_scene.add_child(backdrop_line)
+
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-32, -28, 0)
-	key_light.light_color = Color(1.0, 0.91, 0.76)
-	key_light.light_energy = 1.25
+	key_light.light_color = Color(1.0, 0.89, 0.73)
+	key_light.light_energy = 1.45
+	key_light.shadow_enabled = true
 	preview_scene.add_child(key_light)
 
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(2.0, 2.1, -2.0)
-	fill_light.light_color = Color(0.55, 0.72, 0.58)
-	fill_light.light_energy = 1.5
+	fill_light.light_color = Color(0.60, 0.76, 0.61)
+	fill_light.light_energy = 1.35
 	fill_light.omni_range = 6.0
 	preview_scene.add_child(fill_light)
+
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(-1.45, 2.35, 1.25)
+	rim_light.light_color = Color(0.72, 0.83, 0.58)
+	rim_light.light_energy = 2.0
+	rim_light.omni_range = 4.5
+	preview_scene.add_child(rim_light)
 
 	var floor := MeshInstance3D.new()
 	floor.name = "PreviewFloor"
@@ -513,11 +561,25 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	floor.mesh = floor_mesh
 	floor.position.y = -0.08
 	var floor_material := StandardMaterial3D.new()
-	floor_material.albedo_color = Color(0.075, 0.095, 0.08)
-	floor_material.metallic = 0.35
-	floor_material.roughness = 0.42
+	floor_material.albedo_color = Color(0.055, 0.073, 0.064)
+	floor_material.metallic = 0.48
+	floor_material.roughness = 0.34
 	floor.material_override = floor_material
 	preview_scene.add_child(floor)
+
+	var platform_ring := MeshInstance3D.new()
+	platform_ring.name = "PreviewPlatformRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.91
+	ring_mesh.outer_radius = 0.96
+	platform_ring.mesh = ring_mesh
+	platform_ring.position.y = -0.015
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color(0.34, 0.43, 0.25)
+	ring_material.metallic = 0.62
+	ring_material.roughness = 0.28
+	platform_ring.material_override = ring_material
+	preview_scene.add_child(platform_ring)
 
 	preview_orbit = Node3D.new()
 	preview_orbit.name = "CameraOrbit"
