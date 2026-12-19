@@ -1355,13 +1355,24 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		# Separate thigh and shin pivots let the knee bend naturally while walking and crouching.
 		add_ellipsoid_part(leg_pivot, "ThighMesh", Vector3(0, -0.23, 0), Vector3(0.34, 0.52, 0.38), uniform)
 		add_box_part(leg_pivot, "ThighPocket", Vector3(0, -0.25, -0.19), Vector3(0.25, 0.24, 0.10), Color(0.13, 0.17, 0.11))
+		# Layered utility pouch and retention straps on the outer thigh.
+		var leg_side_name := "Left" if side < 0.0 else "Right"
+		add_box_part(leg_pivot, leg_side_name + "ThighPouchFlap", Vector3(side * 0.045, -0.19, -0.247), Vector3(0.22, 0.075, 0.025), Color(0.19, 0.23, 0.15))
+		add_box_part(leg_pivot, leg_side_name + "ThighPouchSeam", Vector3(side * 0.045, -0.31, -0.247), Vector3(0.19, 0.018, 0.022), Color(0.29, 0.31, 0.22))
+		add_box_part(leg_pivot, leg_side_name + "ThighRetentionStrap", Vector3(side * 0.045, -0.39, -0.205), Vector3(0.31, 0.055, 0.035), dark)
+		add_box_part(leg_pivot, leg_side_name + "ThighStrapBuckle", Vector3(side * 0.045, -0.39, -0.229), Vector3(0.065, 0.06, 0.025), Color(0.38, 0.36, 0.27))
 		var knee_pivot = Node3D.new()
 		knee_pivot.name = ("Left" if side < 0.0 else "Right") + "KneePivot"
 		knee_pivot.position = Vector3(0, -0.48, 0)
 		leg_pivot.add_child(knee_pivot)
 		add_ellipsoid_part(knee_pivot, "KneeJoint", Vector3(0, -0.015, -0.015), Vector3(0.25, 0.25, 0.25), dark)
 		add_ellipsoid_part(knee_pivot, "KneePad", Vector3(0, -0.02, -0.19), Vector3(0.31, 0.23, 0.14), Color(0.16, 0.19, 0.13))
+		# Small fasteners make the articulated knee protection read as a separate armor piece.
+		for fastener_x in [-0.105, 0.105]:
+			add_sphere_part(knee_pivot, "KneePadFastener", Vector3(fastener_x, -0.02, -0.265), 0.018, Color(0.43, 0.43, 0.34))
 		add_ellipsoid_part(knee_pivot, "ShinMesh", Vector3(0, -0.22, 0), Vector3(0.29, 0.43, 0.34), uniform)
+		add_box_part(knee_pivot, "ShinUpperStrap", Vector3(0, -0.12, -0.18), Vector3(0.28, 0.055, 0.045), dark)
+		add_box_part(knee_pivot, "ShinLowerStrap", Vector3(0, -0.32, -0.16), Vector3(0.27, 0.045, 0.04), dark)
 		add_ellipsoid_part(knee_pivot, "AnkleGuard", Vector3(0, -0.39, -0.06), Vector3(0.36, 0.16, 0.35), Color(0.09, 0.12, 0.08))
 		var foot_pivot = Node3D.new()
 		foot_pivot.name = ("Left" if side < 0.0 else "Right") + "FootPivot"
@@ -1369,6 +1380,11 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 		knee_pivot.add_child(foot_pivot)
 		add_ellipsoid_part(foot_pivot, "BootMesh", Vector3(0, -0.08, -0.04), Vector3(0.38, 0.24, 0.52), Color(0.04, 0.05, 0.04))
 		add_box_part(foot_pivot, "BootToe", Vector3(0, -0.10, -0.24), Vector3(0.30, 0.10, 0.12), Color(0.025, 0.03, 0.025))
+		# Raised lace loops and a reinforced heel panel add detail without changing the boot silhouette.
+		for lace_index in range(3):
+			var lace_y: float = -0.015 - float(lace_index) * 0.045
+			add_box_part(foot_pivot, "BootLace" + str(lace_index), Vector3(0, lace_y, -0.205 + float(lace_index) * 0.045), Vector3(0.17, 0.018, 0.035), Color(0.30, 0.31, 0.27))
+		add_box_part(foot_pivot, "BootHeelReinforcement", Vector3(0, -0.075, 0.17), Vector3(0.27, 0.13, 0.07), Color(0.07, 0.085, 0.065))
 		add_box_part(foot_pivot, "BootSole", Vector3(0, -0.19, -0.04), Vector3(0.34, 0.055, 0.43), Color(0.025, 0.03, 0.025))
 
 
