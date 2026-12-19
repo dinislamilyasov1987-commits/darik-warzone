@@ -27,6 +27,7 @@ const ACCENT := Color(0.78, 0.84, 0.57)
 func _ready():
 	_load_loadout()
 	_load_player_name()
+	_load_fps_setting()
 	_build_menu()
 	# Menu music temporarily disabled to isolate the Android startup crash.
 
@@ -102,6 +103,14 @@ func _build_menu():
 	sub.add_theme_font_size_override("font_size", 15)
 	sub.add_theme_color_override("font_color", MUTED)
 	add_child(sub)
+
+	var performance_button := Button.new()
+	performance_button.text = "⚙  FPS / ЭКРАН"
+	performance_button.position = Vector2(680, 18)
+	performance_button.size = Vector2(190, 38)
+	performance_button.add_theme_font_size_override("font_size", 15)
+	performance_button.pressed.connect(_open_fps_settings)
+	add_child(performance_button)
 
 	var operator_title = Label.new()
 	operator_title.text = "БОЕЦ"
@@ -506,6 +515,84 @@ func _play_menu_music():
 	menu_music_player.volume_db = -14.5
 	add_child(menu_music_player)
 	menu_music_player.play()
+
+const FPS_OPTIONS: Array[int] = [30, 60, 90, 120, 0]
+var selected_fps_limit: int = 60
+
+func _load_fps_setting() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://display.cfg") == OK:
+		selected_fps_limit = int(config.get_value("display", "fps_limit", 60))
+	if not FPS_OPTIONS.has(selected_fps_limit):
+		selected_fps_limit = 60
+	_apply_fps_limit()
+
+func _apply_fps_limit() -> void:
+	Engine.max_fps = selected_fps_limit
+
+func _save_fps_setting() -> void:
+	var config := ConfigFile.new()
+	config.set_value("display", "fps_limit", selected_fps_limit)
+	config.save("user://display.cfg")
+
+func _open_fps_settings() -> void:
+	var popup := PopupPanel.new()
+	popup.name = "FpsSettingsPopup"
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(340, 190)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+
+	var title := Label.new()
+	title.text = "НАСТРОЙКИ ЭКРАНА"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 20)
+	layout.add_child(title)
+
+	var info := Label.new()
+	var refresh_rate: float = DisplayServer.screen_get_refresh_rate()
+	if refresh_rate > 0.0:
+		info.text = "Частота экрана телефона: %.0f Гц" % refresh_rate
+	else:
+		info.text = "Частота экрана: данные недоступны"
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info.add_theme_font_size_override("font_size", 13)
+	info.add_theme_color_override("font_color", MUTED)
+	layout.add_child(info)
+
+	var fps_label := Label.new()
+	fps_label.text = "ОГРАНИЧЕНИЕ КАДРОВ ИГРЫ"
+	fps_label.add_theme_font_size_override("font_size", 14)
+	layout.add_child(fps_label)
+
+	var fps_option := OptionButton.new()
+	fps_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fps_option.add_item("30 FPS", 30)
+	fps_option.add_item("60 FPS", 60)
+	fps_option.add_item("90 FPS", 90)
+	fps_option.add_item("120 FPS", 120)
+	fps_option.add_item("Без ограничения", 0)
+	var selected_index := FPS_OPTIONS.find(selected_fps_limit)
+	fps_option.select(maxi(selected_index, 0))
+	fps_option.item_selected.connect(_on_fps_option_selected.bind(fps_option, popup))
+	layout.add_child(fps_option)
+
+	var note := Label.new()
+	note.text = "Доступные FPS зависят от экрана и мощности телефона."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 12)
+	note.add_theme_color_override("font_color", MUTED)
+	layout.add_child(note)
+
+	panel.add_child(layout)
+	popup.add_child(panel)
+	add_child(popup)
+	popup.popup_centered()
+
+func _on_fps_option_selected(index: int, option: OptionButton, popup: PopupPanel) -> void:
+	selected_fps_limit = option.get_item_id(index)
+	_apply_fps_limit()
+	_save_fps_setting()
 
 func _open_online_lobby():
 	_save_player_name()
