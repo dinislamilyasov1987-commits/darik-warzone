@@ -29,6 +29,7 @@ var patrol_pause_max = 2.8
 var attack_interval = 1.2
 var target_scan_timer := 0.0
 var cached_target: Node3D = null
+var last_attacker: Node3D = null
 var cached_cover_nodes: Array[Node] = []
 var avoidance_side := 0.0
 var avoidance_check_timer := 0.0
@@ -361,6 +362,13 @@ func take_damage(amount, attacker_team = "blue", attacker_name = "Игрок", h
         play_armor_impact(hit_zone)
     health -= int(ceil(incoming))
     needs_cover = true
+    if is_instance_valid(attacker) and attacker is Node3D:
+        last_attacker = attacker as Node3D
+        cached_target = last_attacker
+        target_scan_timer = randf_range(1.0, 1.4)
+        cover_target = null
+        cover_timer = 0.0
+        cover_check_timer = 0.0
     var visual = get_node_or_null("PlayerVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
     if torso and health > 0:
