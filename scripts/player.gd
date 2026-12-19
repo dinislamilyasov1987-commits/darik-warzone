@@ -30,9 +30,9 @@ var selected_pack := 0
 var selected_gloves := 0
 var selected_vest := 0
 var selected_camo := 0
-var weapon_names = ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТЕ"]
-var weapon_damage = [25, 55, 45]
-var weapon_rates = [0.18, 0.8, 0.55]
+var weapon_names = ["АВТОМАТ", "ДРОБОВИК", "ПИСТОЛЕТ", "МАЧЕТЕ"]
+var weapon_damage = [25, 55, 22, 45]
+var weapon_rates = [0.18, 0.8, 0.28, 0.55]
 var grenade_count = 3
 var health = 100
 var team = "blue"
@@ -41,6 +41,9 @@ var is_alive = true
 var spawn_position = Vector3(-18, 1, 0)
 var first_person_weapon
 var first_person_melee
+var first_person_pistol: Node3D
+var pistol_magazine: MeshInstance3D
+var pistol_slide: MeshInstance3D
 var weapon_body_mesh
 var weapon_barrel_mesh
 var step_timer = 0.0
@@ -50,8 +53,8 @@ var weapon_bob_phase = 0.0
 var weapon_recoil = 0.0
 var weapon_recoil_side := 0.0
 var weapon_recoil_roll := 0.0
-var ammo_by_weapon = [30, 8, 0]
-var max_ammo_by_weapon = [30, 8, 0]
+var ammo_by_weapon = [30, 8, 15, 0]
+var max_ammo_by_weapon = [30, 8, 15, 0]
 var reloading = false
 var firing_pose_timer: float = 0.0
 var weapon_switch_tween: Tween
@@ -83,6 +86,7 @@ func _ready():
     add_child(weapon)
     create_first_person_weapon()
     create_first_person_melee()
+    create_first_person_pistol()
     update_camera()
     update_weapon()
 
@@ -162,6 +166,62 @@ func create_first_person_weapon():
     first_person_sight.add_child(sight_dot)
     first_person_weapon.visible = first_person
 
+func create_first_person_pistol() -> void:
+    first_person_pistol = Node3D.new()
+    first_person_pistol.name = "FirstPersonPistol"
+    first_person_pistol.position = Vector3(0.25, -0.30, -0.58)
+    camera.add_child(first_person_pistol)
+    var dark_mat := StandardMaterial3D.new()
+    dark_mat.albedo_color = Color(0.045, 0.055, 0.05)
+    dark_mat.metallic = 0.62
+    dark_mat.roughness = 0.34
+    var grip_mat := StandardMaterial3D.new()
+    grip_mat.albedo_color = Color(0.10, 0.12, 0.10)
+    grip_mat.roughness = 0.78
+    var slide_mesh := BoxMesh.new()
+    slide_mesh.size = Vector3(0.105, 0.105, 0.30)
+    pistol_slide = MeshInstance3D.new()
+    pistol_slide.name = "PistolSlide"
+    pistol_slide.mesh = slide_mesh
+    pistol_slide.position = Vector3(0.0, 0.055, -0.10)
+    pistol_slide.material_override = dark_mat
+    first_person_pistol.add_child(pistol_slide)
+    var frame_mesh := BoxMesh.new()
+    frame_mesh.size = Vector3(0.11, 0.075, 0.23)
+    var frame := MeshInstance3D.new()
+    frame.mesh = frame_mesh
+    frame.position = Vector3(0.0, -0.025, -0.035)
+    frame.material_override = dark_mat
+    first_person_pistol.add_child(frame)
+    var grip_mesh := BoxMesh.new()
+    grip_mesh.size = Vector3(0.085, 0.22, 0.10)
+    var grip := MeshInstance3D.new()
+    grip.mesh = grip_mesh
+    grip.position = Vector3(0.0, -0.16, 0.055)
+    grip.rotation.x = -0.16
+    grip.material_override = grip_mat
+    first_person_pistol.add_child(grip)
+    var barrel_mesh := CylinderMesh.new()
+    barrel_mesh.top_radius = 0.018
+    barrel_mesh.bottom_radius = 0.018
+    barrel_mesh.height = 0.19
+    var barrel := MeshInstance3D.new()
+    barrel.mesh = barrel_mesh
+    barrel.rotation.x = PI / 2.0
+    barrel.position = Vector3(0.0, 0.055, -0.28)
+    barrel.material_override = dark_mat
+    first_person_pistol.add_child(barrel)
+    var mag_mesh := BoxMesh.new()
+    mag_mesh.size = Vector3(0.065, 0.17, 0.075)
+    pistol_magazine = MeshInstance3D.new()
+    pistol_magazine.name = "PistolMagazine"
+    pistol_magazine.mesh = mag_mesh
+    pistol_magazine.position = Vector3(0.0, -0.19, 0.055)
+    pistol_magazine.material_override = grip_mat
+    first_person_pistol.add_child(pistol_magazine)
+    first_person_pistol.visible = false
+
+
 func create_first_person_melee():
     first_person_melee = Node3D.new()
     first_person_melee.name = "MacheteView"
@@ -197,7 +257,7 @@ func _process(delta):
     kill_streak_timer = maxf(kill_streak_timer - delta, 0.0)
     if kill_streak_timer <= 0.0:
         kill_streak = 0
-    if fire_held and weapon_index != 2 and fire_cooldown <= 0.0:
+    if fire_held and weapon_index != 3 and fire_cooldown <= 0.0:
         fire_once()
     body_animation_time += delta
     var view_speed = Vector2(velocity.x, velocity.z).length()
@@ -486,7 +546,7 @@ func set_aim_assist_enabled(enabled: bool):
     aim_assist_enabled = enabled
 
 func _apply_aim_assist(delta: float):
-    if not aim_assist_enabled or not aiming or not is_alive or weapon_index == 2:
+    if not aim_assist_enabled or not aiming or not is_alive or weapon_index == 3:
         return
     var manager = get_parent()
     if not manager:
@@ -550,9 +610,11 @@ func toggle_camera():
     if visual:
         visual.visible = not first_person
     if first_person_weapon:
-        first_person_weapon.visible = first_person and weapon_index != 2
+        first_person_weapon.visible = first_person and weapon_index <= 1
+    if first_person_pistol:
+        first_person_pistol.visible = first_person and weapon_index == 2
     if first_person_melee:
-        first_person_melee.visible = first_person and weapon_index == 2
+        first_person_melee.visible = first_person and weapon_index == 3
     update_camera()
 
 func switch_weapon():
@@ -569,20 +631,26 @@ func play_weapon_switch_animation():
     weapon_switch_tween = create_tween()
     weapon_switch_tween.set_parallel(true)
 
-    if first_person_weapon and weapon_index != 2:
+    if first_person_weapon and weapon_index <= 1:
         first_person_weapon.scale = Vector3.ONE * 0.78
         weapon_switch_tween.tween_property(first_person_weapon, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-    if first_person_melee and weapon_index == 2:
+    if first_person_pistol and weapon_index == 2:
+        first_person_pistol.scale = Vector3.ONE * 0.78
+        weapon_switch_tween.tween_property(first_person_pistol, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    if first_person_melee and weapon_index == 3:
         first_person_melee.scale = Vector3.ONE * 0.72
         weapon_switch_tween.tween_property(first_person_melee, "scale", Vector3.ONE, 0.17).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
     var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
+    var world_pistol = get_node_or_null("PlayerVisual/VisiblePistol")
     var world_machete = get_node_or_null("PlayerVisual/VisibleMachete")
-    if world_rifle and weapon_index != 2:
+    if world_rifle and weapon_index <= 1:
         var rifle_target_scale = Vector3(1.35, 1.15, 1.2) if weapon_index == 1 else Vector3.ONE
         world_rifle.scale = rifle_target_scale * 0.78
         weapon_switch_tween.tween_property(world_rifle, "scale", rifle_target_scale, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-    if world_machete and weapon_index == 2:
+    if world_pistol and weapon_index == 2:
+        world_pistol.scale = Vector3.ONE * 0.78
+        weapon_switch_tween.tween_property(world_pistol, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    if world_machete and weapon_index == 3:
         world_machete.scale = Vector3.ONE * 0.72
         weapon_switch_tween.tween_property(world_machete, "scale", Vector3.ONE, 0.17).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
     play_effect_sound(520.0, 0.045)
@@ -592,9 +660,11 @@ func update_weapon():
         weapon.damage = weapon_damage[weapon_index]
         weapon.fire_rate = weapon_rates[weapon_index]
     if first_person_weapon:
-        first_person_weapon.visible = first_person and weapon_index != 2
+        first_person_weapon.visible = first_person and weapon_index <= 1
+    if first_person_pistol:
+        first_person_pistol.visible = first_person and weapon_index == 2
     if first_person_melee:
-        first_person_melee.visible = first_person and weapon_index == 2
+        first_person_melee.visible = first_person and weapon_index == 3
     var shotgun := weapon_index == 1
     if first_person_sight:
         first_person_sight.visible = weapon_index != 2 and selected_sight != 2
@@ -607,16 +677,19 @@ func update_weapon():
         weapon_barrel_mesh.mesh.height = 0.42 if shotgun else 0.34
     var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
     if world_rifle:
-        world_rifle.visible = weapon_index != 2
+        world_rifle.visible = weapon_index <= 1
         world_rifle.scale = Vector3(1.35, 1.15, 1.2) if shotgun else Vector3.ONE
         var world_optic = world_rifle.get_node_or_null("RifleCollimator")
         if world_optic:
             world_optic.visible = selected_sight != 2
             world_optic.scale = Vector3.ONE * (0.82 if shotgun else 1.0)
             world_optic.position = Vector3(0.0, 0.145, 0.02) if shotgun else Vector3(0.0, 0.16, 0.02)
+    var world_pistol = get_node_or_null("PlayerVisual/VisiblePistol")
+    if world_pistol:
+        world_pistol.visible = weapon_index == 2
     var world_machete = get_node_or_null("PlayerVisual/VisibleMachete")
     if world_machete:
-        world_machete.visible = weapon_index == 2
+        world_machete.visible = weapon_index == 3
 
 func set_mobile_direction(direction):
     mobile_direction = direction
@@ -627,11 +700,10 @@ func mobile_shoot():
         return
     if not is_alive or reloading:
         return
-    if weapon_index == 2:
+    if weapon_index == 3:
         melee_attack()
         return
-    if weapon_index == 0 or weapon_index == 1:
-        fire_held = true
+    fire_held = true
     fire_once()
 
 func mobile_fire_released():
@@ -640,7 +712,7 @@ func mobile_fire_released():
 func fire_once():
     if not is_alive or reloading or fire_cooldown > 0.0:
         return
-    if weapon_index == 2:
+    if weapon_index == 3:
         return
     if ammo_by_weapon[weapon_index] <= 0:
         fire_held = false
@@ -651,17 +723,27 @@ func fire_once():
     firing_pose_timer = 0.12
     fire_cooldown = weapon_rates[weapon_index]
     if first_person:
-        weapon_recoil = 0.12 if weapon_index == 1 else 0.075
+        weapon_recoil = 0.12 if weapon_index == 1 else (0.06 if weapon_index == 2 else 0.075)
         weapon_recoil_side = randf_range(-0.65, 0.65) * (1.0 if weapon_index == 1 else 0.55)
         weapon_recoil_roll = -weapon_recoil_side * 0.11
 
 func reload_weapon():
-    if reloading or weapon_index == 2 or not is_alive:
+    if reloading or weapon_index == 3 or not is_alive:
         return
     if ammo_by_weapon[weapon_index] >= max_ammo_by_weapon[weapon_index]:
         return
     reloading = true
-    if first_person and first_person_weapon:
+    if first_person and weapon_index == 2 and first_person_pistol:
+        var pistol_tween := create_tween()
+        pistol_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+        pistol_tween.tween_property(pistol_slide, "position:z", -0.055, 0.12)
+        pistol_tween.parallel().tween_property(pistol_slide, "position:y", 0.035, 0.12)
+        pistol_tween.tween_property(pistol_magazine, "position:y", -0.30, 0.18)
+        pistol_tween.tween_interval(0.10)
+        pistol_tween.tween_property(pistol_magazine, "position:y", -0.19, 0.18)
+        pistol_tween.tween_property(pistol_slide, "position:z", -0.10, 0.12)
+        pistol_tween.parallel().tween_property(pistol_slide, "position:y", 0.055, 0.12)
+    elif first_person and first_person_weapon:
         var tween = create_tween()
         tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
         tween.tween_property(first_person_weapon, "rotation:z", -0.52, 0.22)
@@ -694,7 +776,8 @@ func reload_weapon():
             reload_tween.tween_property(world_rifle, "rotation:x", 0.0, 0.24)
             reload_tween.parallel().tween_property(world_rifle, "rotation:z", 0.0, 0.24)
             reload_tween.parallel().tween_property(world_rifle, "position:y", 0.38, 0.24)
-    await get_tree().create_timer(0.85 if weapon_index == 0 else 1.15).timeout
+    var reload_duration := 0.95 if weapon_index == 0 else (0.90 if weapon_index == 2 else 1.15)
+    await get_tree().create_timer(reload_duration).timeout
     if not is_inside_tree():
         return
     ammo_by_weapon[weapon_index] = max_ammo_by_weapon[weapon_index]
@@ -851,6 +934,8 @@ func play_death_fall():
         tween.tween_property(visual, "position:y", -0.55, 0.35)
     if first_person_weapon:
         first_person_weapon.visible = false
+    if first_person_pistol:
+        first_person_pistol.visible = false
     if first_person_melee:
         first_person_melee.visible = false
 
