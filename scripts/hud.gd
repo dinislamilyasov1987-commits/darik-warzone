@@ -27,6 +27,10 @@ var end_overlay: ColorRect
 var hud_animation_time := 0.0
 var health_warning_phase := 0.0
 var crosshair_gap := 0.0
+var ally_panel: PanelContainer
+var ally_list: VBoxContainer
+var ally_count_label: Label
+var ally_refresh_timer := 0.0
 
 func _ready():
     score_label = Label.new()
@@ -102,6 +106,8 @@ func _ready():
     team_label.add_theme_color_override("font_color", Color(0.40, 0.68, 1.0))
     team_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     team_panel.add_child(team_label)
+
+    _create_ally_panel()
 
     ammo_label = Label.new()
     ammo_label.anchor_left = 1.0
@@ -611,6 +617,10 @@ func create_health_bar():
 
 func _process(delta):
     hud_animation_time += delta
+    ally_refresh_timer += delta
+    if ally_refresh_timer >= 0.4:
+        ally_refresh_timer = 0.0
+        _refresh_ally_panel()
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
         update_armor_display()
@@ -665,6 +675,134 @@ func _process(delta):
         if weapon_index == 2 or player_ref.reloading:
             ammo_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
             ammo_label.scale = Vector2.ONE
+
+func _create_ally_panel() -> void:
+    ally_panel = PanelContainer.new()
+    ally_panel.name = "AllyStatusPanel"
+    ally_panel.position = Vector2(16, 116)
+    ally_panel.custom_minimum_size = Vector2(190, 0)
+    ally_panel.size = Vector2(190, 150)
+    ally_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.018, 0.028, 0.04, 0.78)
+    panel_style.border_color = Color(0.28, 0.42, 0.52, 0.72)
+    panel_style.set_border_width_all(1)
+    panel_style.set_corner_radius_all(8)
+    panel_style.content_margin_left = 8
+    panel_style.content_margin_right = 8
+    panel_style.content_margin_top = 6
+    panel_style.content_margin_bottom = 6
+    ally_panel.add_theme_stylebox_override("panel", panel_style)
+    add_child(ally_panel)
+
+    var content := VBoxContainer.new()
+    content.add_theme_constant_override("separation", 5)
+    ally_panel.add_child(content)
+
+    var header := HBoxContainer.new()
+    content.add_child(header)
+    var title := Label.new()
+    title.text = "СОЮЗНИКИ"
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title.add_theme_font_size_override("font_size", 13)
+    title.add_theme_color_override("font_color", Color(0.86, 0.91, 0.96))
+    header.add_child(title)
+    ally_count_label = Label.new()
+    ally_count_label.text = "0"
+    ally_count_label.add_theme_font_size_override("font_size", 13)
+    ally_count_label.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0))
+    header.add_child(ally_count_label)
+
+    var separator := ColorRect.new()
+    separator.custom_minimum_size = Vector2(0, 1)
+    separator.color = Color(0.30, 0.43, 0.53, 0.65)
+    content.add_child(separator)
+
+    var scroll := ScrollContainer.new()
+    scroll.name = "AllyScroll"
+    scroll.custom_minimum_size = Vector2(0, 105)
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    content.add_child(scroll)
+    ally_list = VBoxContainer.new()
+    ally_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    ally_list.add_theme_constant_override("separation", 4)
+    ally_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    scroll.add_child(ally_list)
+
+
+func _refresh_ally_panel() -> void:
+    if not is_instance_valid(ally_list) or not is_instance_valid(player_ref):
+        return
+    for child in ally_list.get_children():
+        child.free()
+
+    var team_name := str(player_ref.get("team"))
+    var group_name := "blue_team" if team_name == "blue" else "red_team"
+    var allies: Array[Node] = []
+    for actor in get_tree().get_nodes_in_group(group_name):
+        if actor == player_ref or not is_instance_valid(actor):
+            continue
+        allies.append(actor)
+    allies.sort_custom(func(a: Node, b: Node) -> bool:
+        return _ally_display_name(a).naturalcasecmp_to(_ally_display_name(b)) < 0
+    )
+    ally_count_label.text = str(allies.size())
+
+    if allies.is_empty():
+        var empty_label := Label.new()
+        empty_label.text = "Пока нет союзников"
+        empty_label.add_theme_font_size_override("font_size", 11)
+        empty_label.add_theme_color_override("font_color", Color(0.62, 0.69, 0.76))
+        ally_list.add_child(empty_label)
+        return
+
+    for actor in allies:
+        var row := HBoxContainer.new()
+        row.add_theme_constant_override("separation", 5)
+        row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        ally_list.add_child(row)
+
+        var dot := ColorRect.new()
+        dot.custom_minimum_size = Vector2(6, 6)
+        dot.color = Color(0.35, 0.78, 1.0) if actor.has_meta("network_peer_id") else Color(0.48, 0.82, 0.48)
+        dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        row.add_child(dot)
+
+        var name_label := Label.new()
+        name_label.text = _ally_display_name(actor)
+        name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        name_label.add_theme_font_size_override("font_size", 11)
+        name_label.add_theme_color_override("font_color", Color(0.90, 0.94, 0.97))
+        name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        row.add_child(name_label)
+
+        var health_value: Variant = actor.get("health")
+        var status := Label.new()
+        if actor.has_meta("network_peer_id"):
+            status.text = "В СЕТИ"
+            status.add_theme_color_override("font_color", Color(0.45, 0.78, 1.0))
+        elif health_value != null:
+            status.text = "%d%%" % clampi(int(health_value), 0, 100)
+            status.add_theme_color_override("font_color", Color(0.45, 0.86, 0.52) if int(health_value) > 30 else Color(1.0, 0.55, 0.35))
+        else:
+            status.text = "ЖИВ"
+            status.add_theme_color_override("font_color", Color(0.55, 0.82, 0.55))
+        status.add_theme_font_size_override("font_size", 10)
+        status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        row.add_child(status)
+
+
+func _ally_display_name(actor: Node) -> String:
+    if actor.has_meta("network_name"):
+        return str(actor.get_meta("network_name"))
+    var bot_name: Variant = actor.get("bot_name")
+    if bot_name != null and not str(bot_name).is_empty():
+        return str(bot_name)
+    return "Союзник"
+
 
 func create_crosshair():
     var pieces = [Vector2(-2, -15), Vector2(-2, 9), Vector2(-15, -2), Vector2(9, -2), Vector2(-2, -2)]
