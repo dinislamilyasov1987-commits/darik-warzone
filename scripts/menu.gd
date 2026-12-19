@@ -27,6 +27,8 @@ var preview_builder
 var preview_visual: Node3D
 var preview_left_arm: Node3D
 var preview_right_arm: Node3D
+var preview_left_elbow: Node3D
+var preview_right_elbow: Node3D
 var preview_left_leg: Node3D
 var preview_right_leg: Node3D
 var preview_rifle: Node3D
@@ -508,20 +510,30 @@ func _refresh_soldier_preview() -> void:
 				head_part.reparent(preview_head_pivot, true)
 	preview_left_arm = preview_visual.get_node_or_null("LeftArm") as Node3D if is_instance_valid(preview_visual) else null
 	preview_right_arm = preview_visual.get_node_or_null("RightArm") as Node3D if is_instance_valid(preview_visual) else null
+	preview_left_elbow = preview_visual.get_node_or_null("LeftArm/ElbowPivot") as Node3D if is_instance_valid(preview_visual) else null
+	preview_right_elbow = preview_visual.get_node_or_null("RightArm/ElbowPivot") as Node3D if is_instance_valid(preview_visual) else null
 	preview_left_leg = preview_visual.get_node_or_null("LeftLegPivot") as Node3D if is_instance_valid(preview_visual) else null
 	preview_right_leg = preview_visual.get_node_or_null("RightLegPivot") as Node3D if is_instance_valid(preview_visual) else null
 	preview_rifle = preview_visual.get_node_or_null("VisibleRifle") as Node3D if is_instance_valid(preview_visual) else null
 	preview_torso = preview_visual.get_node_or_null("Torso") as MeshInstance3D if is_instance_valid(preview_visual) else null
-	# Menu-only weapon hold pose: bring both forearms inward so the hands
-	# visibly meet the rifle instead of hanging beside the torso.
+	# Menu-only two-handed ready pose: bend elbows and bring both palms
+	# toward the grip and handguard while keeping the rifle at chest height.
 	if is_instance_valid(preview_left_arm):
-		preview_left_arm_rest = preview_left_arm.rotation + Vector3(0.50, 0.0, 0.08)
+		preview_left_arm.position.z = 0.10
+		preview_left_arm_rest = preview_left_arm.rotation + Vector3(0.12, 0.0, 0.06)
 		preview_left_arm.rotation = preview_left_arm_rest
 	if is_instance_valid(preview_right_arm):
-		preview_right_arm_rest = preview_right_arm.rotation + Vector3(0.50, 0.0, -0.08)
+		preview_right_arm.position.z = 0.10
+		preview_right_arm_rest = preview_right_arm.rotation + Vector3(0.12, 0.0, -0.06)
 		preview_right_arm.rotation = preview_right_arm_rest
+	if is_instance_valid(preview_left_elbow):
+		preview_left_elbow.position = Vector3(0.25, -0.18, -0.13)
+		preview_left_elbow.rotation = Vector3(0.72, -0.10, 0.0)
+	if is_instance_valid(preview_right_elbow):
+		preview_right_elbow.position = Vector3(-0.25, -0.18, -0.13)
+		preview_right_elbow.rotation = Vector3(0.72, 0.10, 0.0)
 	if is_instance_valid(preview_rifle):
-		preview_rifle.position = Vector3(0.03, 0.0, -0.20)
+		preview_rifle.position = Vector3(0.03, 0.30, -0.20)
 	if is_instance_valid(preview_left_leg):
 		preview_left_leg_rest = preview_left_leg.rotation
 	if is_instance_valid(preview_right_leg):
