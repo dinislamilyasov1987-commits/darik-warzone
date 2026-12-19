@@ -665,7 +665,7 @@ func update_weapon():
         first_person_pistol.visible = first_person and weapon_index == 2
     if first_person_melee:
         first_person_melee.visible = first_person and weapon_index == 3
-    var shotgun := weapon_index == 1
+    var shotgun: bool = weapon_index == 1
     if first_person_sight:
         first_person_sight.visible = weapon_index <= 1 and selected_sight != 2
         first_person_sight.scale = Vector3.ONE * (0.82 if shotgun else 1.0)
