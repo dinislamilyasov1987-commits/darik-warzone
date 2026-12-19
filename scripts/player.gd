@@ -343,6 +343,9 @@ func _physics_process(delta):
         is_alive = false
         velocity = Vector3.ZERO
         var fall_manager = get_parent()
+        if fall_manager and fall_manager.has_method("register_death"):
+            var fall_name: String = str(get("bot_name")) if get("bot_name") != null else player_name
+            fall_manager.register_death(str(team), fall_name)
         if fall_manager and fall_manager.has_method("play_fall_death_sound"):
             fall_manager.play_fall_death_sound()
         play_death_fall()
@@ -770,6 +773,9 @@ func take_damage(amount, attacker_team = "red", attacker_name = "Противн�
         is_alive = false
         velocity = Vector3.ZERO
         var manager = get_parent()
+        if manager and manager.has_method("register_death"):
+            var victim_name: String = str(get("bot_name")) if get("bot_name") != null else player_name
+            manager.register_death(str(team), victim_name)
         if manager and manager.has_method("register_kill"):
             manager.register_kill(attacker_team, attacker_name)
         if attacker and is_instance_valid(attacker) and attacker.has_method("confirm_kill"):
