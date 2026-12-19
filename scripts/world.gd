@@ -1710,6 +1710,70 @@ func _animate_remote_player(remote: CharacterBody3D, delta: float) -> void:
 		right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.55, clampf(delta * 10.0, 0.0, 1.0))
 
 
+func broadcast_network_shot(origin: Vector3, direction: Vector3, weapon_state: int) -> void:
+	if not multiplayer.has_multiplayer_peer():
+		return
+	var clean_direction := direction.normalized()
+	if clean_direction.length_squared() < 0.9:
+		return
+	if multiplayer.is_server():
+		rpc("sync_network_shot", 1, origin, clean_direction, clampi(weapon_state, 0, 2))
+	else:
+		rpc_id(1, "submit_network_shot", origin, clean_direction, clampi(weapon_state, 0, 2))
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func submit_network_shot(origin: Vector3, direction: Vector3, weapon_state: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if not remote_players.has(sender) or not is_instance_valid(remote_players[sender]):
+		return
+	var remote: Node3D = remote_players[sender] as Node3D
+	if remote.global_position.distance_to(origin) > 4.0:
+		return
+	var clean_direction := direction.normalized()
+	if clean_direction.length_squared() < 0.9:
+		return
+	rpc("sync_network_shot", sender, origin, clean_direction, clampi(weapon_state, 0, 2))
+
+
+@rpc("authority", "call_local", "unreliable")
+func sync_network_shot(peer_id: int, origin: Vector3, direction: Vector3, weapon_state: int) -> void:
+	if peer_id == multiplayer.get_unique_id():
+		return
+	if not remote_players.has(peer_id):
+		return
+	var remote := remote_players[peer_id] as Node3D
+	if not is_instance_valid(remote):
+		return
+	var shot_end := origin + direction.normalized() * 32.0
+	var tracer := MeshInstance3D.new()
+	var tracer_mesh := BoxMesh.new()
+	tracer_mesh.size = Vector3(0.025, 0.025, 32.0)
+	tracer.mesh = tracer_mesh
+	var tracer_mat := StandardMaterial3D.new()
+	tracer_mat.albedo_color = Color(1.0, 0.78, 0.28, 0.9)
+	tracer_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tracer_mat.emission_enabled = true
+	tracer_mat.emission = Color(1.0, 0.48, 0.10)
+	tracer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tracer.material_override = tracer_mat
+	add_child(tracer)
+	tracer.global_position = origin.lerp(shot_end, 0.5)
+	tracer.look_at(shot_end, Vector3.UP)
+	var fade := create_tween()
+	fade.tween_property(tracer_mat, "albedo_color:a", 0.0, 0.11)
+	fade.tween_callback(tracer.queue_free)
+	var visual := remote.get_node_or_null("EnemyVisual") as Node3D
+	if visual:
+		var arm := visual.get_node_or_null("RightArmPivot") as Node3D
+		if arm:
+			var kick := create_tween()
+			kick.tween_property(arm, "rotation:x", -0.22, 0.035)
+			kick.tween_property(arm, "rotation:x", 0.0, 0.10)
+
+
 @rpc("any_peer", "call_remote", "unreliable")
 func submit_remote_transform(pos: Vector3, yaw: float, movement_velocity: Vector3, crouched_state: bool, sliding_state: bool, weapon_state: int) -> void:
 	if not multiplayer.is_server():
