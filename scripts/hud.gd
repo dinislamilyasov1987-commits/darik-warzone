@@ -316,7 +316,7 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
         var group_list := team_column.get_node_or_null(group_name) as VBoxContainer
         if group_list == null:
             continue
-        group_list.add_child(_create_result_stat_row(str(stat.get("name", "Боец")), int(stat.get("kills", 0))))
+        group_list.add_child(_create_result_stat_row(str(stat.get("name", "Боец")), int(stat.get("kills", 0)), int(stat.get("deaths", 0))))
 
     var action_row := HBoxContainer.new()
     action_row.name = "ResultsActionRow"
@@ -398,7 +398,7 @@ func _create_result_team_column(column_title: String, title_color: Color) -> VBo
     card.add_child(bots_list)
     return card
 
-func _create_result_stat_row(nickname: String, kills: int) -> PanelContainer:
+func _create_result_stat_row(nickname: String, kills: int, deaths: int = 0) -> PanelContainer:
     var row_panel := PanelContainer.new()
     var row_style := StyleBoxFlat.new()
     row_style.bg_color = Color(0.075, 0.10, 0.13, 1.0)
@@ -423,12 +423,12 @@ func _create_result_stat_row(nickname: String, kills: int) -> PanelContainer:
     name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     row.add_child(name_label)
 
-    var kills_label := Label.new()
-    kills_label.text = str(kills) + "  фр."
-    kills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    kills_label.add_theme_font_size_override("font_size", 14)
-    kills_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
-    row.add_child(kills_label)
+    var stats_label := Label.new()
+    stats_label.text = "У %d  •  С %d" % [kills, deaths]
+    stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    stats_label.add_theme_font_size_override("font_size", 13)
+    stats_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
+    row.add_child(stats_label)
     return row_panel
 
 func _style_result_button(button: Button, normal_color: Color, hover_color: Color) -> void:
