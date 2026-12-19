@@ -24,6 +24,20 @@ var preview_scene: Node3D
 var preview_orbit: Node3D
 var preview_body: CharacterBody3D
 var preview_builder
+var preview_visual: Node3D
+var preview_left_arm: Node3D
+var preview_right_arm: Node3D
+var preview_left_leg: Node3D
+var preview_right_leg: Node3D
+var preview_rifle: Node3D
+var preview_torso: MeshInstance3D
+var preview_idle_time: float = 0.0
+var preview_left_arm_rest := Vector3.ZERO
+var preview_right_arm_rest := Vector3.ZERO
+var preview_left_leg_rest := Vector3.ZERO
+var preview_right_leg_rest := Vector3.ZERO
+var preview_rifle_rest := Vector3.ZERO
+var preview_torso_scale := Vector3.ONE
 
 const PANEL := Color(0.055, 0.075, 0.075, 0.96)
 const MUTED := Color(0.62, 0.68, 0.64)
@@ -39,6 +53,28 @@ func _ready():
 func _process(delta: float) -> void:
 	if is_instance_valid(preview_orbit):
 		preview_orbit.rotation.y += delta * 0.22
+	if not is_instance_valid(preview_visual):
+		return
+
+	preview_idle_time += delta
+	var breath := sin(preview_idle_time * 1.7)
+	var sway := sin(preview_idle_time * 0.85)
+	preview_visual.rotation.y = sway * 0.045
+	preview_visual.rotation.z = sin(preview_idle_time * 0.65) * 0.012
+
+	if is_instance_valid(preview_torso):
+		preview_torso.scale = preview_torso_scale
+		preview_torso.scale.y *= 1.0 + breath * 0.008
+	if is_instance_valid(preview_left_arm):
+		preview_left_arm.rotation = preview_left_arm_rest + Vector3(0.018 * breath, 0.0, -0.012 * breath)
+	if is_instance_valid(preview_right_arm):
+		preview_right_arm.rotation = preview_right_arm_rest + Vector3(-0.018 * breath, 0.0, 0.012 * breath)
+	if is_instance_valid(preview_left_leg):
+		preview_left_leg.rotation = preview_left_leg_rest + Vector3(sway * 0.008, 0.0, 0.0)
+	if is_instance_valid(preview_right_leg):
+		preview_right_leg.rotation = preview_right_leg_rest + Vector3(-sway * 0.008, 0.0, 0.0)
+	if is_instance_valid(preview_rifle):
+		preview_rifle.rotation = preview_rifle_rest + Vector3(sin(preview_idle_time * 1.7) * 0.012, 0.0, 0.0)
 
 func _load_loadout():
 	var config = ConfigFile.new()
@@ -445,6 +481,25 @@ func _refresh_soldier_preview() -> void:
 	preview_body.position = Vector3(0, 1.25, 0)
 	preview_scene.add_child(preview_body)
 	preview_builder.create_soldier(preview_body, Color(0.34, 0.43, 0.28))
+	preview_visual = preview_body.get_node_or_null("PlayerVisual") as Node3D
+	preview_left_arm = preview_visual.get_node_or_null("LeftArm") as Node3D if is_instance_valid(preview_visual) else null
+	preview_right_arm = preview_visual.get_node_or_null("RightArm") as Node3D if is_instance_valid(preview_visual) else null
+	preview_left_leg = preview_visual.get_node_or_null("LeftLegPivot") as Node3D if is_instance_valid(preview_visual) else null
+	preview_right_leg = preview_visual.get_node_or_null("RightLegPivot") as Node3D if is_instance_valid(preview_visual) else null
+	preview_rifle = preview_visual.get_node_or_null("VisibleRifle") as Node3D if is_instance_valid(preview_visual) else null
+	preview_torso = preview_visual.get_node_or_null("Torso") as MeshInstance3D if is_instance_valid(preview_visual) else null
+	if is_instance_valid(preview_left_arm):
+		preview_left_arm_rest = preview_left_arm.rotation
+	if is_instance_valid(preview_right_arm):
+		preview_right_arm_rest = preview_right_arm.rotation
+	if is_instance_valid(preview_left_leg):
+		preview_left_leg_rest = preview_left_leg.rotation
+	if is_instance_valid(preview_right_leg):
+		preview_right_leg_rest = preview_right_leg.rotation
+	if is_instance_valid(preview_rifle):
+		preview_rifle_rest = preview_rifle.rotation
+	if is_instance_valid(preview_torso):
+		preview_torso_scale = preview_torso.scale
 
 func _soldier_piece(parent: Control, pos: Vector2, piece_size: Vector2, color: Color, radius: int = 6) -> Panel:
 	var piece := Panel.new()
