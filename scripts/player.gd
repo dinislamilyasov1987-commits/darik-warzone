@@ -172,53 +172,87 @@ func create_first_person_pistol() -> void:
     first_person_pistol.position = Vector3(0.25, -0.30, -0.58)
     camera.add_child(first_person_pistol)
     var dark_mat := StandardMaterial3D.new()
-    dark_mat.albedo_color = Color(0.045, 0.055, 0.05)
-    dark_mat.metallic = 0.62
-    dark_mat.roughness = 0.34
+    dark_mat.albedo_color = Color(0.035, 0.045, 0.04)
+    dark_mat.metallic = 0.68
+    dark_mat.roughness = 0.30
+    var steel_mat := StandardMaterial3D.new()
+    steel_mat.albedo_color = Color(0.075, 0.085, 0.075)
+    steel_mat.metallic = 0.76
+    steel_mat.roughness = 0.28
     var grip_mat := StandardMaterial3D.new()
-    grip_mat.albedo_color = Color(0.10, 0.12, 0.10)
-    grip_mat.roughness = 0.78
-    var slide_mesh := BoxMesh.new()
-    slide_mesh.size = Vector3(0.105, 0.105, 0.30)
+    grip_mat.albedo_color = Color(0.075, 0.09, 0.075)
+    grip_mat.roughness = 0.86
+    var slide_mesh := CapsuleMesh.new()
+    slide_mesh.radius = 0.047
+    slide_mesh.height = 0.32
     pistol_slide = MeshInstance3D.new()
     pistol_slide.name = "PistolSlide"
     pistol_slide.mesh = slide_mesh
-    pistol_slide.position = Vector3(0.0, 0.055, -0.10)
-    pistol_slide.material_override = dark_mat
+    pistol_slide.rotation.x = PI / 2.0
+    pistol_slide.position = Vector3(0.0, 0.052, -0.10)
+    pistol_slide.material_override = steel_mat
     first_person_pistol.add_child(pistol_slide)
+    var rail_mesh := BoxMesh.new()
+    rail_mesh.size = Vector3(0.045, 0.016, 0.19)
+    var rail := MeshInstance3D.new()
+    rail.mesh = rail_mesh
+    rail.position = Vector3(0.0, 0.095, -0.12)
+    rail.material_override = dark_mat
+    first_person_pistol.add_child(rail)
     var frame_mesh := BoxMesh.new()
-    frame_mesh.size = Vector3(0.11, 0.075, 0.23)
+    frame_mesh.size = Vector3(0.105, 0.065, 0.22)
     var frame := MeshInstance3D.new()
     frame.mesh = frame_mesh
-    frame.position = Vector3(0.0, -0.025, -0.035)
+    frame.position = Vector3(0.0, -0.018, -0.035)
     frame.material_override = dark_mat
     first_person_pistol.add_child(frame)
-    var grip_mesh := BoxMesh.new()
-    grip_mesh.size = Vector3(0.085, 0.22, 0.10)
+    var grip_mesh := CapsuleMesh.new()
+    grip_mesh.radius = 0.038
+    grip_mesh.height = 0.22
     var grip := MeshInstance3D.new()
     grip.mesh = grip_mesh
-    grip.position = Vector3(0.0, -0.16, 0.055)
+    grip.position = Vector3(0.0, -0.145, 0.055)
     grip.rotation.x = -0.16
     grip.material_override = grip_mat
     first_person_pistol.add_child(grip)
     var barrel_mesh := CylinderMesh.new()
-    barrel_mesh.top_radius = 0.018
-    barrel_mesh.bottom_radius = 0.018
-    barrel_mesh.height = 0.19
+    barrel_mesh.top_radius = 0.014
+    barrel_mesh.bottom_radius = 0.014
+    barrel_mesh.height = 0.21
     var barrel := MeshInstance3D.new()
     barrel.mesh = barrel_mesh
     barrel.rotation.x = PI / 2.0
-    barrel.position = Vector3(0.0, 0.055, -0.28)
-    barrel.material_override = dark_mat
+    barrel.position = Vector3(0.0, 0.048, -0.28)
+    barrel.material_override = steel_mat
     first_person_pistol.add_child(barrel)
-    var mag_mesh := BoxMesh.new()
-    mag_mesh.size = Vector3(0.065, 0.17, 0.075)
+    var muzzle_mesh := CylinderMesh.new()
+    muzzle_mesh.top_radius = 0.022
+    muzzle_mesh.bottom_radius = 0.022
+    muzzle_mesh.height = 0.018
+    var muzzle := MeshInstance3D.new()
+    muzzle.mesh = muzzle_mesh
+    muzzle.rotation.x = PI / 2.0
+    muzzle.position = Vector3(0.0, 0.048, -0.385)
+    muzzle.material_override = dark_mat
+    first_person_pistol.add_child(muzzle)
+    var mag_mesh := CapsuleMesh.new()
+    mag_mesh.radius = 0.031
+    mag_mesh.height = 0.17
     pistol_magazine = MeshInstance3D.new()
     pistol_magazine.name = "PistolMagazine"
     pistol_magazine.mesh = mag_mesh
-    pistol_magazine.position = Vector3(0.0, -0.19, 0.055)
+    pistol_magazine.position = Vector3(0.0, -0.18, 0.055)
     pistol_magazine.material_override = grip_mat
     first_person_pistol.add_child(pistol_magazine)
+    for side in [-1.0, 1.0]:
+        for groove in range(4):
+            var serration := MeshInstance3D.new()
+            var serration_mesh := BoxMesh.new()
+            serration_mesh.size = Vector3(0.006, 0.045, 0.008)
+            serration.mesh = serration_mesh
+            serration.position = Vector3(side * 0.048, 0.045, 0.035 + float(groove) * 0.022)
+            serration.material_override = dark_mat
+            first_person_pistol.add_child(serration)
     first_person_pistol.visible = false
 
 
