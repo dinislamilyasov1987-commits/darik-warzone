@@ -31,6 +31,9 @@ var target_scan_timer := 0.0
 var cached_target: Node3D = null
 var cached_cover_nodes: Array[Node] = []
 var avoidance_side := 0.0
+var avoidance_check_timer := 0.0
+var cached_avoidance_direction := Vector3.ZERO
+var cached_avoidance_input := Vector3.ZERO
 
 func _ready():
     # Spread bot target scans across frames to avoid synchronized CPU spikes.
@@ -130,6 +133,7 @@ func _process(delta: float) -> void:
 	cached_visual.position.y = body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(cached_visual.position.y, 0.0, anim_delta * 0.08)
 
 func _physics_process(delta):
+    avoidance_check_timer = maxf(avoidance_check_timer - delta, 0.0)
     var manager = get_parent()
     if manager and manager.match_over:
         velocity = Vector3.ZERO
@@ -243,31 +247,37 @@ func get_obstacle_avoidance(direction: Vector3) -> Vector3:
     if desired.length_squared() < 0.001:
         return Vector3.ZERO
     desired = desired.normalized()
+    if avoidance_check_timer > 0.0 and cached_avoidance_input.dot(desired) > 0.92:
+        return cached_avoidance_direction
+
+    var result := desired
     var space := get_world_3d().direct_space_state
     var origin := global_position + Vector3.UP * 0.8
-    var forward := desired * 1.5
-    var query := PhysicsRayQueryParameters3D.create(origin, origin + forward)
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + desired * 1.5)
     query.exclude = [get_rid()]
     query.collision_mask = 1
     var hit := space.intersect_ray(query)
     if hit.is_empty():
         avoidance_side = 0.0
-        return desired
-    var side := Vector3(-desired.z, 0.0, desired.x)
-    var left_clear := _is_bot_direction_clear(origin, side)
-    var right_clear := _is_bot_direction_clear(origin, -side)
-    if left_clear and right_clear:
-        if is_zero_approx(avoidance_side):
-            avoidance_side = 1.0 if randf() < 0.5 else -1.0
-        return (desired + side * avoidance_side * 0.85).normalized()
-    if left_clear:
-        avoidance_side = 1.0
-        return (desired + side * 0.85).normalized()
-    if right_clear:
-        avoidance_side = -1.0
-        return (desired - side * 0.85).normalized()
-    return desired
+    else:
+        var side := Vector3(-desired.z, 0.0, desired.x)
+        var left_clear := _is_bot_direction_clear(origin, side)
+        var right_clear := _is_bot_direction_clear(origin, -side)
+        if left_clear and right_clear:
+            if is_zero_approx(avoidance_side):
+                avoidance_side = 1.0 if randf() < 0.5 else -1.0
+            result = (desired + side * avoidance_side * 0.85).normalized()
+        elif left_clear:
+            avoidance_side = 1.0
+            result = (desired + side * 0.85).normalized()
+        elif right_clear:
+            avoidance_side = -1.0
+            result = (desired - side * 0.85).normalized()
 
+    cached_avoidance_input = desired
+    cached_avoidance_direction = result
+    avoidance_check_timer = 0.12
+    return result
 
 func _is_bot_direction_clear(origin: Vector3, direction: Vector3) -> bool:
     var query := PhysicsRayQueryParameters3D.create(origin, origin + direction.normalized() * 1.25)
