@@ -26,7 +26,11 @@ func shoot(camera):
     var first_target = null
     if result:
         first_target = result.collider
-        if first_target and first_target.has_method("take_damage"):
+        var scene := get_tree().current_scene
+        var is_network_player := scene and multiplayer.has_multiplayer_peer() and (first_target.has_meta("network_peer_id") or first_target == scene.get("player"))
+        if is_network_player:
+            scene.broadcast_network_player_hit(origin, -camera.global_transform.basis.z.normalized(), int(shooter.get("weapon_index")))
+        elif first_target and first_target.has_method("take_damage"):
             if _apply_shot_hit(result, shooter, 1.0):
                 killed_by_shot += 1
             var second_origin: Vector3 = result.position + (-camera.global_transform.basis.z * 0.08)
@@ -35,7 +39,10 @@ func shoot(camera):
             var second_result = get_world_3d().direct_space_state.intersect_ray(second_query)
             if second_result:
                 var second_target = second_result.collider
-                if second_target and second_target != first_target and second_target.has_method("take_damage"):
+                var second_is_network_player := scene and multiplayer.has_multiplayer_peer() and (second_target.has_meta("network_peer_id") or second_target == scene.get("player"))
+                if second_is_network_player:
+                    scene.broadcast_network_player_hit(origin, -camera.global_transform.basis.z.normalized(), int(shooter.get("weapon_index")))
+                elif second_target and second_target != first_target and second_target.has_method("take_damage"):
                     if _apply_shot_hit(second_result, shooter, 0.55):
                         killed_by_shot += 1
     if killed_by_shot >= 2 and shooter:
