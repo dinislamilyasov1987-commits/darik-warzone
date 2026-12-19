@@ -1682,7 +1682,7 @@ func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float, movement_velo
 		remote.set_meta("network_crouched", crouched_state)
 		remote.set_meta("network_sliding", sliding_state)
 		remote.set_meta("network_weapon_index", clampi(weapon_state, 0, 3))
-		var remote_visual := remote.get_node_or_null("EnemyVisual")
+		var remote_visual: Node3D = remote.get_node_or_null("EnemyVisual") as Node3D
 		if remote_visual:
 			var remote_rifle := remote_visual.get_node_or_null("VisibleRifle")
 			var remote_pistol := remote_visual.get_node_or_null("VisiblePistol")
