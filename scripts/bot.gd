@@ -143,10 +143,14 @@ func _physics_process(delta):
         play_death_fall()
         return
     attack_timer = maxf(attack_timer - delta, 0.0)
-    target_scan_timer -= delta
-    if target_scan_timer <= 0.0:
-        cached_target = find_target() as Node3D
-        target_scan_timer = 0.30
+    var target_invalid := not is_instance_valid(cached_target)
+    if not target_invalid and cached_target is CharacterBody3D:
+        target_invalid = cached_target.get("is_alive") == false or cached_target.get("respawn_queued") == true
+    if target_invalid:
+        target_scan_timer -= delta
+        if target_scan_timer <= 0.0:
+            cached_target = find_target() as Node3D
+            target_scan_timer = 0.45
     var target: Node3D = cached_target
     if not is_instance_valid(target):
         patrol(delta)
