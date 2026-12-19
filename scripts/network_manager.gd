@@ -12,6 +12,7 @@ const MAX_CLIENTS := 10
 
 var peer: ENetMultiplayerPeer
 var is_host := false
+var player_teams: Dictionary = {}
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
