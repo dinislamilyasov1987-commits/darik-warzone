@@ -761,7 +761,6 @@ func _create_minimap() -> void:
     minimap.custom_minimum_size = Vector2(162, 162)
     minimap.mouse_filter = Control.MOUSE_FILTER_STOP
     minimap.tracked_player = player_ref
-    minimap.world_manager = match_manager
     add_child(minimap)
 
 func _create_ally_panel() -> void:
