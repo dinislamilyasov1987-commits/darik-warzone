@@ -667,7 +667,7 @@ func update_weapon():
         first_person_melee.visible = first_person and weapon_index == 3
     var shotgun := weapon_index == 1
     if first_person_sight:
-        first_person_sight.visible = weapon_index != 2 and selected_sight != 2
+        first_person_sight.visible = weapon_index <= 1 and selected_sight != 2
         first_person_sight.scale = Vector3.ONE * (0.82 if shotgun else 1.0)
         first_person_sight.position = Vector3(0.0, 0.012, 0.0) if shotgun else Vector3.ZERO
     if weapon_body_mesh and weapon_barrel_mesh:
@@ -956,9 +956,11 @@ func respawn_player():
     if collision:
         collision.set_deferred("disabled", false)
     if first_person_weapon:
-        first_person_weapon.visible = first_person and weapon_index != 2
+        first_person_weapon.visible = first_person and weapon_index <= 1
+    if first_person_pistol:
+        first_person_pistol.visible = first_person and weapon_index == 2
     if first_person_melee:
-        first_person_melee.visible = first_person and weapon_index == 2
+        first_person_melee.visible = first_person and weapon_index == 3
     health = 100
     helmet_armor = 40.0
     vest_armor = 70.0
