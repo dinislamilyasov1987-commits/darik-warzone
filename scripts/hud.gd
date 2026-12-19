@@ -64,8 +64,8 @@ func _ready():
     score_style.set_corner_radius_all(9)
     score_style.content_margin_left = 12
     score_style.content_margin_right = 12
-    score_style.content_margin_top = 5
-    score_style.content_margin_bottom = 5
+    score_style.content_margin_top = 8
+    score_style.content_margin_bottom = 8
     score_panel.add_theme_stylebox_override("panel", score_style)
     add_child(score_panel)
 
@@ -92,9 +92,9 @@ func _ready():
     team_style.bg_color = Color(0.025, 0.035, 0.045, 0.82)
     team_style.border_color = Color(0.28, 0.38, 0.48, 0.8)
     team_style.set_border_width_all(1)
-    team_style.set_corner_radius_all(7)
-    team_style.content_margin_left = 9
-    team_style.content_margin_right = 9
+    team_style.set_corner_radius_all(9)
+    team_style.content_margin_left = 12
+    team_style.content_margin_right = 12
     team_style.content_margin_top = 2
     team_style.content_margin_bottom = 2
     team_panel.add_theme_stylebox_override("panel", team_style)
@@ -205,7 +205,7 @@ func _create_voice_status_panel() -> void:
     voice_status_panel = PanelContainer.new()
     voice_status_panel.name = "VoiceStatusPanel"
     voice_status_panel.position = Vector2(24, 112)
-    voice_status_panel.custom_minimum_size = Vector2(190, 0)
+    voice_status_panel.custom_minimum_size = Vector2(230, 0)
     voice_status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.015, 0.025, 0.035, 0.78)
@@ -220,7 +220,7 @@ func _create_voice_status_panel() -> void:
     voice_status_panel.visible = false
     add_child(voice_status_panel)
     voice_status_list = VBoxContainer.new()
-    voice_status_list.add_theme_constant_override("separation", 3)
+    voice_status_list.add_theme_constant_override("separation", 6)
     voice_status_panel.add_child(voice_status_list)
 
 
@@ -242,7 +242,7 @@ func _refresh_voice_status() -> void:
         return
     var heading := Label.new()
     heading.text = "ГОВОРЯТ"
-    heading.add_theme_font_size_override("font_size", 11)
+    heading.add_theme_font_size_override("font_size", 15)
     heading.add_theme_color_override("font_color", Color(0.66, 0.76, 0.82))
     voice_status_list.add_child(heading)
     for peer_value in speaking_peers.keys():
@@ -253,14 +253,14 @@ func _refresh_voice_status() -> void:
         var mic := Label.new()
         mic.text = "●"
         mic.add_theme_color_override("font_color", Color(0.30, 0.95, 0.55))
-        mic.add_theme_font_size_override("font_size", 14)
+        mic.add_theme_font_size_override("font_size", 19)
         row.add_child(mic)
         var name_label := Label.new()
         name_label.text = nickname
-        name_label.add_theme_font_size_override("font_size", 13)
+        name_label.add_theme_font_size_override("font_size", 17)
         name_label.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
         name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-        name_label.custom_minimum_size = Vector2(145, 0)
+        name_label.custom_minimum_size = Vector2(180, 0)
         row.add_child(name_label)
         voice_status_list.add_child(row)
 
