@@ -497,7 +497,10 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.58, 0.64, 0.56)
-	environment.ambient_light_energy = 1.0
+	environment.ambient_light_energy = 1.18
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.16
+	environment.adjustment_contrast = 1.08
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment_node.environment = environment
 	preview_scene.add_child(environment_node)
@@ -560,7 +563,7 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	front_light.name = "OperatorFrontFill"
 	front_light.position = Vector3(0.0, 2.0, -2.65)
 	front_light.light_color = Color(0.82, 0.88, 0.78)
-	front_light.light_energy = 1.25
+	front_light.light_energy = 1.8
 	front_light.omni_range = 5.2
 	preview_scene.add_child(front_light)
 
