@@ -1710,6 +1710,85 @@ func _animate_remote_player(remote: CharacterBody3D, delta: float) -> void:
         right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.55, clampf(delta * 10.0, 0.0, 1.0))
 
 
+func broadcast_network_player_hit(origin: Vector3, direction: Vector3, weapon_state: int) -> void:
+    if not multiplayer.has_multiplayer_peer():
+        return
+    if multiplayer.is_server():
+        _server_process_network_player_hit(1, origin, direction, weapon_state)
+    else:
+        rpc_id(1, "submit_network_player_hit", origin, direction, weapon_state)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func submit_network_player_hit(origin: Vector3, direction: Vector3, weapon_state: int) -> void:
+    if not multiplayer.is_server():
+        return
+    _server_process_network_player_hit(multiplayer.get_remote_sender_id(), origin, direction, weapon_state)
+
+
+func _server_process_network_player_hit(attacker_peer: int, origin: Vector3, direction: Vector3, weapon_state: int) -> void:
+    var attacker: Node3D = player if attacker_peer == 1 else remote_players.get(attacker_peer) as Node3D
+    if not is_instance_valid(attacker) or match_over:
+        return
+    if attacker_peer != 1 and not remote_players.has(attacker_peer):
+        return
+    if attacker.global_position.distance_to(origin) > 3.5:
+        return
+    var clean_direction := direction.normalized()
+    if clean_direction.length_squared() < 0.9:
+        return
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + clean_direction * 100.0)
+    query.exclude = [attacker.get_rid()]
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return
+    var target: Node3D = hit.get("collider") as Node3D
+    if not is_instance_valid(target) or target == attacker:
+        return
+    var target_peer := -1
+    if target == player:
+        target_peer = 1
+    else:
+        for peer_id in remote_players.keys():
+            if remote_players[peer_id] == target:
+                target_peer = int(peer_id)
+                break
+    if target_peer < 1:
+        return
+    var attacker_team := str(attacker.get("team")) if attacker_peer == 1 else str(attacker.get_meta("network_team", "red"))
+    var target_team := str(target.get("team")) if target_peer == 1 else str(target.get_meta("network_team", "red"))
+    if attacker_team == target_team:
+        return
+    var hit_zone := "body"
+    var visual := target.get_node_or_null("PlayerVisual")
+    if visual == null:
+        visual = target.get_node_or_null("EnemyVisual")
+    var head := visual.get_node_or_null("Head") if visual else null
+    if head and hit.position.distance_to(head.global_position) <= 0.43:
+        hit_zone = "head"
+    else:
+        var local_hit_y: float = target.to_local(hit.position).y
+        if local_hit_y >= 0.65:
+            hit_zone = "chest"
+        elif local_hit_y <= 0.35:
+            hit_zone = "legs"
+    var base_damage: float = [25.0, 55.0, 22.0][clampi(weapon_state, 0, 2)]
+    var multiplier := 2.0 if hit_zone == "head" else (1.0 if hit_zone == "chest" else (0.65 if hit_zone == "legs" else 0.85))
+    var final_damage := base_damage * multiplier
+    var attacker_name := str(attacker.get("player_name")) if attacker_peer == 1 else str(attacker.get_meta("network_name", "Игрок"))
+    if target_peer == 1:
+        player.take_damage(final_damage, attacker_team, attacker_name, hit_zone, attacker)
+    else:
+        rpc_id(target_peer, "receive_network_player_damage", final_damage, hit_zone, attacker_team, attacker_name)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_network_player_damage(amount: float, hit_zone: String, attacker_team: String, attacker_name: String) -> void:
+    if not is_instance_valid(player) or not player.is_alive:
+        return
+    player.take_damage(amount, attacker_team, attacker_name, hit_zone)
+
+
 func broadcast_network_shot(origin: Vector3, direction: Vector3, weapon_state: int) -> void:
     if not multiplayer.has_multiplayer_peer():
         return
