@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 		cached_right_leg = cached_visual.get_node_or_null("RightLegPivot") as Node3D
 	var move_speed := Vector2(velocity.x, velocity.z).length()
 	var moving := move_speed > 0.2
-	var running := move_speed > speed * 0.78
+	var running: bool = move_speed > float(speed) * 0.78
 	if moving:
 		var gait_rate := 11.0 if running else 7.0
 		gait_phase += anim_delta * gait_rate * clampf(move_speed / maxf(speed, 0.1), 0.5, 1.4)
