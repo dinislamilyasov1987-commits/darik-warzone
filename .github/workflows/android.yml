@@ -1,0 +1,58 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.gd"
+      - "**/*.tscn"
+      - "**/*.tres"
+      - "**/*.res"
+      - "**/*.png"
+      - "**/*.jpg"
+      - "**/*.wav"
+      - "**/*.ogg"
+      - "project.godot"
+      - "export_presets.cfg"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build:
+    name: Export DARIK WARZONE APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.1.0 ndk;29.0.14206865 cmake;3.22.1"
+
+      - name: Import Godot project and export Android APK
+        id: export
+        uses: firebelley/godot-export@v8.0.0
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          relative_project_path: ./
+          presets_to_export: Android
+          export_debug: true
+          use_preset_export_path: true
+          verbose: true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DARIK-WARZONE-Android-APK
+          path: build/DARIK_WARZONE.apk
+          if-no-files-found: error
+          retention-days: 14
