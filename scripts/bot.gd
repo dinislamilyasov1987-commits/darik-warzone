@@ -27,6 +27,8 @@ var patrol_speed_scale = 0.65
 var patrol_pause_min = 1.0
 var patrol_pause_max = 2.8
 var attack_interval = 1.2
+var target_scan_timer := 0.0
+var cached_target: Node3D = null
 
 func _ready():
     var roll = randf()
@@ -56,7 +58,7 @@ func _ready():
         attack_interval = 1.2
 
 func _process(delta):
-    var visual = get_node_or_null("EnemyVisual")
+    var visual = get_node_or_null("PlayerVisual")
     if not visual:
         return
     var move_speed = Vector2(velocity.x, velocity.z).length()
@@ -128,7 +130,11 @@ func _physics_process(delta):
         play_death_fall()
         return
     attack_timer = maxf(attack_timer - delta, 0.0)
-    var target = find_target()
+    target_scan_timer -= delta
+    if target_scan_timer <= 0.0 or not is_instance_valid(cached_target):
+        cached_target = find_target() as Node3D
+        target_scan_timer = 0.30
+    var target: Node3D = cached_target
     if not is_instance_valid(target):
         patrol(delta)
         if not is_on_floor():
@@ -262,7 +268,7 @@ func take_damage(amount, attacker_team = "blue", attacker_name = "Игрок", h
         play_armor_impact(hit_zone)
     health -= int(ceil(incoming))
     needs_cover = true
-    var visual = get_node_or_null("EnemyVisual")
+    var visual = get_node_or_null("PlayerVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
     if torso and health > 0:
         var hit_tween = create_tween()
@@ -323,7 +329,7 @@ func play_death_fall():
     var collision = get_node_or_null("CollisionShape3D")
     if collision:
         collision.set_deferred("disabled", true)
-    var visual = get_node_or_null("EnemyVisual")
+    var visual = get_node_or_null("PlayerVisual")
     if visual:
         var tween = create_tween()
         tween.set_parallel(true)
