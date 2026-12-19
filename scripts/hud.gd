@@ -290,9 +290,10 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
 
     var results_scroll = ScrollContainer.new()
     results_scroll.name = "ResultsScroll"
-    results_scroll.custom_minimum_size = Vector2(0, 0)
+    results_scroll.custom_minimum_size = Vector2(0, 110)
     results_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     results_scroll.size_flags_stretch_ratio = 1.0
+    results_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     results_scroll.clip_contents = true
     results_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     results_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -318,23 +319,29 @@ func create_end_screen(blue: int, red: int, stats: Array = []) -> void:
             continue
         group_list.add_child(_create_result_stat_row(str(stat.get("name", "Боец")), int(stat.get("kills", 0))))
 
-    var menu_button = Button.new()
-    menu_button.text = "В ГЛАВНОЕ МЕНЮ"
-    menu_button.custom_minimum_size = Vector2(0, 44)
+    var action_row := HBoxContainer.new()
+    action_row.name = "ResultsActionRow"
+    action_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    action_row.add_theme_constant_override("separation", 10)
+    layout.add_child(action_row)
+
+    var menu_button := Button.new()
+    menu_button.text = "↩  В ГЛАВНОЕ МЕНЮ"
+    menu_button.custom_minimum_size = Vector2(0, 48)
     menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    menu_button.add_theme_font_size_override("font_size", 17)
+    menu_button.add_theme_font_size_override("font_size", 16)
     _style_result_button(menu_button, Color(0.13, 0.19, 0.25), Color(0.24, 0.34, 0.43))
     menu_button.pressed.connect(_return_to_menu)
-    layout.add_child(menu_button)
+    action_row.add_child(menu_button)
 
-    var replay_button = Button.new()
-    replay_button.text = "▶   ИГРАТЬ СНОВА"
-    replay_button.custom_minimum_size = Vector2(0, 46)
+    var replay_button := Button.new()
+    replay_button.text = "▶  ИГРАТЬ СНОВА"
+    replay_button.custom_minimum_size = Vector2(0, 48)
     replay_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    replay_button.add_theme_font_size_override("font_size", 19)
+    replay_button.add_theme_font_size_override("font_size", 16)
     _style_result_button(replay_button, Color(0.10, 0.34, 0.27), Color(0.16, 0.52, 0.39))
     replay_button.pressed.connect(_restart_match)
-    layout.add_child(replay_button)
+    action_row.add_child(replay_button)
     call_deferred("_animate_results_screen", panel)
 
 func _animate_results_screen(panel: Control) -> void:
