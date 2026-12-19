@@ -185,10 +185,10 @@ func _physics_process(delta):
             cover_check_timer = 3.0
         turn_towards(Vector3(target.global_position.x, global_position.y, target.global_position.z), delta)
     elif direction.length() > 2.0:
-        direction = direction.normalized()
+        direction = get_obstacle_avoidance(direction.normalized())
         velocity.x = direction.x * speed
         velocity.z = direction.z * speed
-        turn_towards(Vector3(target.global_position.x, global_position.y, target.global_position.z), delta)
+        turn_towards(global_position + direction, delta)
     else:
         velocity.x = 0
         velocity.z = 0
@@ -221,10 +221,10 @@ func patrol(delta: float):
         patrol_pause = randf_range(patrol_pause_min, patrol_pause_max)
         return
 
-    var walk_direction = to_point.normalized()
+    var walk_direction: Vector3 = get_obstacle_avoidance(to_point.normalized())
     velocity.x = walk_direction.x * speed * patrol_speed_scale
     velocity.z = walk_direction.z * speed * patrol_speed_scale
-    turn_towards(Vector3(patrol_point.x, global_position.y, patrol_point.z), delta)
+    turn_towards(global_position + walk_direction, delta)
 
 
 func turn_towards(target_position: Vector3, delta: float) -> void:
@@ -234,6 +234,44 @@ func turn_towards(target_position: Vector3, delta: float) -> void:
         return
     var target_yaw := atan2(-flat_direction.x, -flat_direction.z)
     rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * 8.0, 0.0, 1.0))
+
+
+func get_obstacle_avoidance(direction: Vector3) -> Vector3:
+    var desired := direction
+    desired.y = 0.0
+    if desired.length_squared() < 0.001:
+        return Vector3.ZERO
+    desired = desired.normalized()
+    var space := get_world_3d().direct_space_state
+    var origin := global_position + Vector3.UP * 0.8
+    var forward := desired * 1.5
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + forward)
+    query.exclude = [get_rid()]
+    query.collision_mask = 1
+    var hit := space.intersect_ray(query)
+    if hit.is_empty():
+        return desired
+    var normal: Vector3 = hit.get("normal", Vector3.ZERO)
+    normal.y = 0.0
+    if normal.length_squared() < 0.001:
+        return desired
+    var side := Vector3(-desired.z, 0.0, desired.x)
+    var left_clear := _is_bot_direction_clear(origin, side)
+    var right_clear := _is_bot_direction_clear(origin, -side)
+    if left_clear and right_clear:
+        return (desired + (side if randf() < 0.5 else -side) * 0.85).normalized()
+    if left_clear:
+        return (desired + side * 0.85).normalized()
+    if right_clear:
+        return (desired - side * 0.85).normalized()
+    return desired
+
+
+func _is_bot_direction_clear(origin: Vector3, direction: Vector3) -> bool:
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + direction.normalized() * 1.25)
+    query.exclude = [get_rid()]
+    query.collision_mask = 1
+    return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func choose_cover(target: Node3D):
