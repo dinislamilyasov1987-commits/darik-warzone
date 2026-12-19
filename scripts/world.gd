@@ -51,6 +51,7 @@ func play_intro_christmas_music():
 	intro_music_player = AudioStreamPlayer.new()
 	intro_music_player.name = "ChristmasIntroMusic"
 	intro_music_player.stream = stream
+	intro_music_player.bus = "Music"
 	intro_music_player.volume_db = -19.0
 	add_child(intro_music_player)
 	intro_music_player.play()
@@ -143,6 +144,7 @@ func play_character_event_sound(frequency: float, duration: float, bright: bool 
 	stream.data = bytes
 	var sound = AudioStreamPlayer.new()
 	sound.stream = stream
+	sound.bus = "Effects"
 	sound.volume_db = -7.0
 	add_child(sound)
 	sound.play()
@@ -170,6 +172,7 @@ func play_fall_death_sound():
 	stream.data = bytes
 	var sound = AudioStreamPlayer.new()
 	sound.stream = stream
+	sound.bus = "Effects"
 	sound.volume_db = -3.0
 	add_child(sound)
 	sound.play()
@@ -194,6 +197,7 @@ func play_countdown_beep(number: int):
 	stream.data = bytes
 	var sound = AudioStreamPlayer.new()
 	sound.stream = stream
+	sound.bus = "Effects"
 	add_child(sound)
 	sound.play()
 	sound.finished.connect(sound.queue_free)
