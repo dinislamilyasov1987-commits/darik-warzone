@@ -1578,30 +1578,61 @@ func _process_network_sync(delta: float) -> void:
 	if not multiplayer.has_multiplayer_peer() or not is_instance_valid(player):
 		return
 	network_sync_timer += delta
-	if network_sync_timer < 0.05:
-		return
-	network_sync_timer = 0.0
-	if multiplayer.is_server():
-		rpc("sync_remote_transform", 1, player.global_position, player.rotation.y)
-	else:
-		rpc_id(1, "submit_remote_transform", player.global_position, player.rotation.y)
+	if network_sync_timer >= 0.05:
+		network_sync_timer = 0.0
+		var moving_velocity: Vector3 = player.velocity
+		if multiplayer.is_server():
+			rpc("sync_remote_transform", 1, player.global_position, player.rotation.y, moving_velocity, player.crouched, player.sliding)
+		else:
+			rpc_id(1, "submit_remote_transform", player.global_position, player.rotation.y, moving_velocity, player.crouched, player.sliding)
 	for peer_id in remote_players.keys():
 		var remote = remote_players[peer_id]
 		if is_instance_valid(remote):
 			var target: Vector3 = remote.get_meta("target_position", remote.global_position)
-			remote.global_position = remote.global_position.lerp(target, 0.45)
+			remote.global_position = remote.global_position.lerp(target, clampf(delta * 14.0, 0.0, 1.0))
+			_animate_remote_player(remote, delta)
+
+
+func _animate_remote_player(remote: CharacterBody3D, delta: float) -> void:
+	var visual := remote.get_node_or_null("EnemyVisual") as Node3D
+	if not visual:
+		return
+	var remote_velocity: Vector3 = remote.get_meta("network_velocity", Vector3.ZERO)
+	var moving := Vector2(remote_velocity.x, remote_velocity.z).length() > 0.25
+	var crouched_state := bool(remote.get_meta("network_crouched", false))
+	var sliding_state := bool(remote.get_meta("network_sliding", false))
+	var phase := float(remote.get_meta("network_gait_phase", 0.0))
+	if moving and not sliding_state:
+		phase += delta * 8.0
+	remote.set_meta("network_gait_phase", phase)
+	visual.scale.y = lerpf(visual.scale.y, 0.78 if crouched_state else 1.0, clampf(delta * 9.0, 0.0, 1.0))
+	visual.position.y = lerpf(visual.position.y, -0.20 if crouched_state else 0.0, clampf(delta * 9.0, 0.0, 1.0))
+	visual.rotation.x = lerpf(visual.rotation.x, PI / 2.0 if sliding_state else 0.0, clampf(delta * 10.0, 0.0, 1.0))
+	var swing := sin(phase) * (0.62 if remote_velocity.length() > 4.5 else 0.38) if moving and not sliding_state else 0.0
+	var left_leg := visual.get_node_or_null("LeftLegPivot") as Node3D
+	var right_leg := visual.get_node_or_null("RightLegPivot") as Node3D
+	var left_arm := visual.get_node_or_null("LeftArmPivot") as Node3D
+	var right_arm := visual.get_node_or_null("RightArmPivot") as Node3D
+	if left_leg:
+		left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, clampf(delta * 10.0, 0.0, 1.0))
+	if right_leg:
+		right_leg.rotation.x = lerpf(right_leg.rotation.x, -swing, clampf(delta * 10.0, 0.0, 1.0))
+	if left_arm:
+		left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * 0.55, clampf(delta * 10.0, 0.0, 1.0))
+	if right_arm:
+		right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.55, clampf(delta * 10.0, 0.0, 1.0))
 
 
 @rpc("any_peer", "call_remote", "unreliable")
-func submit_remote_transform(pos: Vector3, yaw: float) -> void:
+func submit_remote_transform(pos: Vector3, yaw: float, movement_velocity: Vector3, crouched_state: bool, sliding_state: bool) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := multiplayer.get_remote_sender_id()
-	rpc("sync_remote_transform", sender, pos, yaw)
+	rpc("sync_remote_transform", sender, pos, yaw, movement_velocity, crouched_state, sliding_state)
 
 
 @rpc("authority", "call_local", "unreliable")
-func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float) -> void:
+func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float, movement_velocity: Vector3, crouched_state: bool, sliding_state: bool) -> void:
 	if peer_id == multiplayer.get_unique_id():
 		return
 	if not remote_players.has(peer_id):
@@ -1610,5 +1641,8 @@ func sync_remote_transform(peer_id: int, pos: Vector3, yaw: float) -> void:
 	var remote = remote_players.get(peer_id)
 	if is_instance_valid(remote):
 		remote.set_meta("target_position", pos)
+		remote.set_meta("network_velocity", movement_velocity)
+		remote.set_meta("network_crouched", crouched_state)
+		remote.set_meta("network_sliding", sliding_state)
 		remote.rotation.y = yaw
 
