@@ -424,7 +424,7 @@ func _create_result_stat_row(nickname: String, kills: int, deaths: int = 0) -> P
     row.add_child(name_label)
 
     var stats_label := Label.new()
-    stats_label.text = "У %d  •  С %d" % [kills, deaths]
+    stats_label.text = "УБ %d  •  СМ %d" % [kills, deaths]
     stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     stats_label.add_theme_font_size_override("font_size", 13)
     stats_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
