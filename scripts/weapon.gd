@@ -288,6 +288,7 @@ func play_shot_sound():
     stream.data = bytes
     var sound = AudioStreamPlayer.new()
     sound.stream = stream
+    sound.bus = "Effects"
     sound.volume_db = 3.0
     get_tree().current_scene.add_child(sound)
     sound.finished.connect(sound.queue_free)
