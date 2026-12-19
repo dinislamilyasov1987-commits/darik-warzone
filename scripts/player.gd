@@ -192,6 +192,58 @@ func create_first_person_pistol() -> void:
     pistol_slide.position = Vector3(0.0, 0.052, -0.10)
     pistol_slide.material_override = steel_mat
     first_person_pistol.add_child(pistol_slide)
+    # Compact futuristic reflex optic (cosmetic game model).
+    var optic_mat := StandardMaterial3D.new()
+    optic_mat.albedo_color = Color(0.025, 0.045, 0.042)
+    optic_mat.metallic = 0.78
+    optic_mat.roughness = 0.24
+    var optic_base_mesh := BoxMesh.new()
+    optic_base_mesh.size = Vector3(0.075, 0.018, 0.105)
+    var optic_base := MeshInstance3D.new()
+    optic_base.name = "PistolOpticBase"
+    optic_base.mesh = optic_base_mesh
+    optic_base.position = Vector3(0.0, 0.105, -0.105)
+    optic_base.material_override = optic_mat
+    first_person_pistol.add_child(optic_base)
+    var optic_frame := BoxMesh.new()
+    optic_frame.size = Vector3(0.012, 0.082, 0.012)
+    for side in [-1.0, 1.0]:
+        var optic_post := MeshInstance3D.new()
+        optic_post.mesh = optic_frame
+        optic_post.position = Vector3(side * 0.034, 0.15, -0.105)
+        optic_post.material_override = optic_mat
+        first_person_pistol.add_child(optic_post)
+    var optic_top_mesh := BoxMesh.new()
+    optic_top_mesh.size = Vector3(0.078, 0.012, 0.012)
+    var optic_top := MeshInstance3D.new()
+    optic_top.mesh = optic_top_mesh
+    optic_top.position = Vector3(0.0, 0.19, -0.105)
+    optic_top.material_override = optic_mat
+    first_person_pistol.add_child(optic_top)
+    var optic_glass_mesh := BoxMesh.new()
+    optic_glass_mesh.size = Vector3(0.058, 0.055, 0.004)
+    var optic_glass := MeshInstance3D.new()
+    optic_glass.mesh = optic_glass_mesh
+    optic_glass.position = Vector3(0.0, 0.153, -0.105)
+    var optic_glass_mat := StandardMaterial3D.new()
+    optic_glass_mat.albedo_color = Color(0.12, 0.42, 0.38, 0.42)
+    optic_glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    optic_glass_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    optic_glass.material_override = optic_glass_mat
+    first_person_pistol.add_child(optic_glass)
+    var optic_dot_mesh := SphereMesh.new()
+    optic_dot_mesh.radius = 0.004
+    optic_dot_mesh.height = 0.008
+    var optic_dot := MeshInstance3D.new()
+    optic_dot.mesh = optic_dot_mesh
+    optic_dot.position = Vector3(0.0, 0.155, -0.098)
+    var optic_dot_mat := StandardMaterial3D.new()
+    optic_dot_mat.albedo_color = Color(1.0, 0.18, 0.10)
+    optic_dot_mat.emission_enabled = true
+    optic_dot_mat.emission = Color(1.0, 0.06, 0.025)
+    optic_dot_mat.emission_energy_multiplier = 1.5
+    optic_dot.material_override = optic_dot_mat
+    first_person_pistol.add_child(optic_dot)
     var rail_mesh := BoxMesh.new()
     rail_mesh.size = Vector3(0.045, 0.016, 0.19)
     var rail := MeshInstance3D.new()
