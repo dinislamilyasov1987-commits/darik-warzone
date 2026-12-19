@@ -53,6 +53,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DARIK-WARZONE-Android-APK
-          path: build/DARIK_WARZONE.apk
+          path: build/Android/DARIK_WARZONE.apk
           if-no-files-found: error
           retention-days: 14
