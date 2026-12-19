@@ -57,6 +57,8 @@ func _ready():
 	_load_loadout()
 	_load_player_name()
 	_load_fps_setting()
+	_setup_audio_buses()
+	_load_audio_settings()
 	_build_menu()
 	# Menu music temporarily disabled to isolate the Android startup crash.
 
@@ -324,9 +326,17 @@ func _build_menu():
 	screen_button.pressed.connect(_open_fps_settings)
 	nav_panel.add_child(screen_button)
 
+	var sound_button := Button.new()
+	sound_button.text = "♫  НАСТРОЙКИ ЗВУКА"
+	sound_button.position = Vector2(18, 490)
+	sound_button.size = Vector2(234, 42)
+	sound_button.add_theme_font_size_override("font_size", 14)
+	sound_button.pressed.connect(_open_audio_settings)
+	nav_panel.add_child(sound_button)
+
 	var exit_button := Button.new()
 	exit_button.text = "ВЫХОД ИЗ ИГРЫ"
-	exit_button.position = Vector2(18, 490)
+	exit_button.position = Vector2(18, 541)
 	exit_button.size = Vector2(234, 42)
 	exit_button.add_theme_font_size_override("font_size", 14)
 	exit_button.add_theme_color_override("font_color", Color(0.96, 0.78, 0.72))
@@ -341,7 +351,7 @@ func _build_menu():
 
 	var footer := Label.new()
 	footer.text = "BUILD  /  MOBILE"
-	footer.position = Vector2(20, 542)
+	footer.position = Vector2(20, 590)
 	footer.size = Vector2(230, 18)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.add_theme_font_size_override("font_size", 10)
@@ -920,9 +930,115 @@ func _play_menu_music():
 	menu_music_player = AudioStreamPlayer.new()
 	menu_music_player.name = "TacticalMenuMusic"
 	menu_music_player.stream = stream
+	menu_music_player.bus = "Music"
 	menu_music_player.volume_db = -14.5
 	add_child(menu_music_player)
 	menu_music_player.play()
+
+
+const AUDIO_BUS_NAMES: Array[String] = ["Music", "Effects", "Character"]
+var audio_levels := {"Music": 0.70, "Effects": 0.85, "Character": 0.80}
+var audio_muted := false
+
+func _setup_audio_buses() -> void:
+	for bus_name in AUDIO_BUS_NAMES:
+		var bus_index := AudioServer.get_bus_index(bus_name)
+		if bus_index < 0:
+			bus_index = AudioServer.bus_count
+			AudioServer.add_bus(bus_index)
+			AudioServer.set_bus_name(bus_index, bus_name)
+		AudioServer.set_bus_send(bus_index, "Master")
+	_apply_audio_settings()
+
+func _load_audio_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://audio.cfg") == OK:
+		for bus_name in AUDIO_BUS_NAMES:
+			audio_levels[bus_name] = clampf(float(config.get_value("audio", bus_name, audio_levels[bus_name])), 0.0, 1.0)
+		audio_muted = bool(config.get_value("audio", "muted", false))
+	_apply_audio_settings()
+
+func _save_audio_settings() -> void:
+	var config := ConfigFile.new()
+	for bus_name in AUDIO_BUS_NAMES:
+		config.set_value("audio", bus_name, float(audio_levels[bus_name]))
+	config.set_value("audio", "muted", audio_muted)
+	config.save("user://audio.cfg")
+
+func _apply_audio_settings() -> void:
+	for bus_name in AUDIO_BUS_NAMES:
+		var bus_index := AudioServer.get_bus_index(bus_name)
+		if bus_index >= 0:
+			var level := float(audio_levels[bus_name])
+			var volume_db := linear_to_db(maxf(level, 0.0001))
+			AudioServer.set_bus_volume_db(bus_index, volume_db)
+			AudioServer.set_bus_mute(bus_index, audio_muted)
+
+func _open_audio_settings() -> void:
+	var popup := PopupPanel.new()
+	popup.name = "AudioSettingsPopup"
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(390, 310)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+
+	var title := Label.new()
+	title.text = "НАСТРОЙКИ ЗВУКА"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 21)
+	layout.add_child(title)
+
+	var descriptions := [
+		["Music", "МУЗЫКА"],
+		["Effects", "ЭФФЕКТЫ И ИНТЕРФЕЙС"],
+		["Character", "ЗВУКИ БОЙЦА"]
+	]
+	for item in descriptions:
+		var bus_name: String = item[0]
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 3)
+		var heading := Label.new()
+		heading.text = item[1] + "  —  " + str(roundi(float(audio_levels[bus_name]) * 100.0)) + "%"
+		heading.name = bus_name + "Value"
+		row.add_child(heading)
+		var slider := HSlider.new()
+		slider.min_value = 0.0
+		slider.max_value = 1.0
+		slider.step = 0.05
+		slider.value = float(audio_levels[bus_name])
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.value_changed.connect(_on_audio_level_changed.bind(bus_name, heading, item[1]))
+		row.add_child(slider)
+		layout.add_child(row)
+
+	var mute_button := Button.new()
+	mute_button.text = "ВКЛЮЧИТЬ ЗВУК" if audio_muted else "ОТКЛЮЧИТЬ ЗВУК"
+	mute_button.custom_minimum_size = Vector2(0, 42)
+	mute_button.pressed.connect(func():
+		audio_muted = not audio_muted
+		_apply_audio_settings()
+		_save_audio_settings()
+		mute_button.text = "ВКЛЮЧИТЬ ЗВУК" if audio_muted else "ОТКЛЮЧИТЬ ЗВУК"
+	)
+	layout.add_child(mute_button)
+
+	var close_button := Button.new()
+	close_button.text = "ГОТОВО"
+	close_button.custom_minimum_size = Vector2(0, 40)
+	close_button.pressed.connect(popup.queue_free)
+	layout.add_child(close_button)
+
+	panel.add_child(layout)
+	popup.add_child(panel)
+	add_child(popup)
+	popup.popup_centered()
+
+func _on_audio_level_changed(value: float, bus_name: String, heading: Label, label_text: String) -> void:
+	audio_levels[bus_name] = value
+	heading.text = label_text + "  —  " + str(roundi(value * 100.0)) + "%"
+	_apply_audio_settings()
+	_save_audio_settings()
+
 
 const FPS_OPTIONS: Array[int] = [30, 60, 90, 120, 0]
 var selected_fps_limit: int = 60
