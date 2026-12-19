@@ -88,6 +88,7 @@ func _ready():
 	add_child(hud)
 	hud.set_player(player)
 	hud.set_match_manager(self)
+	hud.set_voice_chat(voice_chat)
 	var mobile_controls = get_node_or_null("MobileControls")
 	if mobile_controls:
 		mobile_controls.quit_match_pressed.connect(hud.show_quit_confirmation)
