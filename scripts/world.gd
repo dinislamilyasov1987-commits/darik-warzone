@@ -1085,47 +1085,9 @@ func add_character_body(body: CharacterBody3D, team_color: Color):
 
 
 func create_enemy_visual(body: CharacterBody3D, team_color: Color):
-	var soldier = Node3D.new()
-	soldier.name = "EnemyVisual"
-	body.add_child(soldier)
-	var armor = Color(0.28, 0.07, 0.06)
-	var dark = Color(0.07, 0.08, 0.09)
-	var helmet = Color(0.16, 0.17, 0.18)
-	var skin = Color(0.62, 0.43, 0.32)
-	# Slim, fitted combat vest: avoid the bulky "turtle shell" silhouette.
-	add_ellipsoid_part(soldier, "Torso", Vector3(0, 0.18, 0), Vector3(0.74, 0.88, 0.44), team_color)
-	add_ellipsoid_part(soldier, "PlateCarrier", Vector3(0, 0.19, -0.20), Vector3(0.60, 0.60, 0.15), armor)
-	add_ellipsoid_part(soldier, "ChestPlate", Vector3(0, 0.27, -0.29), Vector3(0.40, 0.29, 0.065), dark)
-	add_ellipsoid_part(soldier, "Neck", Vector3(0, 0.70, 0), Vector3(0.19, 0.23, 0.20), skin)
-	for pouch_x in [-0.19, 0.0, 0.19]:
-		add_ellipsoid_part(soldier, "ChestPouch", Vector3(pouch_x, 0.10, -0.335), Vector3(0.13, 0.14, 0.065), armor)
-	add_ellipsoid_part(soldier, "LeftGlove", Vector3(-0.02, -0.62, -0.17), Vector3(0.17, 0.14, 0.16), dark)
-	add_ellipsoid_part(soldier, "RightGlove", Vector3(0.02, -0.62, -0.17), Vector3(0.17, 0.14, 0.16), dark)
-	for side in [-1.0, 1.0]:
-		var side_name = "Left" if side < 0.0 else "Right"
-		var arm_pivot = Node3D.new()
-		arm_pivot.name = side_name + "ArmPivot"
-		arm_pivot.position = Vector3(side * 0.40, 0.43, -0.02)
-		soldier.add_child(arm_pivot)
-		add_ellipsoid_part(arm_pivot, "Arm", Vector3(0, -0.25, -0.02), Vector3(0.23, 0.56, 0.23), team_color)
-		add_ellipsoid_part(arm_pivot, "Forearm", Vector3(0, -0.51, -0.09), Vector3(0.20, 0.31, 0.20), dark)
-		var leg_pivot = Node3D.new()
-		leg_pivot.name = side_name + "LegPivot"
-		leg_pivot.position = Vector3(side * 0.20, -0.25, 0)
-		soldier.add_child(leg_pivot)
-		add_ellipsoid_part(leg_pivot, "Leg", Vector3(0, -0.40, 0), Vector3(0.31, 0.80, 0.33), dark)
-		add_ellipsoid_part(leg_pivot, "KneePad", Vector3(0, -0.53, -0.17), Vector3(0.27, 0.20, 0.12), armor)
-		add_ellipsoid_part(leg_pivot, "Boot", Vector3(0, -0.80, -0.08), Vector3(0.33, 0.20, 0.42), dark)
-	add_sphere_part(soldier, "Head", Vector3(0, 0.83, 0), 0.22, skin)
-	add_sphere_part(soldier, "Helmet", Vector3(0, 1.02, 0), 0.27, helmet)
-	add_ellipsoid_part(soldier, "HelmetVisor", Vector3(0, 0.94, -0.20), Vector3(0.34, 0.12, 0.14), dark)
-	add_ellipsoid_part(soldier, "LeftEarCup", Vector3(-0.245, 0.98, 0.015), Vector3(0.10, 0.16, 0.16), dark)
-	add_ellipsoid_part(soldier, "RightEarCup", Vector3(0.245, 0.98, 0.015), Vector3(0.10, 0.16, 0.16), dark)
-	add_ellipsoid_part(soldier, "HelmetTop", Vector3(0, 1.10, 0.01), Vector3(0.38, 0.20, 0.38), helmet)
-	add_ellipsoid_part(soldier, "CompactBackpack", Vector3(0, 0.25, 0.22), Vector3(0.34, 0.46, 0.16), dark)
-	create_rifle(soldier)
-	create_pistol(soldier)
-
+	# Bots use the same detailed tactical character model as the player.
+	# Missing player-only loadout properties safely fall back to the standard kit.
+	create_soldier(body, team_color)
 
 func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color):
 	var part = MeshInstance3D.new()
