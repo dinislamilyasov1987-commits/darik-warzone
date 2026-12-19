@@ -601,7 +601,6 @@ func update_weapon():
         first_person_sight.scale = Vector3.ONE * (0.82 if shotgun else 1.0)
         first_person_sight.position = Vector3(0.0, 0.012, 0.0) if shotgun else Vector3.ZERO
     if weapon_body_mesh and weapon_barrel_mesh:
-        var shotgun = weapon_index == 1
         weapon_body_mesh.mesh.size = Vector3(0.16, 0.16, 0.55) if shotgun else Vector3(0.12, 0.13, 0.48)
         weapon_barrel_mesh.mesh.top_radius = 0.032 if shotgun else 0.018
         weapon_barrel_mesh.mesh.bottom_radius = 0.032 if shotgun else 0.018
