@@ -101,7 +101,7 @@ func create_muzzle_flash(flash_position: Vector3, compact: bool = false):
     mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     flash.material_override = mat
     get_tree().current_scene.add_child(flash)
-    flash.global_position = position
+    flash.global_position = flash_position
     flash.scale = Vector3(0.55, 0.75, 0.55)
 
     var light := OmniLight3D.new()
