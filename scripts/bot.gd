@@ -34,6 +34,8 @@ var avoidance_side := 0.0
 var avoidance_check_timer := 0.0
 var cached_avoidance_direction := Vector3.ZERO
 var cached_avoidance_input := Vector3.ZERO
+var combat_strafe_timer := 0.0
+var combat_strafe_side := 1.0
 
 func _ready():
     # Spread bot target scans across frames to avoid synchronized CPU spikes.
@@ -195,9 +197,16 @@ func _physics_process(delta):
         velocity.z = direction.z * speed
         turn_towards(global_position + direction, delta)
     else:
-        velocity.x = 0
-        velocity.z = 0
-        if attack_timer <= 0.0 and target.has_method("take_damage"):
+        combat_strafe_timer -= delta
+        if combat_strafe_timer <= 0.0:
+            combat_strafe_side = 1.0 if randf() < 0.5 else -1.0
+            combat_strafe_timer = randf_range(0.65, 1.25)
+        var to_target := direction.normalized()
+        var strafe_direction := Vector3(-to_target.z, 0.0, to_target.x) * combat_strafe_side
+        velocity.x = strafe_direction.x * speed * 0.28
+        velocity.z = strafe_direction.z * speed * 0.28
+        turn_towards(target.global_position, delta)
+        if attack_timer <= 0.0 and direction.length() <= 2.2 and target.has_method("take_damage"):
             target.take_damage(8, team, bot_name, "body", self)
             attack_timer = attack_interval
     if not is_on_floor():
