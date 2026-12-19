@@ -1024,6 +1024,7 @@ class TacticalMiniMap:
     var zoom_levels: Array[float] = [35.0, 25.0, 16.0]
     var zoom_index: int = 1
     var map_extent: float = 25.0
+    var marker_states: Dictionary = {}
 
     func _ready() -> void:
         map_extent = zoom_levels[zoom_index]
@@ -1041,7 +1042,31 @@ class TacticalMiniMap:
         map_extent = zoom_levels[zoom_index]
         queue_redraw()
 
-    func _process(_delta: float) -> void:
+    func _process(delta: float) -> void:
+        for marker_key in marker_states.keys():
+            var existing_state: Dictionary = marker_states[marker_key]
+            existing_state["target"] = 0.0
+            marker_states[marker_key] = existing_state
+        if is_instance_valid(tracked_player):
+            var own_team := str(tracked_player.get("team"))
+            var friendly_group := "blue_team" if own_team == "blue" else "red_team"
+            var enemy_group := "red_team" if own_team == "blue" else "blue_team"
+            var inset := Rect2(Vector2(8, 8), size - Vector2(16, 16))
+            for actor in get_tree().get_nodes_in_group(enemy_group):
+                _update_actor_marker(actor, inset, Color(1.0, 0.27, 0.25), 4.2)
+            for actor in get_tree().get_nodes_in_group(friendly_group):
+                if actor != tracked_player:
+                    _update_actor_marker(actor, inset, Color(0.25, 0.76, 1.0), 3.8)
+        for marker_key in marker_states.keys():
+            var state: Dictionary = marker_states[marker_key]
+            var alpha := float(state.get("alpha", 0.0))
+            var target := float(state.get("target", 0.0))
+            alpha = move_toward(alpha, target, delta * 4.5)
+            state["alpha"] = alpha
+            if alpha <= 0.01 and target <= 0.0:
+                marker_states.erase(marker_key)
+            else:
+                marker_states[marker_key] = state
         queue_redraw()
 
     func _draw() -> void:
@@ -1061,14 +1086,18 @@ class TacticalMiniMap:
         draw_line(Vector2(inset.position.x, center.y), Vector2(inset.end.x, center.y), Color(0.55, 0.72, 0.68, 0.28), 1.0)
         if not is_instance_valid(tracked_player):
             return
-        var own_team := str(tracked_player.get("team"))
-        var friendly_group := "blue_team" if own_team == "blue" else "red_team"
-        var enemy_group := "red_team" if own_team == "blue" else "blue_team"
-        for actor in get_tree().get_nodes_in_group(enemy_group):
-            _draw_actor_marker(actor, inset, Color(1.0, 0.27, 0.25), 4.2)
-        for actor in get_tree().get_nodes_in_group(friendly_group):
-            if actor != tracked_player:
-                _draw_actor_marker(actor, inset, Color(0.25, 0.76, 1.0), 3.8)
+        for marker_state_value in marker_states.values():
+            var marker_state: Dictionary = marker_state_value
+            var marker_alpha := float(marker_state.get("alpha", 0.0))
+            if marker_alpha <= 0.01:
+                continue
+            var marker_point: Vector2 = marker_state.get("point", Vector2.ZERO)
+            var marker_color: Color = marker_state.get("color", Color.WHITE)
+            var marker_radius: float = float(marker_state.get("radius", 4.0))
+            var shadow_color := Color(0.015, 0.025, 0.03, 0.9 * marker_alpha)
+            marker_color.a *= marker_alpha
+            draw_circle(marker_point, marker_radius + 1.2, shadow_color)
+            draw_circle(marker_point, marker_radius, marker_color)
         var player_point := center
         var triangle := PackedVector2Array([player_point + Vector2(0, -7), player_point + Vector2(4.5, 5), player_point + Vector2(-4.5, 5)])
         draw_colored_polygon(triangle, Color(1.0, 0.91, 0.48))
@@ -1076,20 +1105,32 @@ class TacticalMiniMap:
         var zoom_text := "РАДАР  x%d" % (zoom_index + 1)
         draw_string(ThemeDB.fallback_font, Vector2(10, size.y - 7), zoom_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.82, 0.89, 0.84, 0.9))
 
-    func _draw_actor_marker(actor: Node, inset: Rect2, marker_color: Color, radius: float) -> void:
+    func _update_actor_marker(actor: Node, inset: Rect2, marker_color: Color, radius: float) -> void:
         if not is_instance_valid(actor) or not actor is Node3D:
             return
+        var actor_key := actor.get_instance_id()
+        var state: Dictionary = marker_states.get(actor_key, {
+            "point": Vector2.ZERO,
+            "color": marker_color,
+            "radius": radius,
+            "alpha": 0.0,
+            "target": 0.0
+        })
         var alive_value: Variant = null
         for property_info in actor.get_property_list():
             if str(property_info.get("name", "")) == "is_alive":
                 alive_value = actor.get("is_alive")
                 break
-        if alive_value != null and not bool(alive_value):
-            return
         var point := _world_to_map((actor as Node3D).global_position, inset)
-        if inset.has_point(point):
-            draw_circle(point, radius + 1.2, Color(0.015, 0.025, 0.03, 0.9))
-            draw_circle(point, radius, marker_color)
+        var is_visible := (alive_value == null or bool(alive_value)) and inset.has_point(point)
+        if is_visible:
+            state["point"] = point
+            state["color"] = marker_color
+            state["radius"] = radius
+            state["target"] = 1.0
+        else:
+            state["target"] = 0.0
+        marker_states[actor_key] = state
 
     func _world_to_map(world_position: Vector3, inset: Rect2) -> Vector2:
         if not is_instance_valid(tracked_player):
