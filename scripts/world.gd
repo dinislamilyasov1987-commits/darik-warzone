@@ -1498,7 +1498,6 @@ func create_machete(soldier: Node3D):
 
 func _on_network_peer_connected(peer_id: int) -> void:
 	if multiplayer.is_server():
-		_spawn_remote_player(peer_id)
 		var assigned_team := str(NetworkManager.player_teams.get(peer_id, "red"))
 		var spawn_point := Vector3(-18, 1, 0) if assigned_team == "blue" else Vector3(18, 1, 0)
 		_spawn_remote_player(peer_id, spawn_point, assigned_team, "Игрок %d" % peer_id)
