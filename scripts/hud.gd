@@ -18,6 +18,7 @@ var crosshair_parts = []
 var third_person_dot: ColorRect
 var third_person_dot_outline: ColorRect
 var match_label
+var team_label: Label
 var match_manager
 var ammo_label
 var countdown_label: Label
@@ -73,6 +74,35 @@ func _ready():
     match_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     score_panel.add_child(match_label)
 
+    var team_panel := PanelContainer.new()
+    team_panel.anchor_left = 0.5
+    team_panel.anchor_right = 0.5
+    team_panel.offset_left = -105
+    team_panel.offset_right = 105
+    team_panel.offset_top = 72
+    team_panel.offset_bottom = 101
+    team_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var team_style := StyleBoxFlat.new()
+    team_style.bg_color = Color(0.025, 0.035, 0.045, 0.82)
+    team_style.border_color = Color(0.28, 0.38, 0.48, 0.8)
+    team_style.set_border_width_all(1)
+    team_style.set_corner_radius_all(7)
+    team_style.content_margin_left = 9
+    team_style.content_margin_right = 9
+    team_style.content_margin_top = 2
+    team_style.content_margin_bottom = 2
+    team_panel.add_theme_stylebox_override("panel", team_style)
+    add_child(team_panel)
+
+    team_label = Label.new()
+    team_label.text = "КОМАНДА: СИНИЕ"
+    team_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    team_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    team_label.add_theme_font_size_override("font_size", 14)
+    team_label.add_theme_color_override("font_color", Color(0.40, 0.68, 1.0))
+    team_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    team_panel.add_child(team_label)
+
     ammo_label = Label.new()
     ammo_label.anchor_left = 1.0
     ammo_label.anchor_right = 1.0
@@ -120,6 +150,14 @@ func set_countdown(message: String):
 
 func set_player(value: Node):
     player_ref = value
+    if is_instance_valid(team_label) and is_instance_valid(player_ref):
+        var assigned_team := str(player_ref.get("team"))
+        if assigned_team == "red":
+            team_label.text = "КОМАНДА: КРАСНЫЕ"
+            team_label.add_theme_color_override("font_color", Color(1.0, 0.43, 0.43))
+        else:
+            team_label.text = "КОМАНДА: СИНИЕ"
+            team_label.add_theme_color_override("font_color", Color(0.40, 0.68, 1.0))
 
 
 func show_combat_notice(nickname: String, message: String, head_count: int = 1) -> void:
