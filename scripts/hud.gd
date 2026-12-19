@@ -27,13 +27,8 @@ var end_overlay: ColorRect
 var hud_animation_time := 0.0
 var health_warning_phase := 0.0
 var crosshair_gap := 0.0
-var ally_panel: PanelContainer
-var ally_list: VBoxContainer
-var ally_count_label: Label
-var ally_refresh_timer := 0.0
 var minimap: TacticalMiniMap
 var damage_direction_indicator: DamageDirectionIndicator
-var radar_ping_player: AudioStreamPlayer
 
 func _ready():
     score_label = Label.new()
@@ -110,15 +105,7 @@ func _ready():
     team_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     team_panel.add_child(team_label)
 
-    _create_ally_panel()
     _create_minimap()
-    radar_ping_player = AudioStreamPlayer.new()
-    radar_ping_player.name = "RadarPingPlayer"
-    radar_ping_player.stream = _create_radar_ping_stream()
-    radar_ping_player.bus = "Effects"
-    radar_ping_player.volume_db = _load_radar_ping_volume_db()
-    add_child(radar_ping_player)
-    minimap.enemy_detected.connect(_play_radar_ping)
     damage_direction_indicator = DamageDirectionIndicator.new()
     damage_direction_indicator.name = "DamageDirectionIndicator"
     damage_direction_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -181,40 +168,6 @@ func show_damage_direction(attacker_position: Vector3) -> void:
     var local_right := relative.x * right.x + relative.z * right.y
     var local_forward := relative.x * forward.x + relative.z * forward.y
     damage_direction_indicator.show_direction(atan2(local_right, local_forward))
-
-
-func _load_radar_ping_volume_db() -> float:
-    var config := ConfigFile.new()
-    var level := 0.65
-    if config.load("user://audio.cfg") == OK:
-        level = clampf(float(config.get_value("audio", "radar_ping", 0.65)), 0.0, 1.0)
-    return -13.0 + linear_to_db(maxf(level, 0.0001))
-
-
-func _create_radar_ping_stream() -> AudioStreamWAV:
-    var sample_rate := 22050
-    var duration := 0.16
-    var sample_count := int(sample_rate * duration)
-    var samples := PackedByteArray()
-    samples.resize(sample_count * 2)
-    for i in range(sample_count):
-        var time := float(i) / float(sample_rate)
-        var progress := float(i) / float(sample_count)
-        var frequency := lerpf(720.0, 1120.0, progress)
-        var envelope := sin(PI * progress) * (1.0 - progress * 0.35)
-        var wave := sin(TAU * frequency * time) * envelope * 0.42
-        samples.encode_s16(i * 2, int(clampf(wave, -1.0, 1.0) * 32767.0))
-    var stream := AudioStreamWAV.new()
-    stream.format = AudioStreamWAV.FORMAT_16_BITS
-    stream.mix_rate = sample_rate
-    stream.stereo = false
-    stream.data = samples
-    return stream
-
-
-func _play_radar_ping() -> void:
-    if is_instance_valid(radar_ping_player) and not radar_ping_player.playing:
-        radar_ping_player.play()
 
 
 func set_countdown(message: String):
@@ -686,10 +639,6 @@ func create_health_bar():
 
 func _process(delta):
     hud_animation_time += delta
-    ally_refresh_timer += delta
-    if ally_refresh_timer >= 0.4:
-        ally_refresh_timer = 0.0
-        _refresh_ally_panel()
     if is_instance_valid(player_ref):
         set_health(player_ref.health)
         update_armor_display()
@@ -762,129 +711,6 @@ func _create_minimap() -> void:
     minimap.mouse_filter = Control.MOUSE_FILTER_STOP
     minimap.tracked_player = player_ref
     add_child(minimap)
-
-func _create_ally_panel() -> void:
-    ally_panel = PanelContainer.new()
-    ally_panel.name = "AllyStatusPanel"
-    ally_panel.position = Vector2(16, 116)
-    ally_panel.custom_minimum_size = Vector2(190, 0)
-    ally_panel.size = Vector2(190, 150)
-    ally_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    var panel_style := StyleBoxFlat.new()
-    panel_style.bg_color = Color(0.018, 0.028, 0.04, 0.78)
-    panel_style.border_color = Color(0.28, 0.42, 0.52, 0.72)
-    panel_style.set_border_width_all(1)
-    panel_style.set_corner_radius_all(8)
-    panel_style.content_margin_left = 8
-    panel_style.content_margin_right = 8
-    panel_style.content_margin_top = 6
-    panel_style.content_margin_bottom = 6
-    ally_panel.add_theme_stylebox_override("panel", panel_style)
-    add_child(ally_panel)
-
-    var content := VBoxContainer.new()
-    content.add_theme_constant_override("separation", 5)
-    ally_panel.add_child(content)
-
-    var header := HBoxContainer.new()
-    content.add_child(header)
-    var title := Label.new()
-    title.text = "СОЮЗНИКИ"
-    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    title.add_theme_font_size_override("font_size", 13)
-    title.add_theme_color_override("font_color", Color(0.86, 0.91, 0.96))
-    header.add_child(title)
-    ally_count_label = Label.new()
-    ally_count_label.text = "0"
-    ally_count_label.add_theme_font_size_override("font_size", 13)
-    ally_count_label.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0))
-    header.add_child(ally_count_label)
-
-    var separator := ColorRect.new()
-    separator.custom_minimum_size = Vector2(0, 1)
-    separator.color = Color(0.30, 0.43, 0.53, 0.65)
-    content.add_child(separator)
-
-    var scroll := ScrollContainer.new()
-    scroll.name = "AllyScroll"
-    scroll.custom_minimum_size = Vector2(0, 105)
-    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    content.add_child(scroll)
-    ally_list = VBoxContainer.new()
-    ally_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    ally_list.add_theme_constant_override("separation", 4)
-    ally_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    scroll.add_child(ally_list)
-
-
-func _refresh_ally_panel() -> void:
-    if not is_instance_valid(ally_list) or not is_instance_valid(player_ref):
-        return
-    for child in ally_list.get_children():
-        child.free()
-
-    var team_name := str(player_ref.get("team"))
-    var group_name := "blue_team" if team_name == "blue" else "red_team"
-    var allies: Array[Node] = []
-    for actor in get_tree().get_nodes_in_group(group_name):
-        if actor == player_ref or not is_instance_valid(actor):
-            continue
-        allies.append(actor)
-    allies.sort_custom(func(a: Node, b: Node) -> bool:
-        return _ally_display_name(a).naturalcasecmp_to(_ally_display_name(b)) < 0
-    )
-    ally_count_label.text = str(allies.size())
-
-    if allies.is_empty():
-        var empty_label := Label.new()
-        empty_label.text = "Пока нет союзников"
-        empty_label.add_theme_font_size_override("font_size", 11)
-        empty_label.add_theme_color_override("font_color", Color(0.62, 0.69, 0.76))
-        ally_list.add_child(empty_label)
-        return
-
-    for actor in allies:
-        var row := HBoxContainer.new()
-        row.add_theme_constant_override("separation", 5)
-        row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        ally_list.add_child(row)
-
-        var dot := ColorRect.new()
-        dot.custom_minimum_size = Vector2(6, 6)
-        dot.color = Color(0.35, 0.78, 1.0) if actor.has_meta("network_peer_id") else Color(0.48, 0.82, 0.48)
-        dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        row.add_child(dot)
-
-        var name_label := Label.new()
-        name_label.text = _ally_display_name(actor)
-        name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        name_label.add_theme_font_size_override("font_size", 11)
-        name_label.add_theme_color_override("font_color", Color(0.90, 0.94, 0.97))
-        name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-        name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        row.add_child(name_label)
-
-        var health_value: Variant = null
-        for property_info in actor.get_property_list():
-            if str(property_info.get("name", "")) == "health":
-                health_value = actor.get("health")
-                break
-        var status := Label.new()
-        if actor.has_meta("network_peer_id"):
-            status.text = "В СЕТИ"
-            status.add_theme_color_override("font_color", Color(0.45, 0.78, 1.0))
-        elif health_value != null:
-            status.text = "%d%%" % clampi(int(health_value), 0, 100)
-            status.add_theme_color_override("font_color", Color(0.45, 0.86, 0.52) if int(health_value) > 30 else Color(1.0, 0.55, 0.35))
-        else:
-            status.text = "ЖИВ"
-            status.add_theme_color_override("font_color", Color(0.55, 0.82, 0.55))
-        status.add_theme_font_size_override("font_size", 10)
-        status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        row.add_child(status)
-
 
 func _ally_display_name(actor: Node) -> String:
     if actor.has_meta("network_name"):
@@ -1061,8 +887,6 @@ func add_red_point():
 class TacticalMiniMap:
     extends Control
 
-    signal enemy_detected
-
     var tracked_player: Node3D
     var zoom_levels: Array[float] = [35.0, 25.0, 16.0]
     var zoom_index: int = 1
@@ -1166,14 +990,11 @@ class TacticalMiniMap:
                 break
         var point := _world_to_map((actor as Node3D).global_position, inset)
         var is_visible := (alive_value == null or bool(alive_value)) and inset.has_point(point)
-        var was_detected := bool(state.get("detected", false))
         if is_visible:
             state["point"] = point
             state["color"] = marker_color
             state["radius"] = radius
             state["target"] = 1.0
-            if marker_color.r > marker_color.b and not was_detected:
-                enemy_detected.emit()
             state["detected"] = true
         else:
             state["target"] = 0.0
