@@ -19,6 +19,7 @@ var camera_yaw = 0.0
 var camera_pitch = -0.18
 var first_person = false
 var aiming = false
+var overview_active: bool = false
 var base_camera_fov: float = 75.0
 var aim_assist_enabled := true
 var weapon_index = 0
@@ -376,7 +377,6 @@ func _physics_process(delta):
         var move_speed := SPEED * (0.52 if crouched else 1.0)
         velocity.x = direction.x * move_speed
         velocity.z = direction.z * move_speed
-        rotation.y = lerp_angle(rotation.y, camera_yaw, clampf(delta * 14.0, 0.0, 1.0))
         step_timer += delta
         if step_timer >= 0.42 and is_on_floor():
             play_effect_sound(90.0, 0.06)
@@ -385,6 +385,9 @@ func _physics_process(delta):
         velocity.x = move_toward(velocity.x, 0, SPEED)
         velocity.z = move_toward(velocity.z, 0, SPEED)
         step_timer = 0.0
+
+    if not overview_active:
+        rotation.y = lerp_angle(rotation.y, camera_yaw, clampf(delta * 14.0, 0.0, 1.0))
 
     if slide_requested:
         start_slide(direction)
@@ -451,8 +454,13 @@ func apply_look(delta: Vector2):
     camera_yaw -= delta.x * LOOK_SENSITIVITY
     var vertical_input = -delta.y if first_person else delta.y
     camera_pitch = clamp(camera_pitch + vertical_input * LOOK_SENSITIVITY, -0.65, 0.45)
-    rotation.y = camera_yaw
+    if not overview_active:
+        rotation.y = camera_yaw
     update_camera()
+
+
+func set_overview_active(active: bool) -> void:
+    overview_active = active
 
 
 func update_camera():
