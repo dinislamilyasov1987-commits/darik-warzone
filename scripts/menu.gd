@@ -155,7 +155,7 @@ func _set_preview_zoom(distance: float) -> void:
 func _load_loadout():
 	var config = ConfigFile.new()
 	if config.load("user://loadout.cfg") == OK:
-		selected_weapon = clampi(int(config.get_value("loadout", "weapon", 0)), 0, 2)
+		selected_weapon = clampi(int(config.get_value("loadout", "weapon", 0)), 0, 3)
 		selected_sight = clampi(int(config.get_value("loadout", "sight", 0)), 0, 2)
 		selected_uniform = clampi(int(config.get_value("loadout", "uniform", 0)), 0, 2)
 		selected_helmet = clampi(int(config.get_value("loadout", "helmet", 0)), 0, 2)
@@ -424,7 +424,7 @@ func _build_menu():
 	scroll.add_child(options_root)
 
 	_add_section(options_root, "01  /  ОСНОВНОЕ ОРУЖИЕ", 8)
-	weapon_buttons = _add_choices(options_root, ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТА"], 34, selected_weapon, "weapon")
+	weapon_buttons = _add_choices(options_root, ["АВТОМАТ", "ДРОБОВИК", "ПИСТОЛЕТ", "МАЧЕТА"], 34, selected_weapon, "weapon")
 	_add_section(options_root, "02  /  ПРИЦЕЛ", 82)
 	sight_buttons = _add_choices(options_root, ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"], 108, selected_sight, "sight")
 	_add_section(options_root, "03  /  ФОРМА", 156)
@@ -781,8 +781,10 @@ func _add_choices(parent: Control, names: Array, y: float, selected: int, catego
 	for i in range(names.size()):
 		var button = Button.new()
 		button.text = names[i]
-		button.position = Vector2(18 + i * 168, y)
-		button.size = Vector2(158, 42)
+		var button_width := 122.0 if names.size() > 3 else 158.0
+		var button_step := 128.0 if names.size() > 3 else 168.0
+		button.position = Vector2(18 + i * button_step, y)
+		button.size = Vector2(button_width, 42)
 		button.add_theme_font_size_override("font_size", 12)
 		button.pressed.connect(_select_option.bind(category, i))
 		parent.add_child(button)
@@ -836,7 +838,7 @@ func _select_option(category: String, index: int):
 
 func _selection_name(category: String, index: int) -> String:
 	var choices = {
-		"weapon": ["АВТОМАТ", "ДРОБОВИК", "МАЧЕТА"],
+		"weapon": ["АВТОМАТ", "ДРОБОВИК", "ПИСТОЛЕТ", "МАЧЕТА"],
 		"sight": ["КОЛЛИМАТОР", "ГОЛОГРАФИЧЕСКИЙ", "БЕЗ ПРИЦЕЛА"],
 		"uniform": ["ОЛИВА", "ПЕСОЧНЫЙ", "ТЁМНЫЙ"],
 		"helmet": ["СТАНДАРТ", "ГАРНИТУРА", "ВИЗОР"],
