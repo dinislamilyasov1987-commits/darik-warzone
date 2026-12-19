@@ -992,3 +992,66 @@ func add_blue_point():
 func add_red_point():
     red_score += 1
     update_hud()
+
+
+class TacticalMiniMap:
+    extends Control
+
+    var tracked_player: Node3D
+    var map_extent: float = 25.0
+
+    func _process(_delta: float) -> void:
+        queue_redraw()
+
+    func _draw() -> void:
+        var map_rect := Rect2(Vector2.ZERO, size)
+        draw_rect(map_rect, Color(0.018, 0.035, 0.045, 0.88), true)
+        draw_rect(map_rect, Color(0.42, 0.57, 0.62, 0.95), false, 2.0)
+        var inset := Rect2(Vector2(8, 8), size - Vector2(16, 16))
+        var center := inset.position + inset.size * 0.5
+        draw_rect(inset, Color(0.10, 0.16, 0.16, 0.55), true)
+        for division in range(1, 4):
+            var fraction := float(division) / 4.0
+            var gx := inset.position.x + inset.size.x * fraction
+            var gy := inset.position.y + inset.size.y * fraction
+            draw_line(Vector2(gx, inset.position.y), Vector2(gx, inset.end.y), Color(0.42, 0.57, 0.54, 0.20), 1.0)
+            draw_line(Vector2(inset.position.x, gy), Vector2(inset.end.x, gy), Color(0.42, 0.57, 0.54, 0.20), 1.0)
+        draw_line(Vector2(center.x, inset.position.y), Vector2(center.x, inset.end.y), Color(0.55, 0.72, 0.68, 0.28), 1.0)
+        draw_line(Vector2(inset.position.x, center.y), Vector2(inset.end.x, center.y), Color(0.55, 0.72, 0.68, 0.28), 1.0)
+        if not is_instance_valid(tracked_player):
+            return
+        var own_team := str(tracked_player.get("team"))
+        var friendly_group := "blue_team" if own_team == "blue" else "red_team"
+        var enemy_group := "red_team" if own_team == "blue" else "blue_team"
+        for actor in get_tree().get_nodes_in_group(enemy_group):
+            _draw_actor_marker(actor, inset, Color(1.0, 0.27, 0.25), 4.2)
+        for actor in get_tree().get_nodes_in_group(friendly_group):
+            if actor != tracked_player:
+                _draw_actor_marker(actor, inset, Color(0.25, 0.76, 1.0), 3.8)
+        var player_point := _world_to_map(tracked_player.global_position, inset)
+        var forward := -tracked_player.global_transform.basis.z
+        var direction := Vector2(forward.x, forward.z).normalized()
+        var side := Vector2(-direction.y, direction.x)
+        var triangle := PackedVector2Array([player_point + direction * 7.0, player_point - direction * 5.0 + side * 4.5, player_point - direction * 5.0 - side * 4.5])
+        draw_colored_polygon(triangle, Color(1.0, 0.91, 0.48))
+        draw_polyline(PackedVector2Array([triangle[0], triangle[1], triangle[2], triangle[0]]), Color(0.035, 0.045, 0.04), 1.2)
+
+    func _draw_actor_marker(actor: Node, inset: Rect2, marker_color: Color, radius: float) -> void:
+        if not is_instance_valid(actor) or not actor is Node3D:
+            return
+        var alive_value: Variant = null
+        for property_info in actor.get_property_list():
+            if str(property_info.get("name", "")) == "is_alive":
+                alive_value = actor.get("is_alive")
+                break
+        if alive_value != null and not bool(alive_value):
+            return
+        var point := _world_to_map((actor as Node3D).global_position, inset)
+        if inset.has_point(point):
+            draw_circle(point, radius + 1.2, Color(0.015, 0.025, 0.03, 0.9))
+            draw_circle(point, radius, marker_color)
+
+    func _world_to_map(world_position: Vector3, inset: Rect2) -> Vector2:
+        var normalized_x := clampf((world_position.x + map_extent) / (map_extent * 2.0), 0.0, 1.0)
+        var normalized_z := clampf((world_position.z + map_extent) / (map_extent * 2.0), 0.0, 1.0)
+        return Vector2(inset.position.x + normalized_x * inset.size.x, inset.position.y + normalized_z * inset.size.y)
