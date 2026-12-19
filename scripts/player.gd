@@ -803,6 +803,7 @@ func play_armor_impact(hit_zone: String) -> void:
     stream.data = bytes
     var sound := AudioStreamPlayer3D.new()
     sound.stream = stream
+    sound.bus = "Character"
     sound.volume_db = -4.0
     sound.max_distance = 24.0
     sound.position = Vector3.ZERO
@@ -966,6 +967,7 @@ func play_grenade_explosion_sound() -> void:
     stream.data = bytes
     var sound := AudioStreamPlayer.new()
     sound.stream = stream
+    sound.bus = "Effects"
     sound.volume_db = 1.5
     get_tree().current_scene.add_child(sound)
     sound.finished.connect(sound.queue_free)
@@ -1041,6 +1043,7 @@ func play_effect_sound(frequency: float, duration: float):
     stream.data = bytes
     var sound = AudioStreamPlayer.new()
     sound.stream = stream
+    sound.bus = "Effects"
     get_tree().current_scene.add_child(sound)
     sound.play()
     sound.finished.connect(sound.queue_free)
