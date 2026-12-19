@@ -31,6 +31,8 @@ var target_scan_timer := 0.0
 var cached_target: Node3D = null
 
 func _ready():
+    # Spread bot target scans across frames to avoid synchronized CPU spikes.
+    target_scan_timer = randf_range(0.0, 0.30)
     var roll = randf()
     if roll < 0.34:
         personality = "active"
@@ -142,7 +144,7 @@ func _physics_process(delta):
         return
     attack_timer = maxf(attack_timer - delta, 0.0)
     target_scan_timer -= delta
-    if target_scan_timer <= 0.0 or not is_instance_valid(cached_target):
+    if target_scan_timer <= 0.0:
         cached_target = find_target() as Node3D
         target_scan_timer = 0.30
     var target: Node3D = cached_target
