@@ -32,6 +32,7 @@ var ally_list: VBoxContainer
 var ally_count_label: Label
 var ally_refresh_timer := 0.0
 var minimap: TacticalMiniMap
+var damage_direction_indicator: DamageDirectionIndicator
 
 func _ready():
     score_label = Label.new()
@@ -110,6 +111,12 @@ func _ready():
 
     _create_ally_panel()
     _create_minimap()
+    damage_direction_indicator = DamageDirectionIndicator.new()
+    damage_direction_indicator.name = "DamageDirectionIndicator"
+    damage_direction_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    damage_direction_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    damage_direction_indicator.z_index = 90
+    add_child(damage_direction_indicator)
 
     ammo_label = Label.new()
     ammo_label.anchor_left = 1.0
@@ -151,6 +158,22 @@ func _ready():
     create_health_bar()
     create_crosshair()
     update_hud()
+
+func show_damage_direction(attacker_position: Vector3) -> void:
+    if not is_instance_valid(player_ref) or not is_instance_valid(damage_direction_indicator):
+        return
+    var relative: Vector3 = attacker_position - player_ref.global_position
+    relative.y = 0.0
+    if relative.length_squared() < 0.001:
+        return
+    var right_3d: Vector3 = player_ref.global_transform.basis.x
+    var forward_3d: Vector3 = -player_ref.global_transform.basis.z
+    var right := Vector2(right_3d.x, right_3d.z).normalized()
+    var forward := Vector2(forward_3d.x, forward_3d.z).normalized()
+    var local_right := relative.x * right.x + relative.z * right.y
+    var local_forward := relative.x * forward.x + relative.z * forward.y
+    damage_direction_indicator.show_direction(atan2(local_right, local_forward))
+
 
 func set_countdown(message: String):
     if is_instance_valid(countdown_label):
@@ -1081,3 +1104,37 @@ class TacticalMiniMap:
         var normalized_x := 0.5 + local_x / (map_extent * 2.0)
         var normalized_y := 0.5 - local_forward / (map_extent * 2.0)
         return Vector2(inset.position.x + normalized_x * inset.size.x, inset.position.y + normalized_y * inset.size.y)
+
+
+class DamageDirectionIndicator:
+    extends Control
+
+    var direction_angle: float = 0.0
+    var remaining_time: float = 0.0
+    const DISPLAY_TIME: float = 0.85
+
+    func show_direction(angle: float) -> void:
+        direction_angle = angle
+        remaining_time = DISPLAY_TIME
+        queue_redraw()
+
+    func _process(delta: float) -> void:
+        if remaining_time > 0.0:
+            remaining_time = maxf(remaining_time - delta, 0.0)
+            queue_redraw()
+
+    func _draw() -> void:
+        if remaining_time <= 0.0:
+            return
+        var fade := clampf(remaining_time / DISPLAY_TIME, 0.0, 1.0)
+        var direction := Vector2(sinf(direction_angle), -cosf(direction_angle))
+        var perpendicular := Vector2(-direction.y, direction.x)
+        var center := size * 0.5
+        var marker_center := center + direction * 116.0
+        var tip := marker_center + direction * 12.0
+        var base_left := marker_center - direction * 9.0 + perpendicular * 9.0
+        var base_right := marker_center - direction * 9.0 - perpendicular * 9.0
+        var points := PackedVector2Array([tip, base_left, base_right])
+        draw_colored_polygon(points, Color(0.10, 0.015, 0.015, 0.92 * fade))
+        draw_polyline(PackedVector2Array([tip, base_left, base_right, tip]), Color(1.0, 0.25, 0.18, fade), 2.0, true)
+
