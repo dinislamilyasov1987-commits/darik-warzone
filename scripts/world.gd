@@ -12,6 +12,7 @@ var animated_grass: Array[Node3D] = []
 var scenery_time = 0.0
 var network_sync_timer := 0.0
 var remote_players: Dictionary = {}
+var voice_chat: Node
 var player_stats: Dictionary = {}
 var bot_name_counters := {"blue": 0, "red": 0}
 var map_environment: Environment
