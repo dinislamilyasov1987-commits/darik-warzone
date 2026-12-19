@@ -116,7 +116,7 @@ func _ready():
     radar_ping_player.name = "RadarPingPlayer"
     radar_ping_player.stream = _create_radar_ping_stream()
     radar_ping_player.bus = "Effects"
-    radar_ping_player.volume_db = -13.0
+    radar_ping_player.volume_db = _load_radar_ping_volume_db()
     add_child(radar_ping_player)
     minimap.enemy_detected.connect(_play_radar_ping)
     damage_direction_indicator = DamageDirectionIndicator.new()
@@ -181,6 +181,14 @@ func show_damage_direction(attacker_position: Vector3) -> void:
     var local_right := relative.x * right.x + relative.z * right.y
     var local_forward := relative.x * forward.x + relative.z * forward.y
     damage_direction_indicator.show_direction(atan2(local_right, local_forward))
+
+
+func _load_radar_ping_volume_db() -> float:
+    var config := ConfigFile.new()
+    var level := 0.65
+    if config.load("user://audio.cfg") == OK:
+        level = clampf(float(config.get_value("audio", "radar_ping", 0.65)), 0.0, 1.0)
+    return -13.0 + linear_to_db(maxf(level, 0.0001))
 
 
 func _create_radar_ping_stream() -> AudioStreamWAV:
