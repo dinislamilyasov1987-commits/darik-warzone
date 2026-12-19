@@ -574,20 +574,20 @@ func _add_3d_soldier_preview(parent: Control) -> void:
 	rim_light.omni_range = 4.5
 	preview_scene.add_child(rim_light)
 
-	var floor := MeshInstance3D.new()
-	floor.name = "PreviewFloor"
+	var preview_floor := MeshInstance3D.new()
+	preview_floor.name = "PreviewFloor"
 	var floor_mesh := CylinderMesh.new()
 	floor_mesh.top_radius = 1.05
 	floor_mesh.bottom_radius = 1.05
 	floor_mesh.height = 0.10
-	floor.mesh = floor_mesh
-	floor.position.y = -0.08
+	preview_floor.mesh = floor_mesh
+	preview_floor.position.y = -0.08
 	var floor_material := StandardMaterial3D.new()
 	floor_material.albedo_color = Color(0.055, 0.073, 0.064)
 	floor_material.metallic = 0.48
 	floor_material.roughness = 0.34
-	floor.material_override = floor_material
-	preview_scene.add_child(floor)
+	preview_floor.material_override = floor_material
+	preview_scene.add_child(preview_floor)
 
 	var platform_ring := MeshInstance3D.new()
 	platform_ring.name = "PreviewPlatformRing"
