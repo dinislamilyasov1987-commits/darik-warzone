@@ -19,6 +19,11 @@ var pack_buttons: Array[Button] = []
 var glove_buttons: Array[Button] = []
 var vest_buttons: Array[Button] = []
 var camo_buttons: Array[Button] = []
+var preview_viewport: SubViewport
+var preview_scene: Node3D
+var preview_orbit: Node3D
+var preview_body: CharacterBody3D
+var preview_builder: Node3D
 
 const PANEL := Color(0.055, 0.075, 0.075, 0.96)
 const MUTED := Color(0.62, 0.68, 0.64)
@@ -30,6 +35,10 @@ func _ready():
 	_load_fps_setting()
 	_build_menu()
 	# Menu music temporarily disabled to isolate the Android startup crash.
+
+func _process(delta: float) -> void:
+	if is_instance_valid(preview_orbit):
+		preview_orbit.rotation.y += delta * 0.22
 
 func _load_loadout():
 	var config = ConfigFile.new()
@@ -253,7 +262,7 @@ func _build_menu():
 
 	var soldier_stage := _panel(Vector2(337, 220), Vector2(300, 385))
 	add_child(soldier_stage)
-	_add_soldier_preview(soldier_stage)
+	_add_3d_soldier_preview(soldier_stage)
 
 	var operator_tag := Label.new()
 	operator_tag.text = "ELITE OPERATIVE  /  001"
@@ -335,6 +344,107 @@ func _panel(pos: Vector2, panel_size: Vector2) -> Panel:
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
 
+
+func _add_3d_soldier_preview(parent: Control) -> void:
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.position = Vector2(5, 5)
+	viewport_container.size = Vector2(290, 330)
+	viewport_container.stretch = true
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(viewport_container)
+
+	preview_viewport = SubViewport.new()
+	preview_viewport.size = Vector2i(580, 660)
+	preview_viewport.transparent_bg = true
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport_container.add_child(preview_viewport)
+
+	preview_scene = Node3D.new()
+	preview_scene.name = "OperatorPreviewScene"
+	preview_viewport.add_child(preview_scene)
+
+	var environment_node := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.025, 0.045, 0.043)
+	sky_material.sky_horizon_color = Color(0.12, 0.16, 0.13)
+	sky_material.ground_bottom_color = Color(0.018, 0.025, 0.022)
+	sky_material.ground_horizon_color = Color(0.08, 0.10, 0.08)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.52, 0.58, 0.48)
+	environment.ambient_light_energy = 0.7
+	environment_node.environment = environment
+	preview_scene.add_child(environment_node)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-32, -28, 0)
+	key_light.light_color = Color(1.0, 0.91, 0.76)
+	key_light.light_energy = 1.25
+	preview_scene.add_child(key_light)
+
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(2.0, 2.1, -2.0)
+	fill_light.light_color = Color(0.55, 0.72, 0.58)
+	fill_light.light_energy = 1.5
+	fill_light.omni_range = 6.0
+	preview_scene.add_child(fill_light)
+
+	var floor := MeshInstance3D.new()
+	floor.name = "PreviewFloor"
+	var floor_mesh := CylinderMesh.new()
+	floor_mesh.top_radius = 1.05
+	floor_mesh.bottom_radius = 1.05
+	floor_mesh.height = 0.10
+	floor.mesh = floor_mesh
+	floor.position.y = -0.08
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color(0.075, 0.095, 0.08)
+	floor_material.metallic = 0.35
+	floor_material.roughness = 0.42
+	floor.material_override = floor_material
+	preview_scene.add_child(floor)
+
+	preview_orbit = Node3D.new()
+	preview_orbit.name = "CameraOrbit"
+	preview_orbit.position = Vector3(0, 1.25, 0)
+	preview_scene.add_child(preview_orbit)
+
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 0.12, -4.55)
+	camera.rotation.y = PI
+	camera.fov = 37.0
+	camera.current = true
+	preview_orbit.add_child(camera)
+
+	preview_builder = load("res://scripts/world.gd").new() as Node3D
+	preview_builder.name = "SoldierModelBuilder"
+	_refresh_soldier_preview()
+
+
+func _refresh_soldier_preview() -> void:
+	if not is_instance_valid(preview_scene) or not is_instance_valid(preview_builder):
+		return
+	if is_instance_valid(preview_body):
+		preview_body.queue_free()
+
+	preview_body = CharacterBody3D.new()
+	preview_body.name = "MenuPreviewOperator"
+	preview_body.set_script(load("res://scripts/player.gd"))
+	preview_body.selected_sight = selected_sight
+	preview_body.selected_uniform = selected_uniform
+	preview_body.selected_helmet = selected_helmet
+	preview_body.selected_pack = selected_pack
+	preview_body.selected_gloves = selected_gloves
+	preview_body.selected_vest = selected_vest
+	preview_body.selected_camo = selected_camo
+	preview_body.weapon_index = selected_weapon
+	preview_body.position = Vector3(0, 1.25, 0)
+	preview_scene.add_child(preview_body)
+	preview_builder.create_soldier(preview_body, Color(0.34, 0.43, 0.28))
 
 func _soldier_piece(parent: Control, pos: Vector2, piece_size: Vector2, color: Color, radius: int = 6) -> Panel:
 	var piece := Panel.new()
@@ -482,6 +592,7 @@ func _select_option(category: String, index: int):
 			selected_camo = index
 			_update_choice_styles(camo_buttons, selected_camo)
 	_save_loadout()
+	_refresh_soldier_preview()
 	if status_label:
 		status_label.text = "ВЫБРАНО: " + _selection_name(category, index)
 
