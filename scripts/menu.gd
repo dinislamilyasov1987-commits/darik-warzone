@@ -539,9 +539,9 @@ func _open_fps_settings() -> void:
 	var popup := PopupPanel.new()
 	popup.name = "FpsSettingsPopup"
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(340, 190)
+	panel.custom_minimum_size = Vector2(370, 340)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 12)
+	layout.add_theme_constant_override("separation", 9)
 
 	var title := Label.new()
 	title.text = "НАСТРОЙКИ ЭКРАНА"
@@ -551,36 +551,59 @@ func _open_fps_settings() -> void:
 
 	var info := Label.new()
 	var refresh_rate: float = DisplayServer.screen_get_refresh_rate()
-	if refresh_rate > 0.0:
-		info.text = "Частота экрана телефона: %.0f Гц" % refresh_rate
-	else:
-		info.text = "Частота экрана: данные недоступны"
+	info.text = "Частота экрана телефона: %.0f Гц" % refresh_rate if refresh_rate > 0.0 else "Частота экрана: данные недоступны"
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_theme_font_size_override("font_size", 13)
+	info.add_theme_font_size_override("font_size", 12)
 	info.add_theme_color_override("font_color", MUTED)
 	layout.add_child(info)
 
 	var fps_label := Label.new()
 	fps_label.text = "ОГРАНИЧЕНИЕ КАДРОВ ИГРЫ"
-	fps_label.add_theme_font_size_override("font_size", 14)
+	fps_label.add_theme_font_size_override("font_size", 13)
 	layout.add_child(fps_label)
 
 	var fps_option := OptionButton.new()
 	fps_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fps_option.add_item("30 FPS", 30)
-	fps_option.add_item("60 FPS", 60)
-	fps_option.add_item("90 FPS", 90)
-	fps_option.add_item("120 FPS", 120)
-	fps_option.add_item("Без ограничения", 0)
-	var selected_index := FPS_OPTIONS.find(selected_fps_limit)
-	fps_option.select(maxi(selected_index, 0))
-	fps_option.item_selected.connect(_on_fps_option_selected.bind(fps_option, popup))
+	for value in FPS_OPTIONS:
+		fps_option.add_item("Без ограничения" if value == 0 else str(value) + " FPS", value)
+	fps_option.select(maxi(FPS_OPTIONS.find(selected_fps_limit), 0))
+	fps_option.item_selected.connect(_on_fps_option_selected.bind(fps_option))
 	layout.add_child(fps_option)
 
+	var scale_label := Label.new()
+	scale_label.text = "КАЧЕСТВО РЕНДЕРИНГА"
+	scale_label.add_theme_font_size_override("font_size", 13)
+	layout.add_child(scale_label)
+
+	var scale_option := OptionButton.new()
+	scale_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_option.add_item("Низкое — быстрее", 70)
+	scale_option.add_item("Среднее — баланс", 85)
+	scale_option.add_item("Высокое — чётче", 100)
+	var render_percent := _load_display_value("render_percent", 100)
+	scale_option.select(0 if render_percent == 70 else (1 if render_percent == 85 else 2))
+	scale_option.item_selected.connect(_on_render_scale_selected.bind(scale_option))
+	layout.add_child(scale_option)
+
+	var fov_label := Label.new()
+	fov_label.text = "ОБЗОР ПО БОКАМ / FOV"
+	fov_label.add_theme_font_size_override("font_size", 13)
+	layout.add_child(fov_label)
+
+	var fov_option := OptionButton.new()
+	fov_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for value in [75, 80, 85, 90]:
+		fov_option.add_item(str(value) + "°", value)
+	var saved_fov := _load_display_value("camera_fov", 75)
+	var fov_values: Array[int] = [75, 80, 85, 90]
+	fov_option.select(maxi(fov_values.find(saved_fov), 0))
+	fov_option.item_selected.connect(_on_fov_option_selected.bind(fov_option))
+	layout.add_child(fov_option)
+
 	var note := Label.new()
-	note.text = "Доступные FPS зависят от экрана и мощности телефона."
+	note.text = "Больше FOV — шире обзор по бокам. Высокое значение немного искажает края."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 12)
+	note.add_theme_font_size_override("font_size", 11)
 	note.add_theme_color_override("font_color", MUTED)
 	layout.add_child(note)
 
@@ -589,10 +612,29 @@ func _open_fps_settings() -> void:
 	add_child(popup)
 	popup.popup_centered()
 
-func _on_fps_option_selected(index: int, option: OptionButton, popup: PopupPanel) -> void:
+func _load_display_value(key: String, default_value: int) -> int:
+	var config := ConfigFile.new()
+	if config.load("user://display.cfg") == OK:
+		return int(config.get_value("display", key, default_value))
+	return default_value
+
+func _save_display_value(key: String, value: int) -> void:
+	var config := ConfigFile.new()
+	config.load("user://display.cfg")
+	config.set_value("display", key, value)
+	config.save("user://display.cfg")
+
+func _on_fps_option_selected(index: int, option: OptionButton) -> void:
 	selected_fps_limit = option.get_item_id(index)
 	_apply_fps_limit()
 	_save_fps_setting()
+
+func _on_render_scale_selected(index: int, option: OptionButton) -> void:
+	var percent := option.get_item_id(index)
+	_save_display_value("render_percent", percent)
+
+func _on_fov_option_selected(index: int, option: OptionButton) -> void:
+	_save_display_value("camera_fov", option.get_item_id(index))
 
 func _open_online_lobby():
 	_save_player_name()
