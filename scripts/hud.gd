@@ -1217,7 +1217,7 @@ class DamageDirectionIndicator:
         if remaining_time <= 0.0:
             return
         var fade := clampf(remaining_time / DISPLAY_TIME, 0.0, 1.0)
-        var direction := Vector2(sinf(direction_angle), -cosf(direction_angle))
+        var direction := Vector2(sin(direction_angle), -cos(direction_angle))
         var perpendicular := Vector2(-direction.y, direction.x)
         var center := size * 0.5
         var marker_center := center + direction * 116.0
