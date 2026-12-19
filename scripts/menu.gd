@@ -1077,31 +1077,35 @@ func _open_fps_settings() -> void:
 	var popup := PopupPanel.new()
 	popup.name = "FpsSettingsPopup"
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(370, 340)
+	panel.custom_minimum_size = Vector2(460, 440)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 9)
+	layout.add_theme_constant_override("separation", 13)
 
 	var title := Label.new()
 	title.text = "НАСТРОЙКИ ЭКРАНА"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_font_size_override("font_size", 25)
 	layout.add_child(title)
 
 	var info := Label.new()
 	var refresh_rate: float = DisplayServer.screen_get_refresh_rate()
 	info.text = "Частота экрана телефона: %.0f Гц" % refresh_rate if refresh_rate > 0.0 else "Частота экрана: данные недоступны"
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_theme_font_size_override("font_size", 12)
+	info.add_theme_font_size_override("font_size", 15)
 	info.add_theme_color_override("font_color", MUTED)
 	layout.add_child(info)
 
 	var fps_label := Label.new()
 	fps_label.text = "ОГРАНИЧЕНИЕ КАДРОВ ИГРЫ"
-	fps_label.add_theme_font_size_override("font_size", 13)
+	fps_label.add_theme_font_size_override("font_size", 17)
 	layout.add_child(fps_label)
 
 	var fps_option := OptionButton.new()
 	fps_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fps_option.custom_minimum_size = Vector2(0, 48)
+	fps_option.add_theme_font_size_override("font_size", 18)
+	fps_option.get_popup().add_theme_font_size_override("font_size", 18)
+	fps_option.get_popup().add_theme_constant_override("v_separation", 8)
 	for value in FPS_OPTIONS:
 		fps_option.add_item("Без ограничения" if value == 0 else str(value) + " FPS", value)
 	fps_option.select(maxi(FPS_OPTIONS.find(selected_fps_limit), 0))
@@ -1110,11 +1114,15 @@ func _open_fps_settings() -> void:
 
 	var scale_label := Label.new()
 	scale_label.text = "КАЧЕСТВО РЕНДЕРИНГА"
-	scale_label.add_theme_font_size_override("font_size", 13)
+	scale_label.add_theme_font_size_override("font_size", 17)
 	layout.add_child(scale_label)
 
 	var scale_option := OptionButton.new()
 	scale_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_option.custom_minimum_size = Vector2(0, 48)
+	scale_option.add_theme_font_size_override("font_size", 18)
+	scale_option.get_popup().add_theme_font_size_override("font_size", 18)
+	scale_option.get_popup().add_theme_constant_override("v_separation", 8)
 	scale_option.add_item("Низкое — быстрее", 70)
 	scale_option.add_item("Среднее — баланс", 85)
 	scale_option.add_item("Высокое — чётче", 100)
@@ -1125,11 +1133,15 @@ func _open_fps_settings() -> void:
 
 	var fov_label := Label.new()
 	fov_label.text = "ОБЗОР ПО БОКАМ / FOV"
-	fov_label.add_theme_font_size_override("font_size", 13)
+	fov_label.add_theme_font_size_override("font_size", 17)
 	layout.add_child(fov_label)
 
 	var fov_option := OptionButton.new()
 	fov_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fov_option.custom_minimum_size = Vector2(0, 48)
+	fov_option.add_theme_font_size_override("font_size", 18)
+	fov_option.get_popup().add_theme_font_size_override("font_size", 18)
+	fov_option.get_popup().add_theme_constant_override("v_separation", 8)
 	for value in [75, 80, 85, 90]:
 		fov_option.add_item(str(value) + "°", value)
 	var saved_fov := _load_display_value("camera_fov", 75)
@@ -1141,7 +1153,7 @@ func _open_fps_settings() -> void:
 	var note := Label.new()
 	note.text = "Больше FOV — шире обзор по бокам. Высокое значение немного искажает края."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 11)
+	note.add_theme_font_size_override("font_size", 13)
 	note.add_theme_color_override("font_color", MUTED)
 	layout.add_child(note)
 
