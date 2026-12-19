@@ -124,6 +124,7 @@ func create_first_person_weapon():
     first_person_sight.name = "CollimatorSight"
     first_person_weapon.add_child(first_person_sight)
     var sight_mount = MeshInstance3D.new()
+    sight_mount.name = "SightMount"
     var mount_mesh = BoxMesh.new()
     mount_mesh.size = Vector3(0.09, 0.055, 0.12)
     sight_mount.mesh = mount_mesh
@@ -131,6 +132,7 @@ func create_first_person_weapon():
     sight_mount.material_override = mat
     first_person_sight.add_child(sight_mount)
     var sight_ring = MeshInstance3D.new()
+    sight_ring.name = "SightRing"
     var ring_mesh = TorusMesh.new()
     ring_mesh.inner_radius = 0.035 if selected_sight == 1 else 0.043
     ring_mesh.outer_radius = 0.057 if selected_sight == 1 else 0.052
@@ -144,6 +146,7 @@ func create_first_person_weapon():
     sight_ring.material_override = ring_mat
     first_person_sight.add_child(sight_ring)
     var sight_dot = MeshInstance3D.new()
+    sight_dot.name = "SightDot"
     var dot_mesh = SphereMesh.new()
     dot_mesh.radius = 0.0045
     dot_mesh.height = 0.009
@@ -592,8 +595,11 @@ func update_weapon():
         first_person_weapon.visible = first_person and weapon_index != 2
     if first_person_melee:
         first_person_melee.visible = first_person and weapon_index == 2
+    var shotgun := weapon_index == 1
     if first_person_sight:
-        first_person_sight.visible = weapon_index == 0 and selected_sight != 2
+        first_person_sight.visible = weapon_index != 2 and selected_sight != 2
+        first_person_sight.scale = Vector3.ONE * (0.82 if shotgun else 1.0)
+        first_person_sight.position = Vector3(0.0, 0.012, 0.0) if shotgun else Vector3.ZERO
     if weapon_body_mesh and weapon_barrel_mesh:
         var shotgun = weapon_index == 1
         weapon_body_mesh.mesh.size = Vector3(0.16, 0.16, 0.55) if shotgun else Vector3(0.12, 0.13, 0.48)
@@ -603,7 +609,12 @@ func update_weapon():
     var world_rifle = get_node_or_null("PlayerVisual/VisibleRifle")
     if world_rifle:
         world_rifle.visible = weapon_index != 2
-        world_rifle.scale = Vector3(1.35, 1.15, 1.2) if weapon_index == 1 else Vector3.ONE
+        world_rifle.scale = Vector3(1.35, 1.15, 1.2) if shotgun else Vector3.ONE
+        var world_optic = world_rifle.get_node_or_null("RifleCollimator")
+        if world_optic:
+            world_optic.visible = selected_sight != 2
+            world_optic.scale = Vector3.ONE * (0.82 if shotgun else 1.0)
+            world_optic.position = Vector3(0.0, 0.145, 0.02) if shotgun else Vector3(0.0, 0.16, 0.02)
     var world_machete = get_node_or_null("PlayerVisual/VisibleMachete")
     if world_machete:
         world_machete.visible = weapon_index == 2
