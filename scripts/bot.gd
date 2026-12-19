@@ -57,61 +57,72 @@ func _ready():
         patrol_pause_max = 2.2
         attack_interval = 1.2
 
-func _process(delta):
-    var visual = get_node_or_null("PlayerVisual")
-    if not visual:
-        return
-    var move_speed = Vector2(velocity.x, velocity.z).length()
-    var moving = move_speed > 0.2
-    var running = move_speed > speed * 0.78
-    if moving:
-        var gait_rate = 11.0 if running else 7.0
-        gait_phase += delta * gait_rate * clampf(move_speed / maxf(speed, 0.1), 0.5, 1.4)
-    var gait_amount = 0.62 if running else 0.38
-    var swing = sin(gait_phase) * gait_amount if moving else 0.0
-    head_scan_time += delta
-    var head = visual.get_node_or_null("Head")
-    var helmet = visual.get_node_or_null("Helmet")
-    var head_turn = sin(head_scan_time * 0.85) * 0.16
-    if head:
-        head.rotation.y = head_turn
-    if helmet:
-        helmet.rotation.y = head_turn
-    var rifle = visual.get_node_or_null("VisibleRifle")
-    reload_cooldown -= delta
-    if reload_cooldown <= 0.0 and reload_time <= 0.0 and not moving:
-        reload_time = 0.9
-        reload_cooldown = 6.5
-    if reload_time > 0.0:
-        reload_time = maxf(reload_time - delta, 0.0)
-    var reload_blend = 0.0
-    if reload_time > 0.0:
-        reload_blend = sin((1.0 - reload_time / 0.9) * PI)
-    if rifle:
-        rifle.rotation.x = -0.22 * reload_blend
-        rifle.position.y = 0.38 + 0.10 * reload_blend
-    var left_arm = visual.get_node_or_null("LeftArmPivot")
-    var right_arm = visual.get_node_or_null("RightArmPivot")
-    if left_arm:
-        left_arm.rotation.x = -0.18 * reload_blend
-    if right_arm:
-        right_arm.rotation.x = 0.28 * reload_blend
-    var torso = visual.get_node_or_null("Torso")
-    if torso:
-        var side_speed = velocity.dot(global_transform.basis.x)
-        torso.rotation.z = lerpf(torso.rotation.z, clampf(-side_speed / maxf(speed, 0.1), -1.0, 1.0) * 0.12, delta * 7.0)
-    for side in ["Left", "Right"]:
-        var sign_value = 1.0 if side == "Left" else -1.0
-        var leg = visual.get_node_or_null(side + "LegPivot")
-        var arm = visual.get_node_or_null(side + "ArmPivot")
-        if leg:
-            leg.rotation.x = swing * sign_value
-        if arm:
-            var arm_swing = -swing * sign_value * (0.72 if running else 0.48)
-            var reload_pose = (-0.18 if side == "Left" else 0.28) * reload_blend
-            arm.rotation.x = arm_swing + reload_pose
-    var body_bob = 0.045 if running else 0.022
-    visual.position.y = body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(visual.position.y, 0.0, delta * 0.08)
+var animation_accumulator := 0.0
+var cached_visual: Node3D
+var cached_head: Node3D
+var cached_helmet: Node3D
+var cached_rifle: Node3D
+var cached_left_arm: Node3D
+var cached_right_arm: Node3D
+var cached_torso: Node3D
+var cached_left_leg: Node3D
+var cached_right_leg: Node3D
+
+func _process(delta: float) -> void:
+	# Update cosmetic bot animation at 20 Hz instead of every rendered frame.
+	animation_accumulator += delta
+	if animation_accumulator < 0.05:
+		return
+	var anim_delta := minf(animation_accumulator, 0.15)
+	animation_accumulator = 0.0
+	if not is_instance_valid(cached_visual):
+		cached_visual = get_node_or_null("PlayerVisual") as Node3D
+		if cached_visual == null:
+			return
+		cached_head = cached_visual.get_node_or_null("Head") as Node3D
+		cached_helmet = cached_visual.get_node_or_null("Helmet") as Node3D
+		cached_rifle = cached_visual.get_node_or_null("VisibleRifle") as Node3D
+		cached_left_arm = cached_visual.get_node_or_null("LeftArmPivot") as Node3D
+		cached_right_arm = cached_visual.get_node_or_null("RightArmPivot") as Node3D
+		cached_torso = cached_visual.get_node_or_null("Torso") as Node3D
+		cached_left_leg = cached_visual.get_node_or_null("LeftLegPivot") as Node3D
+		cached_right_leg = cached_visual.get_node_or_null("RightLegPivot") as Node3D
+	var move_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := move_speed > 0.2
+	var running := move_speed > speed * 0.78
+	if moving:
+		var gait_rate := 11.0 if running else 7.0
+		gait_phase += anim_delta * gait_rate * clampf(move_speed / maxf(speed, 0.1), 0.5, 1.4)
+	head_scan_time += anim_delta
+	var swing := sin(gait_phase) * (0.62 if running else 0.38) if moving else 0.0
+	var head_turn := sin(head_scan_time * 0.85) * 0.16
+	if is_instance_valid(cached_head):
+		cached_head.rotation.y = head_turn
+	if is_instance_valid(cached_helmet):
+		cached_helmet.rotation.y = head_turn
+	reload_cooldown -= anim_delta
+	if reload_cooldown <= 0.0 and reload_time <= 0.0 and not moving:
+		reload_time = 0.9
+		reload_cooldown = 6.5
+	if reload_time > 0.0:
+		reload_time = maxf(reload_time - anim_delta, 0.0)
+	var reload_blend := sin((1.0 - reload_time / 0.9) * PI) if reload_time > 0.0 else 0.0
+	if is_instance_valid(cached_rifle):
+		cached_rifle.rotation.x = -0.22 * reload_blend
+		cached_rifle.position.y = 0.38 + 0.10 * reload_blend
+	if is_instance_valid(cached_left_arm):
+		cached_left_arm.rotation.x = -swing * (0.72 if running else 0.48) - 0.18 * reload_blend
+	if is_instance_valid(cached_right_arm):
+		cached_right_arm.rotation.x = swing * (0.72 if running else 0.48) + 0.28 * reload_blend
+	if is_instance_valid(cached_torso):
+		var side_speed := velocity.dot(global_transform.basis.x)
+		cached_torso.rotation.z = lerpf(cached_torso.rotation.z, clampf(-side_speed / maxf(speed, 0.1), -1.0, 1.0) * 0.12, anim_delta * 7.0)
+	if is_instance_valid(cached_left_leg):
+		cached_left_leg.rotation.x = swing
+	if is_instance_valid(cached_right_leg):
+		cached_right_leg.rotation.x = -swing
+	var body_bob := 0.045 if running else 0.022
+	cached_visual.position.y = body_bob * absf(sin(gait_phase * 2.0)) if moving else move_toward(cached_visual.position.y, 0.0, anim_delta * 0.08)
 
 func _physics_process(delta):
     var manager = get_parent()
