@@ -124,6 +124,76 @@ func create_first_person_weapon():
     reload_magazine.material_override = mat
     first_person_weapon.add_child(reload_magazine)
 
+    # First-person tactical sleeves and gloved hands for rifle/shotgun view.
+    var arm_mat := StandardMaterial3D.new()
+    arm_mat.albedo_color = Color(0.13, 0.17, 0.12)
+    arm_mat.roughness = 0.94
+    var glove_mat := StandardMaterial3D.new()
+    glove_mat.albedo_color = Color(0.075, 0.09, 0.07)
+    glove_mat.roughness = 0.9
+    var forearm_mesh := CapsuleMesh.new()
+    forearm_mesh.radius = 0.052
+    forearm_mesh.height = 0.31
+    var right_arm := MeshInstance3D.new()
+    right_arm.name = "RifleRightSleeve"
+    right_arm.mesh = forearm_mesh
+    right_arm.position = Vector3(0.17, -0.31, 0.19)
+    right_arm.rotation.z = -0.42
+    right_arm.material_override = arm_mat
+    first_person_weapon.add_child(right_arm)
+    var left_arm := MeshInstance3D.new()
+    left_arm.name = "RifleLeftSleeve"
+    left_arm.mesh = forearm_mesh
+    left_arm.position = Vector3(-0.19, -0.27, -0.13)
+    left_arm.rotation.z = 0.48
+    left_arm.material_override = arm_mat
+    first_person_weapon.add_child(left_arm)
+    var palm_mesh := BoxMesh.new()
+    palm_mesh.size = Vector3(0.105, 0.12, 0.075)
+    var right_palm := MeshInstance3D.new()
+    right_palm.name = "RifleRightPalm"
+    right_palm.mesh = palm_mesh
+    right_palm.position = Vector3(0.055, -0.145, 0.075)
+    right_palm.material_override = glove_mat
+    first_person_weapon.add_child(right_palm)
+    var left_palm_mesh := BoxMesh.new()
+    left_palm_mesh.size = Vector3(0.11, 0.075, 0.13)
+    var left_palm := MeshInstance3D.new()
+    left_palm.name = "RifleSupportPalm"
+    left_palm.mesh = left_palm_mesh
+    left_palm.position = Vector3(-0.025, -0.055, -0.27)
+    left_palm.rotation.x = -0.18
+    left_palm.material_override = glove_mat
+    first_person_weapon.add_child(left_palm)
+    var finger_mesh := CapsuleMesh.new()
+    finger_mesh.radius = 0.014
+    finger_mesh.height = 0.065
+    for finger_index in range(4):
+        var grip_finger := MeshInstance3D.new()
+        grip_finger.name = "RifleGripFinger" + str(finger_index + 1)
+        grip_finger.mesh = finger_mesh
+        grip_finger.rotation.z = PI / 2.0
+        grip_finger.position = Vector3(0.075, -0.095 - float(finger_index) * 0.026, 0.045)
+        grip_finger.material_override = glove_mat
+        first_person_weapon.add_child(grip_finger)
+        var support_finger := MeshInstance3D.new()
+        support_finger.name = "RifleSupportFinger" + str(finger_index + 1)
+        support_finger.mesh = finger_mesh
+        support_finger.rotation.z = PI / 2.0
+        support_finger.position = Vector3(-0.025, -0.09 - float(finger_index) * 0.014, -0.325)
+        support_finger.material_override = glove_mat
+        first_person_weapon.add_child(support_finger)
+    var thumb_mesh := CapsuleMesh.new()
+    thumb_mesh.radius = 0.017
+    thumb_mesh.height = 0.09
+    var right_thumb := MeshInstance3D.new()
+    right_thumb.name = "RifleRightThumb"
+    right_thumb.mesh = thumb_mesh
+    right_thumb.position = Vector3(-0.005, -0.13, 0.045)
+    right_thumb.rotation.z = -0.75
+    right_thumb.material_override = glove_mat
+    first_person_weapon.add_child(right_thumb)
+
     first_person_sight = Node3D.new()
     first_person_sight.name = "CollimatorSight"
     first_person_weapon.add_child(first_person_sight)
