@@ -3,7 +3,10 @@ extends Control
 var address_input: LineEdit
 var status_label: Label
 var players_label: Label
-var roster_list: VBoxContainer
+var blue_roster_list: VBoxContainer
+var red_roster_list: VBoxContainer
+var blue_header: Label
+var red_header: Label
 var create_button: Button
 var join_button: Button
 var start_button: Button
@@ -200,16 +203,59 @@ func _build_ui() -> void:
 	roster_divider.color = Color(0.25, 0.32, 0.27)
 	roster_panel.add_child(roster_divider)
 
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(14, 90)
-	scroll.size = Vector2(326, 270)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	roster_panel.add_child(scroll)
+	var teams_row := HBoxContainer.new()
+	teams_row.position = Vector2(12, 88)
+	teams_row.size = Vector2(330, 274)
+	teams_row.add_theme_constant_override("separation", 10)
+	roster_panel.add_child(teams_row)
 
-	roster_list = VBoxContainer.new()
-	roster_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	roster_list.add_theme_constant_override("separation", 8)
-	scroll.add_child(roster_list)
+	var blue_column := VBoxContainer.new()
+	blue_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	blue_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	blue_column.add_theme_constant_override("separation", 6)
+	teams_row.add_child(blue_column)
+
+	blue_header = Label.new()
+	blue_header.text = "СИНИЕ  •  0"
+	blue_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	blue_header.add_theme_font_size_override("font_size", 14)
+	blue_header.add_theme_color_override("font_color", Color(0.35, 0.62, 1.0))
+	blue_column.add_child(blue_header)
+
+	var blue_scroll := ScrollContainer.new()
+	blue_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	blue_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	blue_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	blue_column.add_child(blue_scroll)
+
+	blue_roster_list = VBoxContainer.new()
+	blue_roster_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	blue_roster_list.add_theme_constant_override("separation", 6)
+	blue_scroll.add_child(blue_roster_list)
+
+	var red_column := VBoxContainer.new()
+	red_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	red_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	red_column.add_theme_constant_override("separation", 6)
+	teams_row.add_child(red_column)
+
+	red_header = Label.new()
+	red_header.text = "КРАСНЫЕ  •  0"
+	red_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	red_header.add_theme_font_size_override("font_size", 14)
+	red_header.add_theme_color_override("font_color", Color(1.0, 0.38, 0.34))
+	red_column.add_child(red_header)
+
+	var red_scroll := ScrollContainer.new()
+	red_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	red_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	red_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	red_column.add_child(red_scroll)
+
+	red_roster_list = VBoxContainer.new()
+	red_roster_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	red_roster_list.add_theme_constant_override("separation", 6)
+	red_scroll.add_child(red_roster_list)
 
 	var back_button := Button.new()
 	back_button.text = "←  НАЗАД В МЕНЮ"
@@ -272,7 +318,24 @@ func _on_connection_established() -> void:
 func _on_network_peer_connected(peer_id: int) -> void:
 	if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 		room_players[peer_id] = "Игрок %d" % peer_id
-		room_teams[peer_id] = "red" if room_teams.get(1, "blue") == "blue" else "blue"
+		var blue_count := 0
+		var red_count := 0
+		for assigned_team in room_teams.values():
+			if str(assigned_team) == "blue":
+				blue_count += 1
+			else:
+				red_count += 1
+		var default_team := "red"
+		if blue_count < red_count:
+			default_team = "blue"
+		elif blue_count == red_count:
+			var last_peer_id := 1
+			for existing_id in room_teams.keys():
+				if int(existing_id) > last_peer_id:
+					last_peer_id = int(existing_id)
+			var last_team := str(room_teams.get(last_peer_id, "blue"))
+			default_team = "red" if last_team == "blue" else "blue"
+		room_teams[peer_id] = default_team
 		_broadcast_room_players()
 	_refresh_players()
 
@@ -307,19 +370,23 @@ func _refresh_players(_peer_id: int = 0) -> void:
 		start_button.disabled = not is_host or count < 2
 
 func _refresh_roster() -> void:
-	if not is_instance_valid(roster_list):
+	if not is_instance_valid(blue_roster_list) or not is_instance_valid(red_roster_list):
 		return
-	for child in roster_list.get_children():
+	for child in blue_roster_list.get_children():
+		child.queue_free()
+	for child in red_roster_list.get_children():
 		child.queue_free()
 	var ids: Array = room_players.keys()
 	ids.sort()
-	if ids.is_empty():
-		var empty_label := Label.new()
-		empty_label.text = "Пока никого нет…"
-		empty_label.add_theme_color_override("font_color", MUTED)
-		roster_list.add_child(empty_label)
-		return
+	var blue_count := 0
+	var red_count := 0
 	for peer_id in ids:
+		var team_name := str(room_teams.get(peer_id, "blue"))
+		var target_list: VBoxContainer = blue_roster_list if team_name == "blue" else red_roster_list
+		if team_name == "blue":
+			blue_count += 1
+		else:
+			red_count += 1
 		var row := PanelContainer.new()
 		var row_style := StyleBoxFlat.new()
 		row_style.bg_color = Color(0.09, 0.12, 0.105)
@@ -327,14 +394,27 @@ func _refresh_roster() -> void:
 		row.add_theme_stylebox_override("panel", row_style)
 		row.custom_minimum_size = Vector2(0, 38)
 		var name_label := Label.new()
-		var role := "  •  ХОСТ" if int(peer_id) == 1 else "  •  ИГРОК"
-		var team_label := "СИНИЕ" if room_teams.get(peer_id, "blue") == "blue" else "КРАСНЫЕ"
-		name_label.text = str(room_players[peer_id]) + role + "  |  " + team_label
-		name_label.add_theme_font_size_override("font_size", 14)
+		var role := "  •  ХОСТ" if int(peer_id) == 1 else ""
+		name_label.text = str(room_players[peer_id]) + role
+		name_label.add_theme_font_size_override("font_size", 13)
 		name_label.add_theme_color_override("font_color", ACCENT if int(peer_id) == 1 else Color(0.88, 0.91, 0.85))
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(name_label)
-		roster_list.add_child(row)
+		target_list.add_child(row)
+	if is_instance_valid(blue_header):
+		blue_header.text = "СИНИЕ  •  %d" % blue_count
+	if is_instance_valid(red_header):
+		red_header.text = "КРАСНЫЕ  •  %d" % red_count
+	if ids.is_empty():
+		var empty_blue := Label.new()
+		empty_blue.text = "Ожидание…"
+		empty_blue.add_theme_color_override("font_color", MUTED)
+		blue_roster_list.add_child(empty_blue)
+		var empty_red := Label.new()
+		empty_red.text = "Ожидание…"
+		empty_red.add_theme_color_override("font_color", MUTED)
+		red_roster_list.add_child(empty_red)
 
 func _broadcast_room_players() -> void:
 	_refresh_roster()
