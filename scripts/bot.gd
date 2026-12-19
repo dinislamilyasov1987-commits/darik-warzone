@@ -30,6 +30,7 @@ var attack_interval = 1.2
 var target_scan_timer := 0.0
 var cached_target: Node3D = null
 var cached_cover_nodes: Array[Node] = []
+var avoidance_side := 0.0
 
 func _ready():
     # Spread bot target scans across frames to avoid synchronized CPU spikes.
@@ -250,19 +251,20 @@ func get_obstacle_avoidance(direction: Vector3) -> Vector3:
     query.collision_mask = 1
     var hit := space.intersect_ray(query)
     if hit.is_empty():
-        return desired
-    var normal: Vector3 = hit.get("normal", Vector3.ZERO)
-    normal.y = 0.0
-    if normal.length_squared() < 0.001:
+        avoidance_side = 0.0
         return desired
     var side := Vector3(-desired.z, 0.0, desired.x)
     var left_clear := _is_bot_direction_clear(origin, side)
     var right_clear := _is_bot_direction_clear(origin, -side)
     if left_clear and right_clear:
-        return (desired + (side if randf() < 0.5 else -side) * 0.85).normalized()
+        if is_zero_approx(avoidance_side):
+            avoidance_side = 1.0 if randf() < 0.5 else -1.0
+        return (desired + side * avoidance_side * 0.85).normalized()
     if left_clear:
+        avoidance_side = 1.0
         return (desired + side * 0.85).normalized()
     if right_clear:
+        avoidance_side = -1.0
         return (desired - side * 0.85).normalized()
     return desired
 
