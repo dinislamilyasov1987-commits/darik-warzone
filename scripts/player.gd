@@ -296,6 +296,53 @@ func create_first_person_pistol() -> void:
     pistol_magazine.position = Vector3(0.0, -0.18, 0.055)
     pistol_magazine.material_override = grip_mat
     first_person_pistol.add_child(pistol_magazine)
+    # First-person forearms and hands, positioned to visibly hold the pistol.
+    var sleeve_mat := StandardMaterial3D.new()
+    sleeve_mat.albedo_color = Color(0.12, 0.16, 0.12)
+    sleeve_mat.roughness = 0.92
+    var glove_mat := StandardMaterial3D.new()
+    glove_mat.albedo_color = Color(0.055, 0.065, 0.055)
+    glove_mat.roughness = 0.88
+    var right_forearm_mesh := CapsuleMesh.new()
+    right_forearm_mesh.radius = 0.052
+    right_forearm_mesh.height = 0.30
+    var right_forearm := MeshInstance3D.new()
+    right_forearm.name = "PistolRightForearm"
+    right_forearm.mesh = right_forearm_mesh
+    right_forearm.position = Vector3(0.13, -0.30, 0.20)
+    right_forearm.rotation.z = -0.38
+    right_forearm.material_override = sleeve_mat
+    first_person_pistol.add_child(right_forearm)
+    var left_forearm_mesh := CapsuleMesh.new()
+    left_forearm_mesh.radius = 0.048
+    left_forearm_mesh.height = 0.27
+    var left_forearm := MeshInstance3D.new()
+    left_forearm.name = "PistolLeftForearm"
+    left_forearm.mesh = left_forearm_mesh
+    left_forearm.position = Vector3(-0.15, -0.27, 0.12)
+    left_forearm.rotation.z = 0.42
+    left_forearm.material_override = sleeve_mat
+    first_person_pistol.add_child(left_forearm)
+    var right_hand_mesh := SphereMesh.new()
+    right_hand_mesh.radius = 0.075
+    right_hand_mesh.height = 0.14
+    var right_hand := MeshInstance3D.new()
+    right_hand.name = "PistolRightHand"
+    right_hand.mesh = right_hand_mesh
+    right_hand.scale = Vector3(0.88, 0.78, 1.0)
+    right_hand.position = Vector3(0.0, -0.13, 0.075)
+    right_hand.material_override = glove_mat
+    first_person_pistol.add_child(right_hand)
+    var support_hand_mesh := SphereMesh.new()
+    support_hand_mesh.radius = 0.068
+    support_hand_mesh.height = 0.13
+    var support_hand := MeshInstance3D.new()
+    support_hand.name = "PistolSupportHand"
+    support_hand.mesh = support_hand_mesh
+    support_hand.scale = Vector3(1.0, 0.72, 1.15)
+    support_hand.position = Vector3(-0.055, -0.045, -0.16)
+    support_hand.material_override = glove_mat
+    first_person_pistol.add_child(support_hand)
     for side in [-1.0, 1.0]:
         for groove in range(4):
             var serration := MeshInstance3D.new()
@@ -372,6 +419,16 @@ func _process(delta):
         first_person_weapon.rotation.x = -weapon_recoil * 0.8
         first_person_weapon.rotation.y = weapon_recoil_side * 0.16
         first_person_weapon.rotation.z = weapon_recoil_roll
+    if first_person_pistol:
+        var pistol_bob_x: float = sin(weapon_bob_phase * 0.5) * 0.012 if view_moving and aim_blend < 0.1 else 0.0
+        var pistol_bob_y: float = absf(sin(weapon_bob_phase)) * 0.014 if view_moving and aim_blend < 0.1 else 0.0
+        var pistol_x: float = lerpf(0.25, 0.0, aim_blend)
+        var pistol_y: float = lerpf(-0.30, -0.153, aim_blend)
+        var pistol_z: float = lerpf(-0.58, -0.43, aim_blend)
+        first_person_pistol.position = Vector3(pistol_x + pistol_bob_x + weapon_recoil_side * 0.018, pistol_y + pistol_bob_y, pistol_z + weapon_recoil)
+        first_person_pistol.rotation.x = -weapon_recoil * 0.55
+        first_person_pistol.rotation.y = weapon_recoil_side * 0.10
+        first_person_pistol.rotation.z = weapon_recoil_roll * 0.65
     var visual = get_node_or_null("PlayerVisual")
     if not visual:
         return
