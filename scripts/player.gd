@@ -753,8 +753,11 @@ func take_damage(amount, attacker_team = "red", attacker_name = "Противн�
     health = clampi(health - int(ceil(incoming)), 0, 100)
     var local_hud_scene = get_tree().current_scene
     var local_hud = local_hud_scene.get_node_or_null("HUD") if local_hud_scene else null
-    if local_hud and local_hud.get("player_ref") == self and local_hud.has_method("show_damage_flash"):
-        local_hud.show_damage_flash()
+    if local_hud and local_hud.get("player_ref") == self:
+        if local_hud.has_method("show_damage_flash"):
+            local_hud.show_damage_flash()
+        if attacker and is_instance_valid(attacker) and attacker is Node3D and local_hud.has_method("show_damage_direction"):
+            local_hud.show_damage_direction(attacker.global_position)
     var visual = get_node_or_null("PlayerVisual")
     var torso = visual.get_node_or_null("Torso") if visual else null
     if torso and health > 0:
