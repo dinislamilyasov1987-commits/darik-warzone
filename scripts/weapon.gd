@@ -86,7 +86,7 @@ func get_muzzle_position(camera: Camera3D) -> Vector3:
     return camera.global_position + (-camera.global_transform.basis.z * 0.85)
 
 
-func create_muzzle_flash(position: Vector3, compact: bool = false):
+func create_muzzle_flash(flash_position: Vector3, compact: bool = false):
     var flash := MeshInstance3D.new()
     var mesh := SphereMesh.new()
     mesh.radius = 0.022 if compact else 0.08
