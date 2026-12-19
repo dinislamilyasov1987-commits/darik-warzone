@@ -1124,6 +1124,7 @@ func create_enemy_visual(body: CharacterBody3D, team_color: Color):
 	add_ellipsoid_part(soldier, "HelmetTop", Vector3(0, 1.10, 0.01), Vector3(0.38, 0.20, 0.38), helmet)
 	add_ellipsoid_part(soldier, "CompactBackpack", Vector3(0, 0.25, 0.22), Vector3(0.34, 0.46, 0.16), dark)
 	create_rifle(soldier)
+	create_pistol(soldier)
 
 
 func add_box_part(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color):
@@ -1379,7 +1380,12 @@ func create_soldier(body: CharacterBody3D, team_color: Color):
 	add_box_part(soldier, "LeftUtilityStrap", Vector3(-0.34, -0.19, -0.25), Vector3(0.10, 0.23, 0.08), dark)
 	add_box_part(soldier, "RightUtilityStrap", Vector3(0.34, -0.19, -0.25), Vector3(0.10, 0.23, 0.08), dark)
 	create_rifle(soldier)
+	create_pistol(soldier)
 	create_machete(soldier)
+	var equipped_index := int(body.get("weapon_index"))
+	soldier.get_node("VisibleRifle").visible = equipped_index <= 1
+	soldier.get_node("VisiblePistol").visible = equipped_index == 2
+	soldier.get_node("VisibleMachete").visible = equipped_index == 3
 
 	for side in [-1.0, 1.0]:
 		var leg_pivot = Node3D.new()
@@ -1487,6 +1493,37 @@ func create_rifle(soldier: Node3D):
 	barrel_material.albedo_color = dark_metal
 	barrel.material_override = barrel_material
 	rifle.add_child(barrel)
+
+func create_pistol(soldier: Node3D) -> void:
+	var pistol := Node3D.new()
+	pistol.name = "VisiblePistol"
+	pistol.position = Vector3(0.28, 0.30, -0.48)
+	pistol.rotation.y = PI
+	pistol.visible = false
+	soldier.add_child(pistol)
+	var dark := Color(0.035, 0.045, 0.04)
+	var grip := Color(0.10, 0.12, 0.10)
+	add_box_part(pistol, "PistolSlide", Vector3(0, 0.07, 0), Vector3(0.12, 0.11, 0.32), dark)
+	add_box_part(pistol, "PistolFrame", Vector3(0, 0.005, 0.015), Vector3(0.13, 0.075, 0.25), dark)
+	add_box_part(pistol, "PistolGrip", Vector3(0, -0.13, 0.10), Vector3(0.095, 0.23, 0.12), grip)
+	add_box_part(pistol, "PistolMagazineBase", Vector3(0, -0.245, 0.10), Vector3(0.10, 0.035, 0.13), dark)
+	var barrel := MeshInstance3D.new()
+	barrel.name = "PistolBarrel"
+	var barrel_mesh := CylinderMesh.new()
+	barrel_mesh.top_radius = 0.018
+	barrel_mesh.bottom_radius = 0.018
+	barrel_mesh.height = 0.20
+	barrel.mesh = barrel_mesh
+	barrel.rotation.x = PI / 2.0
+	barrel.position = Vector3(0, 0.07, -0.20)
+	var barrel_mat := StandardMaterial3D.new()
+	barrel_mat.albedo_color = dark
+	barrel_mat.metallic = 0.65
+	barrel.material_override = barrel_mat
+	pistol.add_child(barrel)
+	add_box_part(pistol, "PistolSightFront", Vector3(0, 0.132, -0.12), Vector3(0.025, 0.025, 0.035), Color(0.20, 0.24, 0.20))
+	add_box_part(pistol, "PistolSightRear", Vector3(0, 0.132, 0.11), Vector3(0.07, 0.025, 0.035), Color(0.20, 0.24, 0.20))
+
 
 func create_machete(soldier: Node3D):
 	var machete = Node3D.new()
