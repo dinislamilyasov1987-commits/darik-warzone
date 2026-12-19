@@ -129,6 +129,7 @@ func _server_set_speaking(active: bool) -> void:
     var sender_id := multiplayer.get_remote_sender_id()
     if sender_id <= 0:
         return
+    speaking_changed.emit(sender_id, active)
     _broadcast_speaking_state(sender_id, active)
 
 
