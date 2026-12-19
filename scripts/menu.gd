@@ -939,6 +939,7 @@ func _play_menu_music():
 const AUDIO_BUS_NAMES: Array[String] = ["Music", "Effects", "Character"]
 var audio_levels := {"Music": 0.70, "Effects": 0.85, "Character": 0.80}
 var audio_muted := false
+var radar_ping_level: float = 0.65
 
 func _setup_audio_buses() -> void:
 	for bus_name in AUDIO_BUS_NAMES:
@@ -956,6 +957,7 @@ func _load_audio_settings() -> void:
 		for bus_name in AUDIO_BUS_NAMES:
 			audio_levels[bus_name] = clampf(float(config.get_value("audio", bus_name, audio_levels[bus_name])), 0.0, 1.0)
 		audio_muted = bool(config.get_value("audio", "muted", false))
+		radar_ping_level = clampf(float(config.get_value("audio", "radar_ping", radar_ping_level)), 0.0, 1.0)
 	_apply_audio_settings()
 
 func _save_audio_settings() -> void:
@@ -963,6 +965,7 @@ func _save_audio_settings() -> void:
 	for bus_name in AUDIO_BUS_NAMES:
 		config.set_value("audio", bus_name, float(audio_levels[bus_name]))
 	config.set_value("audio", "muted", audio_muted)
+	config.set_value("audio", "radar_ping", radar_ping_level)
 	config.save("user://audio.cfg")
 
 func _apply_audio_settings() -> void:
@@ -978,7 +981,7 @@ func _open_audio_settings() -> void:
 	var popup := PopupPanel.new()
 	popup.name = "AudioSettingsPopup"
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(390, 310)
+	panel.custom_minimum_size = Vector2(390, 360)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 12)
 
@@ -1011,6 +1014,21 @@ func _open_audio_settings() -> void:
 		row.add_child(slider)
 		layout.add_child(row)
 
+	var radar_row := VBoxContainer.new()
+	radar_row.add_theme_constant_override("separation", 3)
+	var radar_heading := Label.new()
+	radar_heading.text = "СИГНАЛ РАДАРА  —  " + str(roundi(radar_ping_level * 100.0)) + "%"
+	radar_row.add_child(radar_heading)
+	var radar_slider := HSlider.new()
+	radar_slider.min_value = 0.0
+	radar_slider.max_value = 1.0
+	radar_slider.step = 0.05
+	radar_slider.value = radar_ping_level
+	radar_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	radar_slider.value_changed.connect(_on_radar_ping_level_changed.bind(radar_heading))
+	radar_row.add_child(radar_slider)
+	layout.add_child(radar_row)
+
 	var mute_button := Button.new()
 	mute_button.text = "ВКЛЮЧИТЬ ЗВУК" if audio_muted else "ОТКЛЮЧИТЬ ЗВУК"
 	mute_button.custom_minimum_size = Vector2(0, 42)
@@ -1032,6 +1050,12 @@ func _open_audio_settings() -> void:
 	popup.add_child(panel)
 	add_child(popup)
 	popup.popup_centered()
+
+func _on_radar_ping_level_changed(value: float, heading: Label) -> void:
+	radar_ping_level = clampf(value, 0.0, 1.0)
+	heading.text = "СИГНАЛ РАДАРА  —  " + str(roundi(radar_ping_level * 100.0)) + "%"
+	_save_audio_settings()
+
 
 func _on_audio_level_changed(value: float, bus_name: String, heading: Label, label_text: String) -> void:
 	audio_levels[bus_name] = value
