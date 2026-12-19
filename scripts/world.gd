@@ -1029,6 +1029,15 @@ func create_player():
 	controls.aim_assist_changed.connect(player.set_aim_assist_enabled)
 	player.set_aim_assist_enabled(controls.aim_assist_enabled)
 
+	voice_chat = Node.new()
+	voice_chat.name = "VoiceChat"
+	voice_chat.set_script(load("res://scripts/voice_chat.gd"))
+	add_child(voice_chat)
+	controls.voice_pressed.connect(voice_chat.start_push_to_talk)
+	controls.voice_released.connect(voice_chat.stop_push_to_talk)
+	voice_chat.status_changed.connect(controls.set_voice_status)
+	voice_chat.mic_level_changed.connect(controls.set_voice_level)
+
 
 func create_bots():
 	for i in range(5):
