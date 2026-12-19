@@ -317,13 +317,15 @@ func create_environment():
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = 1.05
 	environment.tonemap_white = 1.15
-	environment.ssao_enabled = true
-	environment.ssao_radius = 1.35
-	environment.ssao_intensity = 1.25
-	environment.glow_enabled = true
-	environment.glow_intensity = 0.35
-	environment.glow_strength = 0.62
-	environment.glow_bloom = 0.08
+	# Expensive screen-space effects are disabled on phones to keep frame time stable.
+	var mobile_rendering := OS.has_feature("mobile")
+	environment.ssao_enabled = not mobile_rendering
+	environment.ssao_radius = 1.0
+	environment.ssao_intensity = 0.8
+	environment.glow_enabled = not mobile_rendering
+	environment.glow_intensity = 0.25
+	environment.glow_strength = 0.45
+	environment.glow_bloom = 0.04
 	environment.adjustment_enabled = true
 	environment.adjustment_brightness = 1.02
 	environment.adjustment_contrast = 1.08
@@ -339,9 +341,10 @@ func create_environment():
 	light.rotation_degrees = Vector3(-50, -30, 0)
 	light.light_color = Color(1.0, 0.91, 0.78)
 	light.light_energy = 1.2
-	light.shadow_enabled = true
-	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	light.shadow_bias = 0.04
+	# Four-split directional shadows are costly on mobile GPUs.
+	light.shadow_enabled = not mobile_rendering
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	light.shadow_bias = 0.06
 	map_sun_light = light
 	add_child(light)
 
