@@ -1027,6 +1027,8 @@ func create_player():
 	controls.jump_pressed.connect(player.mobile_jump_pressed)
 	controls.grenade_pressed.connect(player.throw_grenade)
 	controls.camera_pressed.connect(player.toggle_camera)
+	controls.overview_pressed.connect(player.set_overview_active.bind(true))
+	controls.overview_released.connect(player.set_overview_active.bind(false))
 	controls.weapon_pressed.connect(player.switch_weapon)
 	controls.aim_pressed.connect(player.toggle_aim)
 	controls.slide_pressed.connect(player.mobile_slide_pressed)
