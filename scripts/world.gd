@@ -11,6 +11,7 @@ var intro_music_player: AudioStreamPlayer
 var animated_grass: Array[Node3D] = []
 var scenery_time = 0.0
 var network_sync_timer := 0.0
+var hud_update_timer := 0.0
 var remote_players: Dictionary = {}
 var voice_chat: Node
 var player_stats: Dictionary = {}
@@ -213,9 +214,13 @@ func _process(delta):
 	match_time_left = maxf(match_time_left - delta, 0.0)
 	if match_time_left <= 0.0:
 		match_over = true
-	var hud = get_node_or_null("HUD")
-	if hud:
-		hud.set_match_state(blue_score, red_score, match_time_left, match_over, get_player_stats())
+	# The HUD does not need a full scoreboard/statistics rebuild every rendered frame.
+	hud_update_timer -= delta
+	if hud_update_timer <= 0.0 or match_over:
+		hud_update_timer = 0.25
+		var hud = get_node_or_null("HUD")
+		if hud:
+			hud.set_match_state(blue_score, red_score, match_time_left, match_over, get_player_stats())
 
 func _is_bot_in_team(team_name: String, nickname: String) -> bool:
 	var group_name := "blue_team" if team_name == "blue" else "red_team"
