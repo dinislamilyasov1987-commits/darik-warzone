@@ -363,7 +363,8 @@ func _physics_process(delta):
         input_dir = mobile_direction
 
     var direction = Vector3(input_dir.x, 0, input_dir.y).normalized()
-    direction = direction.rotated(Vector3.UP, camera_yaw)
+    var movement_yaw: float = rotation.y if overview_active else camera_yaw
+    direction = direction.rotated(Vector3.UP, movement_yaw)
 
     if sliding:
         slide_time -= delta
