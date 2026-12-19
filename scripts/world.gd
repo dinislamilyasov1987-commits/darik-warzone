@@ -1523,6 +1523,24 @@ func create_pistol(soldier: Node3D) -> void:
 	slide.material_override = metal_mat
 	pistol.add_child(slide)
 	add_box_part(pistol, "PistolTopRail", Vector3(0, 0.112, -0.035), Vector3(0.052, 0.018, 0.20), dark)
+	# Small stylized reflex optic matching the first-person pistol.
+	add_box_part(pistol, "PistolOpticBase", Vector3(0, 0.132, -0.055), Vector3(0.075, 0.018, 0.105), dark)
+	add_box_part(pistol, "PistolOpticLeftPost", Vector3(-0.034, 0.17, -0.055), Vector3(0.012, 0.075, 0.012), dark)
+	add_box_part(pistol, "PistolOpticRightPost", Vector3(0.034, 0.17, -0.055), Vector3(0.012, 0.075, 0.012), dark)
+	add_box_part(pistol, "PistolOpticTop", Vector3(0, 0.208, -0.055), Vector3(0.078, 0.012, 0.012), dark)
+	var optic_glass := MeshInstance3D.new()
+	optic_glass.name = "PistolOpticGlass"
+	var optic_glass_mesh := BoxMesh.new()
+	optic_glass_mesh.size = Vector3(0.058, 0.052, 0.004)
+	optic_glass.mesh = optic_glass_mesh
+	optic_glass.position = Vector3(0, 0.17, -0.055)
+	var optic_glass_mat := StandardMaterial3D.new()
+	optic_glass_mat.albedo_color = Color(0.12, 0.42, 0.38, 0.42)
+	optic_glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	optic_glass_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	optic_glass.material_override = optic_glass_mat
+	pistol.add_child(optic_glass)
+	add_box_part(pistol, "PistolOpticDot", Vector3(0, 0.17, -0.049), Vector3(0.008, 0.008, 0.003), Color(1.0, 0.12, 0.08))
 	add_box_part(pistol, "PistolFrame", Vector3(0, 0.005, 0.025), Vector3(0.105, 0.065, 0.22), dark)
 	# Angled, textured polymer grip and separate magazine floorplate.
 	var grip_mesh := CapsuleMesh.new()
