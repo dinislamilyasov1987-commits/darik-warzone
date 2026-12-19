@@ -23,7 +23,7 @@ var preview_viewport: SubViewport
 var preview_scene: Node3D
 var preview_orbit: Node3D
 var preview_body: CharacterBody3D
-var preview_builder: Node3D
+var preview_builder
 
 const PANEL := Color(0.055, 0.075, 0.075, 0.96)
 const MUTED := Color(0.62, 0.68, 0.64)
@@ -433,15 +433,15 @@ func _refresh_soldier_preview() -> void:
 
 	preview_body = CharacterBody3D.new()
 	preview_body.name = "MenuPreviewOperator"
-	preview_body.set_script(load("res://scripts/player.gd"))
-	preview_body.selected_sight = selected_sight
-	preview_body.selected_uniform = selected_uniform
-	preview_body.selected_helmet = selected_helmet
-	preview_body.selected_pack = selected_pack
-	preview_body.selected_gloves = selected_gloves
-	preview_body.selected_vest = selected_vest
-	preview_body.selected_camo = selected_camo
-	preview_body.weapon_index = selected_weapon
+	preview_body.set_script(load("res://scripts/menu_preview_dummy.gd"))
+	preview_body.set("selected_sight", selected_sight)
+	preview_body.set("selected_uniform", selected_uniform)
+	preview_body.set("selected_helmet", selected_helmet)
+	preview_body.set("selected_pack", selected_pack)
+	preview_body.set("selected_gloves", selected_gloves)
+	preview_body.set("selected_vest", selected_vest)
+	preview_body.set("selected_camo", selected_camo)
+	preview_body.set("weapon_index", selected_weapon)
 	preview_body.position = Vector3(0, 1.25, 0)
 	preview_scene.add_child(preview_body)
 	preview_builder.create_soldier(preview_body, Color(0.34, 0.43, 0.28))
